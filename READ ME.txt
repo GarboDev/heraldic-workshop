@@ -1,0 +1,28 @@
+Heraldic Workshop
+
+First time:
+1. If you downloaded the program as a ZIP file, right-click it and choose "Extract All".
+2. Put the folder where you want it to stay, for example in Documents.
+3. Double-click START HERE. The first time, you are asked whether you want a desktop shortcut. The program then opens in your browser.
+
+If Windows warns about an unknown publisher, it is because the file was downloaded from the internet. Only choose "Run" if you trust the place you downloaded it from.
+If Windows will not open START HERE at all, double-click index.html instead. It is the same program, but without the question about a shortcut.
+
+Nothing needs to be installed, and it works without an internet connection.
+
+Language:
+The program starts in English. You can switch to Danish with the button at the top right. Your choice is remembered.
+
+Your designs:
+They are saved in the browser you open the program in.
+Use the same browser every time.
+If the library is empty, you have probably opened the program in another browser.
+
+Avoid moving or renaming the folder or the files in it once you have started.
+The browser would then be unable to find your library.
+
+Back up your designs:
+Open Library in the program and choose "Export all (JSON)".
+You can bring them back with "Import JSON".
+
+The other files and folders belong to the program. You do not need to open them.

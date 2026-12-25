@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Colourable parts</title>
+<!-- ?v=lion,eagle14 shows the parts in bright colours (z=x,y,w,h zooms). ?build=1 writes the contents of js/data/charges-parts.js (see build-parts.ps1). -->
+<style>body{margin:0;background:#cdd6e0;font:14px Arial}figure{margin:0;width:800px;height:800px;float:left;position:relative}figure svg{position:absolute;left:10px;top:10px}figcaption{position:absolute;right:8px;bottom:4px;font-weight:bold}</style></head><body>
+<script src="../js/data/tinctures.js"></script><script src="../js/data/charges-art.js"></script><script src="../js/data/charges.js"></script><script src="parts-data.js"></script><script src="parts-trace.js"></script>
+<script>
+(async () => {
+  const q = new URLSearchParams(location.search), COL = { eye: '#fff', teeth: '#9ff', tongue: '#e00', beak: '#f0f', legs: '#0a4', claws: '#04f', horn: '#f60', hoof: '#a0f', comb: '#e06', collar: '#0cc', crown: '#f0f', axe: '#0cc' };
+  if (q.get('build')) {
+    const L = [], E = [];
+    for (const id in H.partSpec) { const b = await Parts.build(id, H.partSpec[id]); L.push(`${id}:${JSON.stringify(Object.assign(b.parts, b.own.length ? { a: b.own } : {}, b.rest !== null && b.rest < 0.02 ? { all: 1 } : {}))}`); E.push(...b.err); }
+    const t = document.createElement('pre'), e = document.createElement('pre'); t.id = 'out'; t.textContent = L.join(',\n'); e.id = 'errors'; e.textContent = E.join('\n') + '\nDONE'; document.body.append(t, e); return;
+  }
+  const f = q.get('f') || '#f2c230', z = (q.get('z') || '').split(',').map(Number), S = +q.get('s') || 780;
+  for (const id of q.get('v').split(',')) {
+    const D = H.charges[id], b = await Parts.build(id, H.partSpec[id] || {}), [x, y, w, h] = z.length === 4 ? z : [0, 0, D.w, D.h], k = S / Math.max(w, h);
+    const art = H.chargeArt[id].s.replace(/\{F\}/g, f).replace(/\{A\}/g, '#bbb').replace(/\{L\}/g, '#000').replace(/\{W(\d+)\}/g, '$1');
+    let g = ''; for (let t = 0; t <= 1000; t += 100) g += `<path d="M${t} ${y}v${8 / k}M${x} ${t}h${8 / k}" stroke="#04f" stroke-width="${2 / k}"/>`;
+    document.body.insertAdjacentHTML('beforeend', `<figure><svg width="${w * k}" height="${h * k}" viewBox="${x} ${y} ${w} ${h}" stroke-linejoin="round" stroke-linecap="round">${art}${Object.keys(b.parts).map(p => `<path fill="${COL[p]}" d="${b.parts[p]}"/>`).join('')}${g}</svg><figcaption>${id} ${b.err.join('; ')}</figcaption></figure>`);
+  }
+})();
+</script></body></html>

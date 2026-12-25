@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-da="Heraldisk Værksted">Heraldic Workshop</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="top">
+  <h1 data-da="Heraldisk Værksted">Heraldic Workshop</h1>
+  <nav aria-label="Views" data-da-aria-label="Visninger" id="nav">
+    <button data-view="editor" data-da="Værksted">Workshop</button>
+    <button data-view="generator">Generator</button>
+    <button data-view="library" data-da="Bibliotek">Library</button>
+    <button data-view="examples" data-da="Historiske eksempler">Historical examples</button>
+    <button data-view="sources" data-da="Kilder">Sources</button>
+  </nav>
+  <div class="display" role="group" aria-label="Display" data-da-aria-label="Visning">
+    <label><span data-da="Farvepalet">Palette</span> <select id="palette" data-display="palette"></select></label>
+    <label title="Show pole on flags" data-da-title="Vis stang ved flag"><input type="checkbox" id="pole" data-display="pole"> <span data-da="Flagstang">Flagpole</span></label>
+    <label title="Light shading on shields and flags" data-da-title="Let skygge på skjold og flag"><input type="checkbox" id="shade" data-display="shade"> <span data-da="Skygge">Shading</span></label>
+  </div>
+  <div class="seg lang" role="group" aria-label="Language" data-da-aria-label="Sprog">
+    <button data-act="lang" data-lang="da" lang="da" aria-pressed="false">Dansk</button>
+    <button data-act="lang" data-lang="en" lang="en" aria-pressed="true">English</button>
+  </div>
+</header>
+
+<main id="editor" class="editor">
+  <section class="panel" id="left" aria-label="Edit" data-da-aria-label="Redigér"></section>
+  <section class="stage" aria-label="Preview" data-da-aria-label="Forhåndsvisning">
+    <div class="bar">
+      <button data-act="undo" id="undo" data-da="Fortryd">Undo</button>
+      <button data-act="redo" id="redo" data-da="Gentag">Redo</button>
+      <button data-act="new" data-da="Nyt">New</button>
+      <button data-act="grid" id="grid" aria-pressed="false" data-da="Gitter">Grid</button>
+      <button data-act="resetpos" id="resetpos" hidden data-da="Nulstil placering">Reset positions</button>
+      <span class="grow"></span>
+      <button data-act="save" class="primary" data-da="Gem i bibliotek">Save to library</button>
+    </div>
+    <p id="movehint" class="hint" data-da="Klik på noget i skjoldet for at redigere det, eller træk for at flytte det. Piletasterne flytter også.">Click something on the shield to edit it, or drag it to move it. The arrow keys also move it.</p>
+    <p id="gridhint" class="hint" hidden data-da="Figurer klikker på plads på gitterets linjer, diagonalerne og midten af andre figurer. Hold Alt nede for at flytte frit.">Charges snap to the grid lines, the diagonals and the centres of other charges. Hold Alt to move freely.</p>
+    <div id="preview" class="preview"></div>
+    <div class="caption">
+      <label class="name"><span data-da="Navn">Name</span> <input id="name" maxlength="80" placeholder="Give the arms a name" data-da-placeholder="Giv våbnet et navn"></label>
+      <div class="blazon"><p id="blazon1"></p><p id="blazon2"></p></div>
+      <div class="bar export">
+        <span data-da="Eksportér">Export</span>
+        <button data-act="svg">SVG</button>
+        <button data-act="png">PNG</button>
+        <label><span data-da="Bredde">Width</span> <select id="pngw"><option>512</option><option selected>1024</option><option>2048</option><option>4096</option></select> px</label>
+        <button data-act="json">JSON</button>
+        <span id="seed" class="muted"></span>
+        <p id="credit" class="muted"></p>
+      </div>
+    </div>
+  </section>
+  <section class="panel" id="right" aria-label="Rules and suggestions" data-da-aria-label="Regler og forslag"></section>
+</main>
+
+<main id="generator" class="page" hidden></main>
+<main id="library" class="page" hidden></main>
+<main id="examples" class="page" hidden></main>
+<main id="sources" class="page" hidden></main>
+
+<dialog id="picker" aria-labelledby="ptitle">
+  <div class="phead"><h2 id="ptitle" data-da="Vælg figur">Choose charge</h2><input id="psearch" type="search" placeholder="Search" data-da-placeholder="Søg" aria-label="Search for a charge" data-da-aria-label="Søg efter figur"><button data-act="closepicker" data-da="Luk">Close</button>
+    <div id="pstyle" class="seg" role="group" aria-label="Style" data-da-aria-label="Udseende"></div>
+  </div>
+  <div id="plist"></div>
+</dialog>
+<dialog id="arms" aria-labelledby="atitle">
+  <div class="phead"><h2 id="atitle" data-da="Hent våben">Fetch arms</h2><input id="asearch" type="search" placeholder="Search" data-da-placeholder="Søg" aria-label="Search for arms" data-da-aria-label="Søg efter våben"><button data-act="closearms" data-da="Luk">Close</button></div>
+  <div id="alist"></div>
+</dialog>
+<dialog id="welcome" aria-labelledby="wtitle">
+  <div class="phead"><h2 id="wtitle" data-da="Velkommen til Heraldisk Værksted">Welcome to the Heraldic Workshop</h2>
+    <div class="seg lang" role="group" aria-label="Language" data-da-aria-label="Sprog">
+      <button data-act="lang" data-lang="da" lang="da" aria-pressed="false">Dansk</button>
+      <button data-act="lang" data-lang="en" lang="en" aria-pressed="true">English</button>
+    </div>
+  </div>
+  <p data-da="Her kan du tegne dine egne våben, flag og bannere. Hvordan vil du begynde?">Here you can design your own coats of arms, flags and banners. How would you like to begin?</p>
+  <div class="starts">
+    <button data-act="start" data-to="new"><strong data-da="Start fra bunden">Start from scratch</strong><span data-da="Begynd med et tomt skjold, og vælg selv farver og figurer.">Begin with an empty shield and add colours and charges yourself.</span></button>
+    <button data-act="start" data-to="random"><strong data-da="Lav et tilfældigt våben">Create random arms</strong><span data-da="Få et færdigt forslag, som du kan ændre, som du vil.">Get a finished suggestion that you can change as you like.</span></button>
+    <button data-act="start" data-to="examples"><strong data-da="Se historiske eksempler">See historical examples</strong><span data-da="Åbn kendte våben, og byg videre på dem.">Open well-known arms and build on them.</span></button>
+  </div>
+  <p class="muted" data-da="Husk at klikke på &quot;Gem i bibliotek&quot;, når du vil beholde et design. Biblioteket ligger i den browser, du bruger nu.">Remember to click "Save to library" when you want to keep a design. The library is stored in the browser you are using now.</p>
+</dialog>
+<input type="file" id="fjson" accept=".json,application/json" hidden>
+<input type="file" id="fsvg" accept=".svg,image/svg+xml" hidden>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/lang.js"></script>
+<script src="js/data/tinctures.js"></script>
+<script src="js/data/shapes.js"></script>
+<script src="js/data/periods.js"></script>
+<script src="js/data/ordinaries.js"></script>
+<script src="js/data/charges-art.js"></script>
+<script src="js/data/charges-geo.js"></script>
+<script src="js/data/credits.js"></script>
+<script src="js/data/charges-parts.js"></script>
+<script src="js/data/charges.js"></script>
+<script src="js/model.js"></script>
+<script src="js/render.js"></script>
+<script src="js/data/examples.js"></script>
+<script src="js/data/english.js"></script>
+<script src="js/rules.js"></script>
+<script src="js/suggest.js"></script>
+<script src="js/generate.js"></script>
+<script src="js/family.js"></script>
+<script src="js/blazon.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/folder.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>

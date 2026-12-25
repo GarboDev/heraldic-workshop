@@ -1,0 +1,157 @@
+// The design object: creation, validation of foreign data, and undo history.
+window.H = window.H || {};
+
+H.model = (function () {
+  const clone = o => JSON.parse(JSON.stringify(o));
+  const pick = (v, table, fallback) => (typeof v === 'string' && Object.prototype.hasOwnProperty.call(table, v)) ? v : fallback;
+  const tinct = (v, fallback) => typeof v === 'string' && H.isFree(v.toLowerCase()) ? v.toLowerCase() : pick(v, H.tinctures, fallback); // classic tincture or free colour
+  const num = (v, lo, hi, def) => { const n = typeof v === 'number' && isFinite(v) ? v : def; return Math.min(hi, Math.max(lo, n)); };
+  const text = (v, max) => typeof v === 'string' ? v.slice(0, max) : '';
+
+  // Charges that have been retired are replaced by the closest match when old designs are opened
+  const OLD = { lionaxe: 'lion', lioncrowned: 'lion', liongelre: 'lion', warhammer: 'mace', crosscalatrava: 'crossflory', crossmaltese: 'crosspattee' };
+  const PLACES = ['field', 'ord', 'chief', 'over', 'mark'];
+  const ARRS = ['auto', 'row', 'col', 'bend', 'semy'];
+
+  function coat(t1, t2) {
+    return { field: { div: 'plain', line: 'straight', t: [t1 || 'azure', t2 || 'or'], n: 6 }, ords: [], charges: [] };
+  }
+  function ord(id, t, extra) { return Object.assign({ id, t, t2: null, line: 'straight', n: 1, dx: 0, dy: 0, w: 1, free: false }, extra); } // free: movable; otherwise it stays in its normal position, and dx and dy are not used
+  function charge(id, t, extra) {
+    return Object.assign({ id, t, accent: 'auto', parts: {}, n: 1, place: 'field', arr: 'auto', scale: 1, flip: false, rot: 0, dx: 0, dy: 0, pos: [], z: null }, extra);
+  }
+  function design(extra) {
+    return Object.assign({ v: 1, name: '', shape: 'heater', palette: 'klar', period: 'p3', region: 'nor', pole: true, shade: false,
+      coat: coat(), quarter: null, crest: null, supporters: null, gen: null }, extra);
+  }
+
+  // Only parts the charge actually has, and only chosen colours. A single detail colour from older designs is spread over the parts.
+  function normParts(x) {
+    const D = H.charges[x.id], src = x.parts && typeof x.parts === 'object' ? x.parts : {}, r = {}; if (!D) return r;
+    const old = !('parts' in x) && D.inA.length && tinct(x.accent);
+    H.partKeys.forEach(k => { const t = D.parts[k] && (tinct(src[k]) || old && H.render.follows(D, k) && old); if (t) r[k] = t; });
+    return r;
+  }
+  // An inescutcheon can have its own arms: inner = { coat, quarter, join }, where join says how the two coats share the shield.
+  // Every coat of arms in the design has a key: "coat", "quarter" or e.g. "coat/0/quarter" (the second coat in the shield ords[0]).
+  const JOINS = { pale: 'Kløvet (side om side)', quarter: 'Firdelt' };
+  function holder(d, key) {
+    const p = key.split('/'); let h = d;
+    for (let i = 0; h && i + 2 < p.length; i += 2) { const o = h[p[i]] && h[p[i]].ords[+p[i + 1]]; h = o && o.inner; }
+    return h || null;
+  }
+  const at = (d, key) => { const h = holder(d, key); return h && h[key.split('/').pop()] || null; };
+  // Quartering: the fields are counted clockwise from top left, so 1 and 3, and 2 and 4, are diagonally opposite. Field 3 (bottom right)
+  // repeats field 1, and field 4 repeats field 2, unless they have their own arms. NB: "fourth" is field 3 and "third" is field 4; the names are part of saved designs.
+  // These two only exist in the design once chosen, and are dormant while an inescutcheon is impaled.
+  const slots = h => !h.quarter ? ['coat'] : h.join === 'pale' ? ['coat', 'quarter'] : ['coat', 'quarter', h.fourth ? 'fourth' : 'coat', h.third ? 'third' : 'quarter'];
+  const fields = h => [...new Set(slots(h))];
+  const fieldNos = (h, key) => slots(h).map((k, i) => k === key.split('/').pop() ? i + 1 : 0).filter(Boolean); // the fields the arms appear in
+  function single(h) { h.quarter = null; delete h.third; delete h.fourth; }
+  const extra = (x, deep) => Object.fromEntries(['third', 'fourth'].filter(k => x.quarter && x[k]).map(k => [k, normCoat(x[k], deep)]));
+  function keys(d, pre) {
+    return fields(d).flatMap(k => [(pre || '') + k].concat(d[k].ords.flatMap((o, i) => o.inner ? keys(o.inner, `${pre || ''}${k}/${i}/`) : [])));
+  }
+  // Copy without arms in the inescutcheon, for use inside an inescutcheon
+  function plain(c) { const r = clone(c); r.ords.forEach(o => { delete o.inner; }); return r; }
+  function normInner(o) {
+    const x = o.id === 'escutcheon' && o.inner; if (!x || typeof x !== 'object' || !x.coat) return null;
+    return { coat: normCoat(x.coat), quarter: x.quarter ? normCoat(x.quarter) : null, join: pick(x.join, JOINS, 'pale'), ...extra(x) };
+  }
+  // Older designs have no choice between "centred" and "movable". Anything that had been moved becomes movable and keeps its position.
+  // On the cross flag (S = the shape) everything used to stand at crossX. The cross stays there; anything else that had not been moved is centred.
+  const AT_CROSS = ['pale', 'bend', 'bends', 'chevron', 'saltire', 'pall', 'pile', 'escutcheon'];
+  function place(o, S) {
+    const dx = num(o.dx, -200, 200, 0), dy = num(o.dy, -200, 200, 0); if (typeof o.free === 'boolean') return { dx, dy, free: o.free };
+    const moved = !!(dx || dy), hoist = S && S.crossX;
+    return { dx: hoist && moved && AT_CROSS.includes(o.id) ? num(Math.round((dx + (S.crossX / S.w - 0.5) * 200) * 10) / 10, -200, 200, 0) : dx, dy, free: moved || !!hoist && o.id === 'cross' };
+  }
+  // deep: arms in the inescutcheon may be included (one level only)
+  function normCoat(c, deep, S) {
+    c = c && typeof c === 'object' ? c : {};
+    const f = c.field || {}, t = Array.isArray(f.t) ? f.t : [];
+    const div = pick(f.div, H.divisions, 'plain'), nr = H.divisions[div].n;
+    const fx = num(f.dx, -100, 100, 0), fy = num(f.dy, -100, 100, 0);
+    return {
+      field: { div, line: pick(f.line, H.lines, 'straight'), t: [tinct(t[0], 'azure'), tinct(t[1], 'or')],
+        n: Math.round(nr ? num(f.n, nr[0], nr[1], nr[2]) : 6), ...(f.free === true || fx || fy ? { free: f.free === true, dx: fx, dy: fy } : {}) }, // only when the division is or has been movable
+      ords: (Array.isArray(c.ords) ? c.ords : []).filter(o => o && pick(o.id, H.ordinaries)).slice(0, 4).map(o => ({
+        id: o.id, t: tinct(o.t, 'or'), t2: tinct(o.t2, null), line: pick(o.line, H.lines, 'straight'),
+        n: Math.round(num(o.n, 1, H.ordinaries[o.id].max, 1)), dx: place(o, S).dx, dy: place(o, S).dy, w: num(o.w, 0.4, 2, 1), free: place(o, S).free, // w: width relative to the normal width
+        ...(deep && normInner(o) ? { inner: normInner(o) } : {}) })),
+      charges: (Array.isArray(c.charges) ? c.charges : []).map(x => x && pick(x.id, OLD) ? Object.assign({}, x, { id: OLD[x.id] }) : x).filter(x => x && (x.id === 'custom' || pick(x.id, H.charges))).slice(0, 6).map(x => {
+        const r = { id: x.id, t: tinct(x.t, 'or'), accent: H.charges[x.id] && H.charges[x.id].details ? tinct(x.accent, 'auto') : 'auto', parts: normParts(x), n: Math.round(num(x.n, 1, 12, 1)),
+          place: PLACES.includes(x.place) ? x.place : 'field', arr: ARRS.includes(x.arr) ? x.arr : 'auto',
+          scale: num(x.scale, 0.1, 5, 1), flip: !!x.flip, rot: num(x.rot, -180, 180, 0), dx: num(x.dx, -300, 300, 0), dy: num(x.dy, -300, 300, 0),
+          // Separate offset for each copy of the charge; null = not moved
+          pos: (Array.isArray(x.pos) ? x.pos : []).slice(0, 12).map(p => Array.isArray(p) ? [num(p[0], -300, 300, 0), num(p[1], -300, 300, 0)] : null),
+          z: Number.isFinite(x.z) ? Math.round(num(x.z, 0, 99, 0)) : null }; // layer; null = default position
+        if (x.id === 'custom') {
+          r.svg = H.sanitizeSvg(text(x.svg, 400000)); r.label = text(x.label, 60) || 'egen figur'; r.keep = !!x.keep;
+          if (!r.svg) return null;
+        }
+        return r;
+      }).filter(Boolean)
+    };
+  }
+  // Turns arbitrary data (JSON import, browser storage) into a valid design.
+  function normalize(d) {
+    if (!d || typeof d !== 'object' || !d.coat) throw new Error(H.T('Filen indeholder ikke et heraldisk design.', 'The file does not contain a heraldic design.'));
+    const g = d.gen && typeof d.gen === 'object' ? {
+      seed: text(d.gen.seed, 80), period: pick(d.gen.period, H.periods, 'p3'), region: pick(d.gen.region, H.regions, 'nor'),
+      theme: pick(d.gen.theme, H.themes, 'any'), complexity: Math.round(num(d.gen.complexity, 1, 3, 2)), kind: text(d.gen.kind, 20) } : null;
+    return {
+      v: 1, name: text(d.name, 80), shape: pick(d.shape, H.shapes, 'heater'), palette: pick(d.palette, H.palettes, 'klar'),
+      period: pick(d.period, H.periods, 'p3'), region: pick(d.region, H.regions, 'nor'), pole: d.pole !== false, shade: !!d.shade,
+      coat: normCoat(d.coat, true, !d.quarter && H.shapes[pick(d.shape, H.shapes, 'heater')]), quarter: d.quarter ? normCoat(d.quarter, true) : null, crest: null, supporters: null, gen: g, ...extra(d, true)
+    };
+  }
+
+  function history(initial) {
+    let past = [], now = clone(initial), future = [];
+    return {
+      get: () => now,
+      set(d) { if (JSON.stringify(d) === JSON.stringify(now)) return; past.push(now); if (past.length > 100) past.shift(); now = clone(d); future = []; },
+      undo() { if (past.length) { future.push(now); now = past.pop(); } return now; },
+      redo() { if (future.length) { past.push(now); now = future.pop(); } return now; },
+      canUndo: () => past.length > 0, canRedo: () => future.length > 0
+    };
+  }
+
+  const centralOrd = c => c.ords.find(o => H.ordinaries[o.id].central);
+  return { clone, coat, ord, charge, design, normalize, history, centralOrd, holder, at, keys, fields, slots, fieldNos, single, plain, JOINS, PLACES, ARRS };
+})();
+
+// Sanitises imported SVG: only simple drawing elements and harmless attributes get through.
+H.sanitizeSvg = function (src) {
+  if (!src) return '';
+  const doc = new DOMParser().parseFromString(src, 'image/svg+xml');
+  const root = doc.documentElement;
+  if (!root || root.nodeName.toLowerCase() !== 'svg' || doc.querySelector('parsererror')) return '';
+  const tags = ['svg', 'g', 'path', 'circle', 'ellipse', 'rect', 'polygon', 'polyline', 'line'];
+  const attrs = ['d', 'points', 'cx', 'cy', 'r', 'rx', 'ry', 'x', 'y', 'x1', 'y1', 'x2', 'y2', 'width', 'height', 'transform',
+    'fill', 'fill-rule', 'stroke', 'stroke-width', 'stroke-linejoin', 'stroke-linecap', 'opacity', 'fill-opacity'];
+  const esc = s => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  let shapes = 0;
+  function walk(el) {
+    const tag = el.nodeName.toLowerCase();
+    if (!tags.includes(tag)) return '';
+    const a = {};
+    for (const at of Array.from(el.attributes)) {
+      const n = at.name.toLowerCase();
+      if (attrs.includes(n)) a[n] = at.value;
+      if (n === 'style') at.value.split(';').forEach(s => { const i = s.indexOf(':'), k = s.slice(0, i).trim(); if (/^(fill|stroke|stroke-width|fill-rule|opacity)$/.test(k)) a[k] = s.slice(i + 1).trim(); });
+    }
+    const out = Object.keys(a).filter(k => /^[\w\s.,#()%+\-]*$/.test(a[k]) && !/url|script/i.test(a[k])).map(k => ` ${k}="${esc(a[k])}"`).join('');
+    const kids = Array.from(el.children).map(walk).join('');
+    if (tag === 'svg' || tag === 'g') return kids ? `<g${tag === 'g' ? out : ''}>${kids}</g>` : '';
+    shapes++;
+    return `<${tag}${out}/>`;
+  }
+  const inner = Array.from(root.children).map(walk).join('');
+  if (!shapes) return '';
+  let vb = (root.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(Number);
+  if (vb.length !== 4 || vb.some(n => !isFinite(n)) || vb[2] <= 0 || vb[3] <= 0)
+    vb = [0, 0, parseFloat(root.getAttribute('width')) || 100, parseFloat(root.getAttribute('height')) || 100];
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb.join(' ')}">${inner}</svg>`;
+};

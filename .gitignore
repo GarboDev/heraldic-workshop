@@ -1,0 +1,10 @@
+# Local settings for Claude
+.claude/
+
+# Backups and videos are kept outside this folder
+/backup/
+/video/
+
+# Windows
+Thumbs.db
+desktop.ini

@@ -1,0 +1,800 @@
+// English versions of the text in the data files. Loaded after charges.js and examples.js.
+// Everything is collected in H.words with the Danish text as key and looked up with H.tr. tests.html reports missing texts.
+window.H = window.H || {};
+
+(function () {
+  const W = H.words, clash = H.wordClash = []; // the same Danish text must not have two translations
+  const add = (da, en) => { if (!da || !en) return; if (W[da] && W[da] !== en) clash.push(da); W[da] = en; };
+  const lines = s => s.trim().split('\n').map(l => l.split('|').map(x => x.trim()));
+
+  // Danish | English
+  lines(`
+guld|Or (gold)
+sølv|Argent (silver, white)
+rød|Gules (red)
+blå|Azure (blue)
+sort|Sable (black)
+grøn|Vert (green)
+purpur|Purpure (purple)
+blodrød|Sanguine (blood red)
+orange|Tenné (orange)
+hermelin|Ermine
+kontrahermelin|Ermines
+gråværk (vair)|Vair
+Et af heraldikkens to metaller, almindeligt fra begyndelsen.|One of the two metals of heraldry, common from the beginning.
+Et af heraldikkens to metaller; gengives ofte som hvidt.|One of the two metals of heraldry; often shown as white.
+Den hyppigste farve i mange middelalderlige våbenruller.|The most frequent colour in many medieval rolls of arms.
+Særligt udbredt i Frankrig, hvor kongen førte blåt felt.|Especially common in France, where the king bore a blue field.
+Hyppig i tyske og nederlandske områder.|Frequent in German and Dutch areas.
+Forholdsvis sjælden i middelalderens våben.|Fairly rare in medieval arms.
+Sjælden; kendt fra bl.a. løven i León.|Rare; known from the lion of León, among others.
+Bruges mest i sen, især britisk heraldik.|Mostly used in late, especially British, heraldry.
+Meget sjælden; optræder mest i sene kilder og livréfarver.|Very rare; found mostly in late sources and livery colours.
+Pelsværk; hele våbnet for hertugerne af Bretagne fra 1316.|A fur; the entire arms of the dukes of Brittany from 1316.
+Sort variant af hermelin, forholdsvis sjælden.|A black variant of ermine, fairly rare.
+Pelsværk efter egernskind; tidligt og udbredt i Frankrig og Flandern.|A fur based on squirrel skins; early and widespread in France and Flanders.
+Klar|Bright
+Dæmpet|Muted
+Pergament|Parchment
+Mandelskjold|Kite shield
+Rundskjold|Round shield
+Trekantskjold|Heater shield
+Rundbundet skjold|Round-bottomed shield
+Tartsche (med lansehak)|Targe (with lance notch)
+Hestehovedskjold|Horse-head shield
+Renæssanceskjold|Renaissance shield
+Firkantet skjold med spids|Square shield with point
+Kartouche|Cartouche
+Rundskåret banner med frynser|Rounded banner with fringe
+Gonfanon|Gonfanon
+Vimpel (pennon)|Pennon
+Heraldisk banner|Heraldic banner
+Svalehaleflag|Swallow-tailed flag
+Korsflag|Cross flag
+Standart|Standard
+Rundt emblem|Round emblem
+Fri figur uden felt|Charge without a field
+Skjolde|Shields
+Flag og bannere|Flags and banners
+Emblemer|Emblems
+Præ-heraldisk, ca. 500-1130|Pre-heraldic, c. 500-1130
+Tidlig heraldik, 1130-1250|Early heraldry, 1130-1250
+Klassisk heraldik, 1250-1400|Classic heraldry, 1250-1400
+Senmiddelalder, 1400-1500|Late Middle Ages, 1400-1500
+Tidlig moderne tid, 1500-1700|Early modern period, 1500-1700
+Der fandtes endnu ikke arvelige våben eller faste farveregler. Designet er en fri rekonstruktion af periodens tegn og bannere.|Hereditary arms and fixed colour rules did not exist yet. The design is a free reconstruction of the signs and banners of the period.
+Få farver, enkle inddelinger og gerne kun én hovedfigur.|Few colours, simple divisions and often just one main charge.
+Våbenruller, pelsværk og slægtsmærker bliver almindelige.|Rolls of arms, furs and marks of cadency become common.
+Firdelte skjolde, standarter og flere figurer vinder frem.|Quartered shields, standards and multiple charges gain ground.
+Kartoucher og mere sammensatte våben bliver moderne.|Cartouches and more complex arms come into fashion.
+England|England
+Frankrig|France
+Det Tysk-Romerske Rige|Holy Roman Empire
+Norden|Nordic countries
+Den Iberiske Halvø|Iberian Peninsula
+Italien|Italy
+Polen|Poland
+Alle temaer|All themes
+Krig|War
+Tro|Faith
+Søfart|Seafaring
+Handel|Trade
+Magt|Power
+Natur|Nature
+lige|straight
+bølget|wavy
+tunget udad|engrailed
+tunget indad|invected
+tandet|indented
+stortandet|dancetty
+tinnet|embattled
+skydelt|nebuly
+grenet|raguly
+Ensfarvet|Plain
+Kløvet (lodret delt)|Per pale (split vertically)
+Delt (vandret)|Per fess (split horizontally)
+Skrådelt|Per bend
+Venstre skrådelt|Per bend sinister
+Sparredelt|Per chevron
+Firdelt|Quarterly
+Skråfirdelt|Per saltire
+Gyronné (otte trekanter)|Gyronny (eight triangles)
+Lodrette striber|Paly (vertical stripes)
+Vandrette striber|Barry (horizontal stripes)
+Skrå striber|Bendy (diagonal stripes)
+Skakternet|Chequy
+Rudet|Lozengy
+Skrårudet (som Bayern)|Lozengy in bend (as Bavaria)
+Kløvet (side om side)|Impaled (side by side)
+Ørne|Eagles
+Løver|Lions
+Bjørne|Bears
+Svin|Boars
+Andre dyr|Other animals
+Fabeldyr|Mythical creatures
+Liljer|Fleurs-de-lis
+Andre planter|Other plants
+Våben og jagt|Weapons and hunting
+Bygninger og genstande|Buildings and objects
+Kors|Crosses
+Stjerner og andre tegn|Stars and other signs
+Geometriske former|Geometric shapes
+Simple|Simple
+Komplekse|Complex
+øjne|eyes
+tænder|teeth
+stødtænder|tusks
+horn|horns
+kløer|claws
+næb|beak
+tunge|tongue
+ben|legs
+klove|cloven hooves
+hove|hooves
+kam og hagelapper|comb and wattles
+halsbånd|collar
+øksen|the axe
+kors og fane|cross and banner
+glorier|haloes
+bjælder|bells
+man|mane
+fæste|hilt
+vinduer|windows
+sejl og skjolde|sail and shields
+ædelsten|gems
+beslag|fittings
+kugler|roundels
+skaft|haft
+kjole|dress
+ild|fire
+stilk og blade|stalk and leaves
+stamme|trunk
+hånd|hand
+løb|barrel
+tag og dør|roof and door
+hver anden tunge|alternate tongues
+for|lining
+perler og sten|pearls and stones
+kløverstængler|trefoiled wing-bars
+glorie og skriftbånd|halo and scroll
+svøb|swaddling
+fisken|the fish
+I feltet|On the field
+På heroldsbilledet|On the ordinary
+På skjoldhovedet|On the chief
+Over det hele|Over everything
+Lille mærke øverst|Small mark at the top
+Automatisk|Automatic
+På række|In a row
+Over hinanden|One above another
+På skrå|Diagonally
+Strøet over feltet|Strewn over the field
+Alle former|All shapes
+Enkel|Simple
+Middel|Medium
+Rig|Rich
+Form|Shape
+Inddeling|Division
+Farver|Colours
+Heroldsbilleder|Ordinaries
+Figurer|Charges
+ældste søn|eldest son
+anden søn|second son
+anden søns arving|second son's heir
+tredje søn|third son
+fjerde søn|fourth son
+datterens linje|daughter's line
+sidelinje|collateral line
+sidelinjens yngre gren|younger branch of the collateral line
+fjern gren|distant branch
+De Britiske Øer|British Isles
+Frankrig og Nederlandene|France and the Low Countries
+Øst- og Centraleuropa|Eastern and Central Europe
+Korstog og ridderordener|Crusades and orders of knighthood
+gavmildhed og ophøjethed|generosity and elevation
+renhed og fred|purity and peace
+mod og krigerånd|courage and martial spirit
+troskab og sandhed|loyalty and truth
+standhaftighed eller sorg|constancy or grief
+håb og glæde|hope and joy
+kongelighed og retfærdighed|royalty and justice
+tålmodighed i kamp|patience in battle
+ærgerrighed|ambition
+værdighed|dignity
+rang|rank
+mod og styrke|courage and strength
+årvågenhed|vigilance
+mod|courage
+rådsnilde|wise counsel
+vagtsomhed|watchfulness
+kongelig magt|royal power
+hvilende styrke|strength at rest
+mod og årvågenhed|courage and vigilance
+evangelisten Markus|Mark the Evangelist
+råstyrke|brute strength
+udholdenhed|endurance
+frygtløshed|fearlessness
+fred og årvågenhed|peace and vigilance
+jagt|hunting
+klogskab frem for styrke|wisdom over strength
+lederskab|leadership
+tapperhed|bravery
+styrke|strength
+snilde|cunning
+troskab og hurtighed|loyalty and speed
+troskab|loyalty
+flid|industry
+fredsommelighed|peacefulness
+styrke og klogskab|strength and wisdom
+Kristus|Christ
+krigsberedskab|readiness for war
+vildskab|ferocity
+forsvar|defence
+tålmodighed|patience
+herredømme|dominion
+stræben|aspiration
+skarpsyn|keen sight
+slagkraft|striking power
+magt|power
+kejsermagt|imperial power
+jagtens adel|the nobility of the hunt
+visdom og krigslykke|wisdom and fortune in war
+ynde og fuldkommenhed|grace and perfection
+Kristi offer|the sacrifice of Christ
+visdom|wisdom
+udødelighed|immortality
+omsorg|care
+den landløse yngre søn|the landless younger son
+tro og rigdom fra havet|faith and riches from the sea
+snarrådighed|resourcefulness
+hjælpsomhed|helpfulness
+klogskab|wisdom
+digtning og ry|poetry and renown
+havets magt|the power of the sea
+vogter af skatte|guardian of treasure
+renhed|purity
+dødbringende blik|a deadly gaze
+veltalenhed|eloquence
+renhed og Jomfru Maria|purity and the Virgin Mary
+kærlighed og tavshed|love and secrecy
+kærlighed|love
+vand og søfart|water and seafaring
+treenigheden og held|the Trinity and good luck
+lykke|good fortune
+håb|hope
+ælde og styrke|age and strength
+vækst|growth
+rigdom og høst|wealth and harvest
+frugtbarhed|fertility
+modstand|resistance
+ret og krigerstand|justice and the warrior class
+pligt og kamp|duty and battle
+myndighed|authority
+beredskab|readiness
+kampberedskab|readiness for battle
+krigerstand|the warrior class
+skarpsindighed|acumen
+jagt og varsel|hunting and warning
+ridderskab|knighthood
+værn og fasthed|protection and steadfastness
+værn og herredømme|protection and dominion
+forbindelse|connection
+værn|protection
+ophøjethed|elevation
+kløgt i kamp|shrewdness in battle
+sikkerhed|security
+pragt|splendour
+lærdom|learning
+arbejde|labour
+høst|harvest
+tro under prøvelse|faith under trial
+tillid og kontrol|trust and control
+kongemagt|royal power
+handel og rejser|trade and travel
+togt og rejser|raids and voyages
+pilgrimsfærd|pilgrimage
+lykkens omskiftelighed|the changeability of fortune
+ed og troskab|oath and loyalty
+kærlighed og oprigtighed|love and sincerity
+held|good luck
+kald til bøn|the call to prayer
+nadveren|the Eucharist
+kristent herredømme|Christian dominion
+kong David|King David
+retfærdighed|justice
+ridderdåd|knightly deeds
+ledelse og guddommeligt lys|guidance and divine light
+glans og hæder|glory and honour
+håb om fremgang|hope of advancement
+overbevisning|conviction
+ærlighed|honesty
+mønter og rigdom|coins and wealth
+kristen tro|the Christian faith
+tro og korstog|faith and crusade
+Kristi fem sår|the five wounds of Christ
+tro og ridderskab|faith and knighthood
+tro|faith
+treenigheden|the Trinity
+troens udbredelse|the spread of the faith
+Occitanien|Occitania
+ærkebispens værdighed|the dignity of an archbishop
+Sankt Jakob|Saint James
+guddommeligt lys|divine light
+trofasthed|fidelity
+tæmmet råstyrke|tamed strength
+beskyttelse|protection
+ædelmod|magnanimity
+gengældelse|retribution
+betænksomhed|deliberation
+Guds sendebud|messenger of God
+kamplyst|eagerness for battle
+mod til søs|courage at sea
+kampmod|fighting spirit
+sandhed|truth
+sejr og berømmelse|victory and fame
+Holsten|Holstein
+fasthed|steadfastness
+krigsdåd|feats of war
+udfordring|challenge
+herredømme over havet|dominion over the sea
+øen Man|the Isle of Man
+handel|trade
+uld- og klædehandel|the wool and cloth trade
+hofembede|court office
+samhørighed|solidarity
+ridderlig kærlighed|courtly love
+kongelig myndighed|royal authority
+kald til kamp|the call to battle
+forsyning til hæren|supplying the army
+iver|zeal
+varsel|omen
+fremgang|advancement
+troens forsvar|defence of the faith
+Sankt Antonius|Saint Anthony
+frygtløshed og gæstfrihed|fearlessness and hospitality
+selvstændighed|independence
+mildhed|gentleness
+troskab mod den faldne|loyalty to the fallen
+genopstandelse|resurrection
+angelsakserne|the Anglo-Saxons
+falkejagt|falconry
+gæstfrihed|hospitality
+høj værdighed|high dignity
+lægekunst|the art of medicine
+håb og fred|hope and peace
+Kristi lidelse|the Passion of Christ
+de otte saligprisninger|the eight Beatitudes
+tro, håb og kærlighed|faith, hope and charity
+ortodoks kristendom|Orthodox Christianity
+ridderordenens tro|the faith of the order
+Lothringen|Lorraine
+sejr i troens tegn|victory in the sign of the faith
+byens værn|the defence of the city
+gammel herskermagt|ancient sovereignty
+fortjeneste|merit
+Firenze|Florence
+evangelisten Johannes|John the Evangelist
+forsyn|providence`).forEach(([da, en]) => add(da, en));
+
+  // id | name in the charge picker (empty = the English blazon) | historical information
+  lines(`
+lion||The most used beast in medieval arms.
+lionqueue|lion rampant with forked tail|The drawing is from an English armorial of the Tudor period. See also the Bohemian lion.
+lionbohemia|Bohemian lion with forked tail|Drawn after the arms of Bohemia in the Portuguese Livro do Armeiro-Mor of 1509. The crown is not included.
+lion7|lion rampant, early English style|After Glover's Roll, an English roll of arms from the 13th century. Slender and simple, as in early heraldry.
+lion17|lion rampant, Catalan style|After the arms of the Camos family in a Catalan armorial.
+lionguardant||Rampant like the lion, but with its face turned towards the viewer.
+lionsalient||Both hind paws on the ground, ready to leap.
+lionsejant||Rare on shields, but used as a crest and badge.
+lionsejanterect||Seated with its forepaws raised to fight.
+lionstatant||Known as the crest of the kings of England, there with a crown.
+lionnowed|lion rampant with knotted tail|The tail is tied in a knot, one of many ways to tell lions apart.
+lioncouchant||Lying down with its head raised, and therefore awake.
+lionregardant||One of the oldest ways to distinguish one lion from another.
+lionp||Borne in the arms of the Danish kings from the late 12th century, among others.
+leopard||A walking lion facing the viewer, called a leopard in early heraldry; known from the royal arms of England.
+leophead||Often seen in English arms, commonly three together.
+lionwinged||The winged lion is the sign of Mark the Evangelist and known from Venice. This is a free version; the lion of Venice itself faces the viewer and holds a book.
+bear||Often seen in canting arms, such as those of the city of Bern.
+wolf||Especially common in Spanish and Basque heraldry.
+boar||An early heraldic beast; Richard III used a white boar as his badge.
+stag||Associated with hunting and the forests of the nobility.
+staghead||The head seen from the front without the neck.
+goat||Often in canting arms that play on the name.
+ram||Associated with sheep farming and the wool trade.
+bull||Found in many canting arms, such as those of Turin.
+bullhead||Known from Mecklenburg and the Polish coat of arms Wieniawa.
+fox||Fairly rare and often canting.
+greyhound||The hunting dog of the nobility; also a badge of the Tudor kings.
+talbot|talbot statant (hound)|English heraldic hunting dog.
+squirrel||Known from the arms of the French minister Fouquet.
+rabbit||Fairly rare, often in canting arms.
+elephant|elephant and tower|The elephant with a castle on its back is known from medieval bestiaries.
+lamb||A lamb with a cross or banner; one of the oldest Christian signs.
+horse||The drawing is English. The famous white horse of Saxony, by contrast, is leaping.
+wolframp||Known from the red wolf of the city of Passau, among others.
+bearramp||Drawn after Jérôme de Bara's French treatise from the 16th century.
+beaver||Rare, mostly in canting arms. Drawn after a printed natural history, Ortus Sanitatis.
+antelope||A mythical creature with serrated horns, known as a badge of the English Lancastrian kings.
+hedgehog||Canting arms of the Herries family (French hérisson).
+tortoise||Rare and mostly in later arms.
+bee||Known from the Roman Barberini family, who bore three bees.
+eagle||A common version that does not belong to any particular arms. The eagle is widespread in the Holy Roman Empire, Poland and Italy.
+eagle13|eagle displayed, German style|After a manuscript collection of German armorials. The single-headed eagle was the sign of the king and, before 1433, also of the emperor.
+eagle19|eagle displayed, Polish style|After a Polish armorial, Herby Rycerstwa Polskiego of 1584. The white eagle became the royal arms of Poland in 1295.
+eagle17|Silesian eagle with crescent|After Duke Konrad's banner in Banderia Prutenorum, about the Battle of Grunwald (Tannenberg) in 1410. The crescent marks the eagle of the Silesian dukes.
+eagle14|eagle displayed, Spanish style|After the Spanish armorial Armas de los Condes.
+eagle23|eagle displayed, Flemish style|After an armorial from Ghent in Flanders.
+eagle21|eagle displayed, English style|After an English armorial. The wings point downwards, as was usual in England.
+eaglerising||An eagle taking flight, seen from the side. The drawing is from an English treatise of 1572.
+eaglehead||Erased means that the neck ends in ragged tufts instead of a clean cut.
+eagleleg||The leg of an eagle with its talons, used alone or several together.
+eagle2||A common double-headed eagle, drawn after a French armorial. It was borne by many families and cities; the emperor's own has haloes.
+eagleimperial|imperial double-headed eagle (Holy Roman)|The eagle of the Holy Roman Emperor from 1433, drawn after the Wernigerode Armorial from the late 15th century. The haloes show the sanctity of the Empire.
+falcon||The bells on its legs show that it is a hunting falcon.
+raven||Raven banners are mentioned in sources on the Viking Age.
+cock||Frequent in canting arms, for example for names such as Hahn.
+swan||The swan from the legend of the Swan Knight; a badge of the Bohun family, among others.
+pelican||The pelican feeding its young with its own blood.
+owl||Always shown facing the viewer.
+peacock||After a French manuscript of Richard de Fournival's bestiary from the 13th century.
+stork|stork with a snake in its beak|The stork with the snake is known from the city of The Hague, among others.
+martlet|martlet (footless swallow)|A bird without feet, much used in England and France.
+fish||Frequent for towns and families connected with fishing, and in canting arms.
+lucy|lucy naiant (pike)|Canting arms of the English Lucy family.
+dolphin||The arms of the Dauphiné and later of the heir to the French throne.
+serpent||The serpent is often shown tied in a knot.
+griffin||The heraldic beast of the dukes of Pomerania, among others.
+griffinp||The griffin on all four legs. Drawn after English banners.
+pegasus||From Greek mythology. Enters heraldry only with the Renaissance.
+seahorse|heraldic sea-horse|The forepart of a horse and the tail of a fish; not like the real animal.
+dragon||Dragon standards are known from late Roman times and the Middle Ages.
+dragonseg||The four-legged dragon is distinguished from the wyvern in later English heraldry.
+unicorn||Scotland's supporter in the late Middle Ages.
+cockatrice||A mythical creature with a cock's head and a serpent's tail.
+mermaid||Often shown with a mirror and comb.
+lily||The sign of the French king, but also used by many others.
+rose||A five-petalled wild rose; famous from Lancaster and York.
+roseslip|rose with stalk|A naturalistic variant of the rose, mostly in later arms.
+seablatt|seeblatt (water-lily leaf)|A water-lily leaf; known from the arms of Denmark, among others, where it was later taken for a heart.
+clover||A simple charge used in several countries.
+quatrefoil||A stylised flower without a stalk.
+cinquefoil||An early charge, associated with the earls of Leicester, among others.
+oak|oak tree with roots|Known from the della Rovere family, among others.
+acorn|acorn|Used alone or three together.
+garb|garb (wheatsheaf)|A sheaf of corn; the sign of the earls of Chester.
+grapes||Frequent in wine-growing regions.
+pomegranate|pomegranate|The canting sign of Granada, included in the arms of Spain after 1492.
+thistle||The plant badge of Scotland since the late Middle Ages.
+sword||Also the attribute of the apostle Paul.
+axe||A common weapon in the Viking Age; also the attribute of Saint Olaf.
+mace||Also a sign of dignity for holders of office.
+crossbow||Used by shooting guilds, among others.
+bow||Often in canting arms.
+arrow||Frequent in Polish coats of arms.
+spear||The most common weapon of the early Middle Ages.
+pheon|pheon (arrowhead)|A broad arrowhead, known from the arms of the Sidney family.
+horn||Associated with hunting and forest offices.
+helm||The knight's closed helmet from the 13th and 14th centuries.
+stirrup|stirrup, Polish style|After the Polish coat of arms Strzemię in Arma Regni Poloniae.
+tower||Common in the arms of towns and nobles.
+castle||A castle with two towers. The castle of Castile has three and is a separate charge.
+castle3|Castilian castle with three towers|After the arms of Castile in Nobleza del Andaluzia of 1588. The arms of Castile are canting: castillo means castle.
+bridge|bridge with two towers|Seen especially for towns at important bridges.
+portcullis|portcullis with chains|The badge of the Beaufort family, later adopted by the Tudor kings.
+sixmount||An Italian form, here after the Stemmario Trivulziano from 15th-century Milan. Pope Alexander VII of the Chigi family also bore a mount of six hillocks.
+rook||The medieval chess rook had two outward-curving horns.
+fetterlock||Known as a badge of the House of York, there together with a falcon.
+buckle||Known from the English Pelham family, among others.
+escarbuncle|escarbuncle with eight rays|Developed from the iron fittings of the shield; known from Cleves and Navarre.
+book||Seen for universities and clergy, such as Oxford.
+plow||Mostly in later arms and for farming families and villages.
+scythe||Mostly in canting arms or for agriculture.
+catherine||A wheel with blades, from the martyrdom of Saint Catherine of Alexandria.
+key||The sign of Saint Peter; used by the pope, dioceses and towns.
+crown||Three crowns have been the arms of Sweden since the 14th century.
+ship|lymphad with oars shipped (galley)|Especially known from the west coast of Scotland.
+drakkar||The ship type of the Viking Age; ships are seen on Nordic coins and picture stones.
+escallop|escallop (scallop shell)|The pilgrim's sign of Saint James in Santiago de Compostela.
+wheel||Known from the archbishopric of Mainz.
+anchor||Mostly in later arms and for port towns.
+hand||The hand of God is seen on coins from the early Middle Ages.
+heart||The Douglas family bore a heart in memory of Robert the Bruce.
+horseshoe||Very common in Polish coats of arms.
+bell||A church bell; often in canting arms.
+chalice||A communion cup; the arms of Galicia contain a chalice.
+orb|globus cruciger (orb)|One of the regalia of the emperor and of kings.
+ring||A finger ring; also a sign of a bishop.
+harp||The arms of Ireland; the drawing is after the Codex Manesse.
+millrind||The iron that supported the upper millstone.
+mullet|mullet (five-pointed star)|The English mullet is often understood as a spur rowel.
+mulletpierced||With a hole in the middle, the star is often read as a spur rowel.
+estoile||The usual star in German and Nordic heraldry.
+sun||Edward IV of England used the sun as a badge.
+crescent||Common throughout Europe; the horns point upwards.
+mascle|mascle (voided lozenge)|Known from the Quincy family, among others.
+lozenge||One of the oldest geometric charges.
+annulet|annulet (ring)|A simple ring, common from the early rolls of arms onwards.
+roundel||In English blazon, roundels have special names by colour, such as bezant for gold.
+billet||A small upright rectangle; often strewn over the field.
+crossplain||A simple cross seen on coins and banners throughout the period.
+crosspattee||This type of cross is already seen in early medieval art.
+crosspotent||A cross with crossbars at the ends; seen on Byzantine coins.
+jerusalem|Jerusalem cross|The arms of the Kingdom of Jerusalem.
+crossflory||A cross with ends shaped like fleurs-de-lis.
+crossmoline||The shape is named after the millrind, which supported the millstone.
+crossbottony||A cross with trefoil ends.
+crosscrosslet||Each arm of the cross has its own crossbar; often strewn over the field.
+crosstoulouse||The arms of the counts of Toulouse; also called the Occitan cross.
+crosspatriarchal||A cross with two crossbars, of Byzantine origin; known from Hungary and Lorraine.
+crosssantiago||The sign of the Order of Santiago, a cross shaped like a sword. The order was founded in 1170.
+delf|delf (square)|A square. A rare charge, known mainly from English treatises.
+delfvoid||A square with the field showing through the middle.
+billetfess|billet fesswise (horizontal)|A billet lying on its side.
+triangle||Rare in the Middle Ages, but found in a few arms.
+triangleinv||A triangle pointing downwards.
+trianglevoid||A triangle with the field showing through the middle.
+fusil|fusil (narrow lozenge)|A tall, narrow lozenge. Known from the arms of the Montagu family, where three stand side by side.
+rustre|rustre (lozenge with round hole)|A lozenge with a round hole. The mascle has a lozenge-shaped hole.
+ringroundel|ring around a roundel|A ring and a roundel combined.
+halfround|half roundel|The upper half of a roundel.
+oval||Not an established charge in older heraldry.
+goutte|goutte (drop)|Mostly strewn over the field. In English blazon, drops have special names by colour.
+pentagon||Not an established charge in older heraldry.
+hexagon||Not an established charge in older heraldry.
+hexagonvoid||Not an established charge in older heraldry.
+octagon||Not an established charge in older heraldry.
+mullet4||Rare; stars usually have five, six or eight points.
+mullet8||Seen especially in Southern Europe.
+pentagram||Sir Gawain's shield device in the English poem about the Green Knight from the late 14th century.
+hexagram||Two triangles laid over each other. An old decorative and protective sign, used on seals, among other things.
+quina|Portuguese shield with roundels|The small shields of Portugal, quinas, arranged in a cross. Drawn for this program.
+axeolav|Saint Olaf's axe|Saint Olaf's axe, held by the Norwegian lion since 1280. Drawn for this program.
+ass||Mostly in canting arms. Drawn after Guillim's English treatise from the 17th century.
+camel||Rare. Drawn after Guillim's English treatise from the 17th century.
+goatramp|goat clymant (rampant)|The rampant position is called clymant when the animal is a goat.
+otter||Fairly rare, mostly in British arms.
+bearhead||The bear is often shown muzzled in English heraldry. Drawn after the crest of the Brereton family.
+wolfhead||After a coat of arms in a French collection, Recueil de Grand Nombre d'Écussons.
+attire|stag's attire (antler)|Three antlers are the arms of Württemberg. The drawing is after the arms of the Hornstain family in a Silesian armorial.
+lionjambe|lion's jambe erased (paw)|The foreleg of a lion, used alone or several together.
+jessant|leopard's face with fleur-de-lis|Known from the Cantilupe family and the diocese of Hereford.
+crane|crane holding a stone|According to the bestiaries, the crane holds a stone that falls and wakes it if it falls asleep on watch.
+wing||A single wing, common in German arms and crests.
+vol|pair of wings, tips downwards|Two conjoined wings, known from the English Seymour family.
+feathers||Ostrich feathers were a badge of Edward the Black Prince and later of the Prince of Wales. The drawing is after the banner of the Warburton family.
+chabot|chabot (upright bullhead fish)|Canting arms of the French Chabot family. Always shown with the head upwards.
+crab||Rare, mostly in canting arms. Drawn after Jérôme de Bara's French treatise.
+scorpion||Drawn after Jérôme de Bara's French treatise.
+snail||Rare and mostly in canting arms.
+serpenterect||After a manuscript collection of German armorials. The serpent of the Visconti family of Milan is also swallowing a human.
+angel||Mostly a supporter, but also seen on shields. Drawn after Guillim's English treatise.
+centaur|sagittarius (centaur with bow)|Half human, half horse. Later armorials attributed this sign to King Stephen of England.
+sealion||A lion with a fish tail and webbed feet; not like the real animal.
+melusine|melusine (two-tailed mermaid)|After an Italian armorial, the arms of the Avogara family. Melusine is a legendary figure whom several princely families regarded as their ancestress.
+panther|heraldic panther (Styria)|A mythical creature of the German lands with fire from its mouth, known as the arms of Styria. Drawn by Otto Hupp after the armorials of the Arlberg.
+columbine||After a banner of the Care family.
+holly||Used especially in Scotland, by the Irvine family among others.
+laurel||The victor's wreath of antiquity; mostly in later arms.
+linden|linden tree with roots|A stylised tree with a few large leaves, as was usual in the Middle Ages. After the Bellenville Armorial from the late 14th century.
+pine||After the armorial of the brotherhood on the Arlberg.
+nesselblatt|nesselblatt of Holstein (nettle leaf)|The sign of the County of Holstein, developed from a serrated shield mount. Entered the arms of the Danish kings with Christian I.
+raggedstaff||A badge of the earls of Warwick and, as a saltire, of Burgundy. Drawn after the Arlberg armorial.
+armarmour||The armour is of 15th- and 16th-century type. Used both on shields and as a crest.
+gauntlet||The glove of a suit of armour. Drawn after Guillim's English treatise.
+dagger||After the Zurich Roll of Arms from c. 1340.
+caltrop||Thrown out against cavalry, it always has one spike pointing up. Known from the Scottish Drummond family.
+cannon|cannon on its carriage|After the Portuguese armorial Livro de Nobreza from the 16th century.
+spur|spur with strap|Gilded spurs were the mark of a knight.
+trident||After the Wernigerode Armorial from the late 15th century.
+triskelion||The arms of the Isle of Man, here after an English armorial of the Tudor period.
+barrel|tun (barrel)|Called a tun in English and used in puns on names ending in -ton.
+church||Mostly for towns. Drawn after the arms of the town of Krainburg (Kranj) in Valvasor's armorial from the 17th century.
+windmill||After the Donaueschingen armorial from the 15th century.
+comb||After John Dunstall's arms in an English armorial of the Tudor period.
+shears||After the arms of the Zangberg family in the Scheibler Armorial.
+cupcovered||The Butler family bore three as a sign of their office as the king's cupbearer.
+cushion||Known from the Scottish Randolph family, earls of Moray, who bore three.
+knotstafford||The badge of the Stafford family, worn by their retainers.
+maunch|maunch (hanging sleeve)|The long sleeve of a lady's dress from the 12th century; known from the Hastings family.
+scepter||After the Zurich Roll of Arms from c. 1340.
+trumpet||After Ulrich von Richental's chronicle of the Council of Constance.
+waterbouget|water-bouget (pair of water bags)|Two leather bags on a pole for carrying water. Known from the Ros and Bourchier families.
+flame||Mostly together with other charges, such as a salamander or phoenix.
+comet||An Italian form with a straight tail, after the Beneditti family in an armorial from Padua.
+increscent||The horns point towards heraldic right (dexter), that is, to the viewer's left.
+estoilewavy|estoile (star with wavy rays)|The English estoile, distinguished from the straight-rayed mullet. After the treatise The Accedence of Armorie.
+erminespot||The single spot from ermine, the fur of Brittany.
+fret||Two batons interlaced through a voided lozenge. Developed from the latticed field.
+crossfitchy||Often strewn over the field, as for the Howard family. Drawn after Conrad Grünenberg's armorial.
+crosstau||Shaped like the letter T and used by the Order of Saint Anthony.
+crosspatonce||Something between the cross pattée and the cross flory.
+crosspomelly||A cross with a ball at the end of each arm. After Jérôme de Bara's French treatise.
+badger||Called a brock in old English and used in canting arms, for example for the name Brooke.
+boarhead||Very common in Scotland, for the Gordon and Campbell families among others.
+boarramp||The rampant position is rarer than the passant one.
+giraffe|camelopard statant (giraffe)|Called a camelopard in English heraldry because it was thought to be a cross between a camel and a leopard. Very rare.
+cat|cat-a-mountain sejant guardant (wildcat)|The wildcat is especially associated with Scotland and the Chattan clan confederation.
+dolphinup||The dolphin upright, as if surfacing to breathe.
+ewe||Associated with sheep farming and the wool trade.
+leopardstat||The real, spotted animal. In medieval heraldry a leopard is instead a walking lion facing the viewer.
+monkey||Rare. A chained monkey is known as a supporter and crest of the FitzGerald family.
+ostrich||Often shown with a horseshoe in its beak because, according to legend, it could digest iron.
+poppinjay|popinjay (parrot)|Common in Scotland, for the Hume and Pepdie families among others, who bore green parrots.
+rabbitcouch||Called a coney in old English and used in canting arms.
+ramhead||The head seen from the front without the neck; associated with sheep farming.
+stagtrip|stag trippant (walking)|The stag walks with one foreleg raised; for deer the position is called trippant, not passant.
+whelk||Known from the English Shelley family, who bore three as canting arms.
+lionwingedsej||The lion with wings is the sign of Mark the Evangelist. The drawing is English and not the lion of Venice.
+cockatricesej||A cock's head on the body of a wyvern.
+dragonramp|dragon segreant (rampant)|The four-legged English dragon on its hind legs. The position is called segreant, as for the griffin.
+enfield||An Irish mythical creature with a fox's head, a bird's talons and a wolf's body, associated with the O'Kelly family.
+pegasuspass||The walking form of the winged horse. Enters heraldry only with the Renaissance.
+tyger||A mythical creature with a hooked snout and a lion's body; not like the real tiger.
+wyvernramp||The wyvern has only two legs and is otherwise almost always shown sitting.
+phoenix|phoenix in flames|The bird that rises again from its own flames. Queen Elizabeth I used it as a badge.
+savagehead||The wild man is a legendary figure of the forests, best known as a supporter, for example of the Danish royal arms.
+axedouble||A battle-axe with a blade on both sides.
+lance||The lance of the knightly tournament. Shakespeare's arms of 1596 have a tilting-spear on a bend.
+scimitar||Associated with the wars against the Turks; mostly in later arms.
+seax|seax (Essex)|A broad, curved sword with a notch in the back. Three of them were later attributed to the East Saxon kings and are today the arms of Essex.
+hawkbell||The round bell from the leg of a hunting falcon.
+house||After Jérôme de Bara's French treatise.
+capmaintenance||A cap with an ermine brim. Also called a chapeau; it often sits below the crest in the arms of the high nobility.
+clarion||An old wind instrument or organ; opinions differ as to which. Known from the Clare and Granville families.
+flask||After Jérôme de Bara's French treatise.
+fleshpot|flesh-pot (three-legged cauldron)|Cauldrons are especially known from Spain, where they were a sign of the right to raise and feed an army. The drawing is after Guillim's English treatise.
+apeclog||A wooden block with a chain that held a tame ape. A badge of William de la Pole, Duke of Suffolk.
+fleam|fleam (bloodletting knife)|The knife of physicians and barbers for bloodletting.
+hammer||Mostly in canting arms and for crafts and mining.
+rainbow|rainbow between clouds|Mostly in later arms and crests.
+merman||Mostly used as a supporter. Modern drawing.
+crosslatin||A cross with an extended foot; also called the Passion cross. The most widespread Christian symbol, but rarer on shields than the equal-armed cross.
+crossmalta||The eight-pointed cross of the Order of Saint John. The sharp points became standard in the 16th century; before that the shape was softer.
+crossbottonylatin||The cross bottony with an extended foot.
+crosspatteefitchy||A cross pattée whose lowest arm is a spike, so that it can be stuck in the ground.
+crosscalvary|cross Calvary (on three steps)|A Latin cross on three steps. Crosses on steps are already seen on Byzantine coins.
+crossceltic||The shape of the Irish and Scottish stone crosses. Very rare in medieval arms.
+crossorthodox||A cross with three crossbars, the lowest of them slanted. Belongs to the Eastern Church and is rare in Western arms.
+crossfourchy|cross fourchy (forked ends)|Each arm ends in a fork.
+crossclechy|cross clechy (broad, pointed ends)|The arms widen and end in a point. The basic shape of the Occitan cross.
+crosspointed||An equal-armed cross with each arm cut to a point.
+crossswallow||Each arm has a V-shaped notch and therefore ends in two points.
+crosscalatrava_s||The sign of the Order of Calatrava, drawn after one of the order's banners. The order was founded in Spain in 1158.
+crosslorraine||The double cross came from the House of Anjou to Lorraine with Duke René in the 15th century. In 1940 it became the sign of Free France.
+crossasturias|cross of Asturias (Victory Cross)|The Victory Cross, Cruz de la Victoria, which King Alfonso III gave to the cathedral of Oviedo in 908. Today it is on the flag and arms of Asturias, from which the drawing is taken.
+liondenmark|Danish lion, passant and crowned|One of the three lions in the royal arms of Denmark, known from the late 12th century.
+lionnorway|Norwegian lion with crown and axe|The lion of Norway with Saint Olaf's axe. The drawing follows the Norwegian royal arms of the 20th century.
+lionengland|English royal lion with crown|The crest of the kings of England, here after the British royal arms. The crown is the later royal crown with arches.
+lionbohemiac|Bohemian lion with crown|The lion of Bohemia with a crown and double tail, as drawn in the Czech arms.
+lionrampc||A common crowned lion in the French style that does not belong to any particular arms.
+eaglepolandc|Polish eagle with crown|The eagle of Poland as drawn in an older style for the Kingdom of Poland 1916-1918. Closed crown.
+eaglec||A common crowned eagle after A. C. Fox-Davies' treatise of 1909.
+serpentc|serpent glissant with mural crown|A serpent on the ground. The mural crown looks like a city wall with battlements.
+crownmural||A crown shaped like a city wall. For the Romans, an honour for the first man over the wall; later placed above the arms of towns.
+crownlow|low crown with flowers, German style|After a German armorial in the state library in Munich (Cgm 8030).
+crownpearl||A coronet of rank with balls on its points. The number of balls later showed the rank of nobility.
+crownantique||A crown with pointed rays, also called an Eastern crown.
+crownrose|crown with large and small flowers|An open crown whose points end in flowers. Does not belong to any particular arms.
+crownoak||The oak leaves recall the Roman civic crown, awarded for saving a fellow citizen. The drawing is from London.
+crownrays|antique crown with shading|After Jérôme de Bara's French treatise from the 16th century.
+crownvallary|crown vallary (palisade crown)|A crown of pointed stakes. For the Romans, an honour for the first man over the enemy's palisade.
+crownroyal|royal crown with arches|A crown with arches, used by European kings from the 16th century. Drawn in a later style.
+lilynavarre|fleur-de-lis, early French style|After the Armorial de Navarre, a French armorial from the 14th century.
+lilybergs|fleur-de-lis, Flemish style|After the Bergshammar Armorial, a Flemish book from the 15th century that is now in Sweden.
+lilybeyeren|fleur-de-lis with triangular foot|After the Beyeren Armorial, made in Holland around 1400.
+lilytudor|fleur-de-lis, English style|After an English armorial of the Tudor period.
+lilygorrevod|fleur-de-lis with twisted tips|After the Gorrevod Armorial from Burgundy and Savoy.
+lilybara|fleur-de-lis with bold lines|After Jérôme de Bara's French treatise from the 16th century.
+lilyscheibler|tall fleur-de-lis, German style|After the Scheibler Armorial, a German book from the 15th century.
+lilyscroll|fleur-de-lis with curled leaves|A richly shaped fleur-de-lis in a late style. Does not belong to any particular arms.
+lilyflorence|Florentine fleur-de-lis|A fleur-de-lis with stamens between the petals, as in the arms of the city of Florence.
+lilymilan|Florentine fleur-de-lis, ornate|After the Stemmario Trivulziano, an armorial from Milan from the 15th century. The petals are filled with foliage.
+eagleswept|eagle with swept wings|Modern drawing in an older style with straight flight feathers. Does not belong to any particular arms.
+eagleslim|slender eagle with long wings|Modern drawing in an older style. Does not belong to any particular arms.
+eaglefleur|eagle with scale-shaped feathers|Modern drawing with a richly shaped tail. Does not belong to any particular arms.
+eaglewide|eagle with broad wings|Modern drawing with horizontal wings; suits wide fields. Does not belong to any particular arms.
+eaglezurich|eagle displayed, Swiss style|After the Zurich Roll of Arms, painted in Switzerland around 1340.
+eagletirol|eagle displayed, late German style|After Anton Tirol's armorial, a German book from around 1540.
+eaglespread|eagle with raised talons|After The Art of Heraldry, a reference work by A. C. Fox-Davies from 1904.
+eagle2berry|double-headed eagle with long necks, French style|After the Armorial de Berry, painted in France around 1455.
+eagle2rays|double-headed eagle with trefoiled wing-bars|Modern drawing. Trefoiled bars on the wings are known mainly from German eagles. The emperor's own double-headed eagle has haloes.
+eagle3||Very rare. After the Codex Manesse, a German song manuscript from the early 14th century. Two of the heads sit on the wings.
+eaglestat|eagle standing with wings displayed|After a banner in Banderia Prutenorum, a Polish book of 1448 about the banners of the Teutonic Order. The halo and scroll have been left out.
+eaglejohn|eagle of Saint John with halo and scroll|An eagle with a halo is the sign of John the Evangelist. After a banner in Banderia Prutenorum, a Polish book of 1448 about the banners of the Teutonic Order.
+eaglerisingj|eagle rising with strong wings|An eagle taking flight, seen from the side. Drawn by Graham Johnston for A. C. Fox-Davies' treatise of 1909.
+eaglechild|eagle and child|A badge of the Lathom and Stanley families in England. A legend tells of a child found in an eagle's nest. The drawing is from a book on English trade signs.
+eagleheadc||After the Scheibler Armorial, a German book from the 15th century. Couped means that the neck ends in a clean cut.
+eagleheadt|eagle's head erased, English style|After an English armorial of the Tudor period.
+eaglelegfish|eagle's leg grasping a fish|After Banners, Standards and Badges, drawn after an English manuscript from around 1531.
+lily_s||After the Dering Roll, an English roll of arms from the 13th century. Clean shape without shading.
+rose_s||A five-petalled rose with few lines.
+cinquefoil_s|cinquefoil with narrow petals|After Glover's Roll, an English roll of arms from the 13th century.
+lionp_s||After Prince Arthur's Book, an English armorial of the Tudor period.
+leopard_k||A walking lion facing the viewer, drawn after the English treatise The Elements of Armories of 1610.
+eagle_k||After Jérôme de Bara's French treatise from the 16th century. Does not belong to any particular arms.
+eagle2_k||A common double-headed eagle after an English treatise of 1572. The emperor's own has haloes.
+martlet_s||After the arms of the Walcott family in an English armorial of the Tudor period.
+fish_k||After an English treatise of 1572, with scales and fins.
+unicorn_s||After the Bellenville Armorial from the late 14th century.
+tower_s||After the Wernigerode Armorial from the late 15th century.
+castle3_s|castle with three towers|After the Wernigerode Armorial. A common castle that does not belong to any particular arms.
+escallop_s||After the Dering Roll, an English roll of arms from the 13th century.
+bell_s||After the arms of the San Clementi family in an Italian armorial.
+anchor_s|anchor without stock|After Thomas Jenyn's Book, an English armorial from the 15th century.
+ship_s||After the arms of the Earl of Arran in a Scottish armorial.
+sun_s||A sun without a face.
+sword_k|sword with grooved grip|After Guillim's English treatise from the 17th century.
+axe_k||A late medieval battle-axe with a spike.
+wheel_k|wheel with studs|After the arms of the Florentine Nasi family, with studs in the rim.
+maunch_s||After the Dering Roll, an English roll of arms from the 13th century. Clean shape without folds.
+crossflory_s|cross flory, plain form|A slender cross flory with straight arms.
+crossbottony_s|cross bottony, plain form|A cross with trefoil ends and straight arms.
+crosspatonce_s|cross patonce, plain form|A more slender version with distinct three-part ends.
+crosspomelly_s|cross pomelly, plain form|A cross with a ball at the end of each arm.
+crossfitchy_s|cross crosslet fitchy, plain form|A cross crosslet with straight arms and a pointed foot.
+crosstoulouse_s|Occitan cross|The Occitan cross with twelve balls, known from the counts of Toulouse and today the sign of Occitania.
+crosslorraine_b|cross of Lorraine, broad|A sturdy double cross with a short upper arm. The shape is from the naval jack of Free France, 1940-1944, and is therefore modern.
+crosslorraine_l|cross of Lorraine with arms of equal length|A double cross with two arms of equal length, equally far from the top and the foot.
+crosslorraine_s|cross of Lorraine, slender|A slender double cross with both arms above the middle. The shape is from the flag of Alsace-Lorraine.
+crosslorraine_f|cross of Lorraine, Free France|The shape from the flag of Free France, 1940-1944, and therefore modern.`).forEach(([id, lab, hist]) => { const C = H.charges[id]; if (!C) return; add(C.lab, lab || W[C.lab] || C.en[0]); add(C.hist, hist); });
+
+  // Danish name | English name | note on the example
+  if (H.examples) lines(`
+Danmark|Denmark|The royal arms are known from the late 12th century, and the colours from the Gelre Armorial of c. 1370-86. The number of water-lily leaves varied in the Middle Ages; here are the nine that are standard today.
+Dannebrog|Dannebrog|White cross on red. The flag has the official proportions: the cross is 4 parts wide on a height of 28, and it is offset towards the hoist.
+Slesvig|Schleswig|The two lions of the duchy, taken from the Danish royal arms. They are known from the middle of the 13th century.
+Holsten|Holstein|The nettle leaf of the counts of Schauenburg from the 13th century. It may have developed from a serrated shield border.
+Norge|Norway|The lion was given its crown and axe when Eirik Magnusson became king in 1280. The axe is Saint Olaf's. Drawn after the royal arms of the 20th century; the shaft of the axe is actually gold.
+Sverige, Tre Kroner|Sweden, Three Crowns|The royal arms since the 14th century.
+Folkungaætten|House of Bjälbo (Folkung)|The lion of the Swedish royal house from the 13th century. It is still in the greater coat of arms of Sweden.
+Brahe|Brahe|The Scanian noble family to which the astronomer Tycho Brahe belonged.
+Ravnebanner|Raven banner|Free reconstruction from mentions in written sources. Its appearance is not known.
+England|England|Three leopards, known from Richard the Lionheart's seal in the 1190s.
+England 1406-1603|England 1406-1603|France and England quartered, a political claim to the French throne.
+Skotland|Scotland|The lion is known from Alexander II's seal in the 1220s, the border of fleurs-de-lis from the middle of the 13th century.
+Irland|Ireland|The harp became the arms of Ireland under Henry VIII. The actual strings are silver; here they are the black lines.
+Gwynedd (Wales)|Gwynedd (Wales)|The house of Llywelyn the Great. The lions change colour with the quarters.
+William Marshal|William Marshal|The knight who ended as regent of England, died 1219.
+Warenne|Warenne|The earls of Surrey. One of the oldest coats of arms in England, from the middle of the 12th century.
+Hastings|Hastings|The family's maunch, drawn in the clean shape of the 13th century.
+Douglas|Douglas|The heart recalls that of Robert the Bruce, which James Douglas carried towards the Holy Land in 1330.
+Campbell|Campbell|Scottish clan. The field is divided into eight triangles.
+Richard III's vildsvin|Richard III's boar|The king's personal badge, worn by his men. It is a badge without a shield.
+Tudorrosen|Tudor rose|The red rose of Lancaster with the white rose of York in the middle, after the houses were united in 1486.
+Frankrig, ældre|France, ancient|The fleurs-de-lis strewn over the field, before their number was set at three in the late 14th century.
+Frankrig, yngre|France, modern|Three fleurs-de-lis, common from the late 14th century.
+Geoffroy af Anjou|Geoffrey of Anjou|One of the first known coats of arms, from the second quarter of the 12th century. The tomb plaque in Le Mans shows only half of the shield; six lions is the usual interpretation.
+Bretagne|Brittany|Plain ermine from 1316.
+Bourgogne, ældre|Burgundy, ancient|The older dukes of Burgundy.
+Toulouse|Toulouse|The counts' cross with twelve balls, known from seals from the second half of the 12th century.
+Flandern|Flanders|The Flemish lion, borne by the counts since the 1160s.
+Luxembourg|Luxembourg|The counts of Luxembourg, later both kings of Bohemia and emperors.
+Det Tysk-Romerske Rige|Holy Roman Empire|The double-headed eagle with haloes as the arms of the emperor from 1433. Drawn after the Wernigerode Armorial.
+Maximilian 1. som kejser|Maximilian I as emperor|The imperial double-headed eagle with an inescutcheon shared by Austria and Burgundy ancient. Maximilian married Mary of Burgundy in 1477 and called himself emperor from 1508.
+Østrig|Austria|The Bindenschild, known from the 13th century. The fess fills a third of the shield.
+Bayern (Wittelsbach)|Bavaria (Wittelsbach)|Slanting lozenges in silver and blue, inherited from the counts of Bogen in 1242.
+Bøhmen|Bohemia|The white lion with a crown and forked tail, as drawn in the Czech arms.
+Brandenburg|Brandenburg|The red eagle of the margraves. The golden trefoiled bars on the wings are left out.
+Mecklenburg|Mecklenburg|The bull's head of Werle and Mecklenburg, known from the 13th century.
+Pommern|Pomerania|The griffin of the dukes, known from around 1200.
+Schlesien|Silesia|The black eagle of the Silesian dukes with a silver crescent and cross, known from the 1220s.
+Steiermark|Styria|The fire-breathing panther, known from seals from the 1160s.
+Württemberg|Württemberg|Three antlers, known from the 13th century.
+Mainz|Mainz|The wheel of the archbishopric.
+Bern|Bern|The canting arms of the city. The bear walks up the bend.
+Zürich|Zurich|The city's shield divided per bend, known from the 14th century.
+Kastilien og León|Castile and León|One of the earliest quartered coats of arms, from the union of the kingdoms in 1230. The castle is drawn after a Spanish armorial; its gate and windows are actually blue.
+Aragonien|Aragon|Four red pallets on gold.
+Navarra|Navarre|The iron fittings of the shield became a golden star and later chains. The green gem in the middle is an emerald.
+Portugal, ældre|Portugal, ancient|Five small shields in a cross, before the red bordure with castles was added in the middle of the 13th century. The number of roundels varied.
+Santiagoordenen|Order of Santiago|The order of knighthood founded in 1170 to protect pilgrims and fight the Moors.
+Medici|Medici|The banking family of Florence. The blue ball with the fleurs-de-lis of France is said to have been granted by Louis XI in 1465. Before that, the number of balls varied.
+Barberini|Barberini|The family of Pope Urban VIII. The bees are seen all over Rome from the 17th century.
+Polen|Poland|The white eagle, the royal arms since 1295. Drawn in an older style for the Kingdom of Poland 1916-1918.
+Strzemię|Strzemię|A Polish coat of arms shared by many families.
+Ungarn (Árpád)|Hungary (Árpád)|The stripes of the Árpád kings, known from 1202.
+Jerusalem|Jerusalem|The classic example of arms that break the rule of tincture: gold on silver.
+Tempelherrerne|Knights Templar|The order's war banner, Beauséant, black over white. The proportion of black varies in the sources.
+Den Tyske Orden|Teutonic Order|Black cross on white, later used by Prussia.`).forEach(([da, en, note]) => { const e = H.examples.find(x => x.design.name === da); if (!e) return; add(da, en); add(e.note, note); });
+})();

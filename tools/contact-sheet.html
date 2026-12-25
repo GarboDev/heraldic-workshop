@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><base href="../"><title>Contact sheet</title>
+<style>body{font:12px "Segoe UI",sans-serif;background:#d9dcd8;margin:8px}.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px}.g div{text-align:center}.g svg{width:100%;height:105px;display:block}h2{margin:12px 0 4px}</style></head>
+<body><h2>Charges</h2><div class="g" id="c"></div><h2>Ordinaries</h2><div class="g" id="o"></div><h2>Divisions</h2><div class="g" id="d"></div><h2>Lines of partition</h2><div class="g" id="l"></div><h2>Shapes</h2><div class="g" id="s"></div>
+<script src="js/lang.js"></script><script src="js/data/tinctures.js"></script><script src="js/data/shapes.js"></script><script src="js/data/periods.js"></script><script src="js/data/ordinaries.js"></script><script src="js/data/charges-art.js"></script><script src="js/data/credits.js"></script><script src="js/data/charges.js"></script><script src="js/model.js"></script><script src="js/render.js"></script>
+<script>
+const M = H.model, put = (id, list) => document.getElementById(id).innerHTML = list.map(x => `<div>${x[0]}${x[1]}</div>`).join('');
+put('c', Object.keys(H.charges).map(k => [H.render.chargeIcon(k), k]));
+put('o', Object.keys(H.ordinaries).map(k => { const d = M.design(); d.coat.ords = [M.ord(k, 'argent')]; if (H.ordinaries[k].central) d.coat.charges = [M.charge('mullet', 'or', { n: 3 }), M.charge('rose', 'gules', { n: 3, place: 'ord' })]; else if (k !== 'escutcheon') d.coat.charges = [M.charge('lion', 'or')]; return [H.render.svg(d), k]; }));
+put('d', Object.keys(H.divisions).map(k => { const d = M.design(); d.coat.field.div = k; return [H.render.svg(d), k]; }));
+put('l', Object.keys(H.lines).flatMap(k => ['fess', 'cross'].map(o => { const d = M.design(); d.coat.ords = [M.ord(o, 'or', { line: k })]; return [H.render.svg(d), k]; })));
+put('s', Object.keys(H.shapes).map(k => { const d = M.design({ shape: k }); d.coat = M.coat('gules'); d.coat.charges = [M.charge('lion', 'or')]; return [H.render.svg(d), k]; }).concat(['heater', 'banner'].map(s => { const d = M.design({ shape: s }); d.coat.charges = [M.charge('lily', 'or', { n: 3 })]; d.quarter = M.coat('gules'); d.quarter.charges = [M.charge('leopard', 'or', { n: 3, arr: 'col' })]; return [H.render.svg(d), 'quartered']; })));
+</script></body></html>

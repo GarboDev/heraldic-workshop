@@ -1,0 +1,105 @@
+// Random but repeatable generator. The same seed and settings give the same design.
+window.H = window.H || {};
+
+H.generate = (function () {
+  const M = H.model, kind = t => H.tin(t).tone || H.tin(t).kind; // free colours count as metal or colour depending on lightness
+  function rngFrom(text) { // xmur3 + mulberry32
+    let h = 1779033703 ^ text.length;
+    for (let i = 0; i < text.length; i++) { h = Math.imul(h ^ text.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; }
+    h = Math.imul(h ^ (h >>> 16), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); let a = (h ^= h >>> 16) >>> 0;
+    return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  }
+  function pick(rnd, keys, weight) {
+    const w = keys.map(k => Math.max(0, weight ? weight(k) : 1)), sum = w.reduce((a, b) => a + b, 0);
+    let r = rnd() * sum; for (let i = 0; i < keys.length; i++) { r -= w[i]; if (r < 0) return keys[i]; } return keys[keys.length - 1];
+  }
+
+  // o: {seed, period, region, theme, complexity 1-3, kind, locks: {shape, field, colours, ords, charges}, base}
+  function one(o) {
+    const rnd = rngFrom([o.seed, o.period, o.region, o.theme, o.complexity, o.kind].join('|'));
+    let best = null;
+    for (let i = 0; i < 80; i++) {
+      const d = attempt(rnd, o), s = H.rules.check(d, { quick: true }).reduce((n, r) => n + (r.sev === 3 ? 100 : r.sev === 2 ? 10 : 0), 0);
+      if (!best || s < best.s) best = { s, d };
+      if (s === 0) break;
+    }
+    // With locked parts the result also depends on the base design and cannot be recreated from the seed alone.
+    if (o.base && Object.values(o.locks || {}).some(Boolean)) return best.d;
+    best.d.gen = { seed: o.seed, period: o.period, region: o.region, theme: o.theme, complexity: o.complexity, kind: o.kind };
+    return best.d;
+  }
+
+  const beast = id => ['dyr', 'fabel'].includes(H.charges[id].cat);
+  function attempt(rnd, o) {
+    const P = H.periods[o.period], reg = H.regions[o.region], L = o.locks || {}, base = o.base, lvl = o.complexity, chance = p => rnd() < p;
+    const fit = table => Object.keys(table).filter(k => H.rules.fits(table[k], o.period) && (!table[k].regions || table[k].regions.includes(o.region)));
+    const metal = () => pick(rnd, ['or', 'argent'], t => reg.t[t]), colour = not => pick(rnd, ['gules', 'azure', 'sable', 'vert', 'purpure'].filter(t => t !== not && (!P.pre || t !== 'purpure')), t => reg.t[t] || 0);
+    const d = M.design({ period: o.period, region: o.region, palette: base ? base.palette : 'klar', pole: base ? base.pole : true, shade: base ? base.shade : false });
+    d.shape = L.shape && base ? base.shape : pick(rnd, fit(H.shapes).filter(k => k !== 'badge' && (o.kind === 'any' || H.shapes[k].cat === o.kind)), k => H.shapes[k].regions ? 1.6 : 1);
+
+    let m = metal(), c = colour();
+    if (L.colours && base) { // reuse the first two contrasting tinctures
+      const used = [...H.rules.fieldT(base.coat), ...base.coat.ords.map(x => x.t), ...base.coat.charges.map(x => x.t)];
+      m = used.find(t => kind(t) === 'metal') || m; c = used.find(t => kind(t) === 'colour') || c;
+    }
+    let onMetal = chance(0.42), F = onMetal ? m : c, G = onMetal ? c : m; // F = field, G = whatever lies on it
+    if (L.colours && base) { onMetal = kind(base.coat.field.t[0]) === 'metal'; F = onMetal ? m : c; G = onMetal ? c : m; }
+    const third = () => onMetal ? colour(G) : (G === 'or' ? 'argent' : 'or');
+    const coat = d.coat = M.coat(F, G);
+
+    const plan = pick(rnd, ['charge', 'ord', 'both', 'div'], k => ({ charge: 5, ord: lvl === 1 ? 2.5 : 1.5, both: lvl === 1 ? 0 : 3 * lvl, div: P.pre ? 0.4 : 1.6 })[k]);
+
+    // Field
+    if (L.field && base) { coat.field = M.clone(base.coat.field); if (!L.colours) coat.field.t = [F, G]; }
+    else if (plan === 'div' || chance(0.07 * (lvl - 1))) {
+      const id = pick(rnd, fit(H.divisions).filter(k => k !== 'plain'), k => H.divisions[k].weight), D = H.divisions[id];
+      coat.field.div = id; if (D.n) coat.field.n = pick(rnd, [6, 8, 10], n => 11 - n);
+      if (plan !== 'div') coat.field.t = [F, onMetal ? (F === 'or' ? 'argent' : 'or') : colour(F)];
+      if (D.lines && lvl > 1 && chance(0.2)) coat.field.line = pick(rnd, fit(H.lines));
+      if (!D.n && !L.colours && !P.pre && o.region === 'fra' && chance(0.1)) coat.field.t = ['vair', 'gules'];
+    } else if (!P.pre && chance(0.05) && !L.colours && reg.t.ermine) { coat.field.t = ['ermine', 'or']; G = colour(); }
+
+    // Ordinaries
+    if (L.ords && base) coat.ords = M.clone(base.coat.ords).map(x => L.colours ? x : Object.assign(x, { t: G }));
+    else {
+      if (plan === 'ord' || plan === 'both') {
+        const id = pick(rnd, fit(H.ordinaries).filter(k => H.ordinaries[k].central && (d.shape !== 'crossflag' || ['cross', 'fess', 'saltire'].includes(k))), k => H.ordinaries[k].weight * (d.shape === 'crossflag' && k === 'cross' ? 6 : 1) * (o.theme === 'tro' && (k === 'cross' || k === 'saltire') ? 3 : 1)), O = H.ordinaries[id];
+        const x = M.ord(id, G); if (O.max > 1 && plan === 'ord' && chance(0.3)) x.n = 2 + Math.floor(rnd() * (O.max - 1));
+        if (O.lines && lvl > 1 && chance(0.16 * lvl)) x.line = pick(rnd, fit(H.lines)); coat.ords.push(x);
+      }
+      if (!P.pre && chance([0, 0.05, 0.16, 0.42][lvl])) {
+        const id = pick(rnd, fit(H.ordinaries).filter(k => !H.ordinaries[k].central && !['label', 'escutcheon'].includes(k)), k => H.ordinaries[k].weight), x = M.ord(id, chance(0.6) ? G : third());
+        if (id === 'bordure' && chance(0.25)) { x.t = G; x.t2 = F; } coat.ords.push(x);
+      }
+    }
+
+    // Charges
+    const main = M.centralOrd(coat), avail = fit(H.charges).filter(k => k !== 'jerusalem'), wt = k => { const D = H.charges[k]; return D.weight * (D.reg[o.region] || 1) * (o.theme === 'any' ? 1 : D.th.includes(o.theme) ? 1 : 0.0001); };
+    if (L.charges && base) { coat.charges = M.clone(base.coat.charges); if (!L.colours) coat.charges.forEach(x => { x.t = x.place === 'ord' && main ? F : G; x.accent = 'auto'; x.parts = {}; }); }
+    else if (plan === 'charge' || plan === 'both' || (plan === 'div' && chance(0.2))) {
+      const id = pick(rnd, avail, wt), D = H.charges[id], big = beast(id), x = M.charge(id, plan === 'div' ? third() : G);
+      if (main) { x.n = main.id === 'cross' || main.id === 'saltire' ? 4 : ['pale', 'bend', 'bends', 'pile'].includes(main.id) ? 2 : 3; if (main.id !== 'fess' || !big) { if (main.n === 1 && chance(0.35)) { x.place = 'ord'; x.n = main.id === 'cross' || main.id === 'saltire' ? pick(rnd, [1, 5]) : 3; x.t = F; } } }
+      else {
+        x.n = pick(rnd, [1, 2, 3, 6], n => ({ 1: big ? 8 : 2.5, 2: big ? 0.7 : 0.5, 3: big ? 2 : 5, 6: big ? 0 : 0.8 * (lvl - 1) })[n]);
+        if (!big && lvl > 1 && !P.pre && chance(0.08)) x.arr = 'semy';
+        if (H.shapes[d.shape].cat === 'emblem') { x.n = 1; x.arr = 'auto'; }
+      }
+      coat.charges.push(x);
+      if (lvl === 3 && !P.pre && P.maxCharges > 1 && chance(0.45)) {
+        const id2 = pick(rnd, avail.filter(k => k !== id && !beast(k)), wt);
+        if (coat.ords.some(q => q.id === 'chief')) coat.charges.push(M.charge(id2, kind(coat.ords.find(q => q.id === 'chief').t) === 'metal' ? colour() : metal(), { place: 'chief', n: 3 }));
+        else if (main && main.n === 1 && x.place === 'field') coat.charges.push(M.charge(id2, F, { place: 'ord', n: ['cross', 'saltire'].includes(main.id) ? 1 : 3 }));
+      }
+    }
+    if (!coat.ords.length && !coat.charges.length && coat.field.div === 'plain') coat.charges.push(M.charge(pick(rnd, avail, wt), G));
+
+    // Quartering with a second coat of arms
+    if (lvl === 3 && !(L.field || L.ords || L.charges) && P.start >= 1250 && H.shapes[d.shape].cat === 'shield' && chance(P.start >= 1400 ? 0.3 : 0.08))
+      d.quarter = attempt(rnd, Object.assign({}, o, { complexity: 1, locks: {}, base: null })).coat;
+    return d;
+  }
+
+  const many = (o, n) => Array.from({ length: n }, (_, i) => one(Object.assign({}, o, { seed: `${o.seed}-${i + 1}` })));
+
+  return { one, many, rngFrom, pick, attempt };
+})();

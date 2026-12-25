@@ -1,0 +1,57 @@
+// Divisions, lines of partition and ordinaries. The geometry is in render.js.
+window.H = window.H || {};
+
+H.lines = {
+  straight:  { da: 'lige', en: '', from: 500 },
+  wavy:      { da: 'bølget', en: 'wavy', from: 1200 },
+  engrailed: { da: 'tunget udad', en: 'engrailed', from: 1230 },
+  invected:  { da: 'tunget indad', en: 'invected', from: 1400 },
+  indented:  { da: 'tandet', en: 'indented', from: 1200 },
+  dancetty:  { da: 'stortandet', en: 'dancetty', from: 1200 },
+  embattled: { da: 'tinnet', en: 'embattled', from: 1250 },
+  nebuly:    { da: 'skydelt', en: 'nebuly', from: 1230 },
+  raguly:    { da: 'grenet', en: 'raguly', from: 1450 }
+};
+
+// two: uses two tinctures, lines: can have a patterned line of partition, n: number of stripes
+H.divisions = {
+  plain:    { da: 'Ensfarvet', from: 500, weight: 20 },
+  perpale:  { da: 'Kløvet (lodret delt)', bda: 'Kløvet', en: 'Per pale', two: true, lines: true, from: 1100, weight: 3 },
+  perfess:  { da: 'Delt (vandret)', bda: 'Delt', en: 'Per fess', two: true, lines: true, from: 1100, weight: 3 },
+  perbend:  { da: 'Skrådelt', bda: 'Skrådelt', en: 'Per bend', two: true, lines: true, from: 1130, weight: 1.5 },
+  perbends: { da: 'Venstre skrådelt', bda: 'Venstre skrådelt', en: 'Per bend sinister', two: true, lines: true, from: 1130, weight: 0.7 },
+  perchev:  { da: 'Sparredelt', bda: 'Sparredelt', en: 'Per chevron', two: true, lines: true, from: 1250, weight: 1 },
+  quarterly:{ da: 'Firdelt', bda: 'Firdelt', en: 'Quarterly', two: true, lines: true, from: 1130, weight: 2 },
+  persalt:  { da: 'Skråfirdelt', bda: 'Skråfirdelt', en: 'Per saltire', two: true, lines: true, from: 1200, weight: 0.8 },
+  gyronny:  { da: 'Gyronné (otte trekanter)', bda: 'Ottedelt i gyroner', en: 'Gyronny of eight', two: true, from: 1200, weight: 1 },
+  paly:     { da: 'Lodrette striber', bda: 'Pælevis stribet', en: 'Paly', two: true, lines: true, n: [4, 12, 6], from: 1130, weight: 2 },
+  barry:    { da: 'Vandrette striber', bda: 'Bjælkevis stribet', en: 'Barry', two: true, lines: true, n: [4, 12, 6], from: 1130, weight: 3 },
+  bendy:    { da: 'Skrå striber', bda: 'Skråstribet', en: 'Bendy', two: true, n: [4, 12, 6], from: 1130, weight: 1.5 },
+  chequy:   { da: 'Skakternet', bda: 'Skakternet', en: 'Chequy', two: true, from: 1130, weight: 1.5 },
+  lozengy:  { da: 'Rudet', bda: 'Rudet', en: 'Lozengy', two: true, from: 1150, weight: 1 },
+  lozbend:  { da: 'Skrårudet (som Bayern)', bda: 'Skrårudet', en: 'Lozengy in bend', two: true, from: 1200, weight: 0 }
+};
+
+// central: runs through the centre of the field and divides the space. margin: lies along the edge.
+// lax: the rule of tincture is traditionally applied less strictly (chief, bordure, label etc.)
+H.ordinaries = {
+  fess:    { central: true, da: ['en', 'bjælke', 'bjælker'], en: ['fess', 'bars'], lines: true, max: 4, from: 500, weight: 6 },
+  pale:    { central: true, da: ['en', 'pæl', 'pæle'], en: ['pale', 'pallets'], lines: true, max: 4, from: 1100, weight: 3 },
+  bend:    { central: true, da: ['en', 'skråbjælke', 'skråbjælker'], en: ['bend', 'bendlets'], lines: true, max: 4, from: 1130, weight: 5 },
+  bends:   { central: true, da: ['en', 'venstre skråbjælke', 'venstre skråbjælker'], en: ['bend sinister', 'bendlets sinister'], lines: true, max: 4, from: 1130, weight: 1 },
+  chevron: { central: true, da: ['en', 'sparre', 'sparrer'], en: ['chevron', 'chevronels'], lines: true, max: 3, from: 1130, weight: 5 },
+  cross:   { central: true, da: ['et', 'gennemgående kors', 'kors'], en: ['cross', 'crosses'], lines: true, max: 1, from: 500, weight: 5 },
+  saltire: { central: true, da: ['et', 'andreaskors', 'andreaskors'], en: ['saltire', 'saltires'], lines: true, max: 1, from: 1150, weight: 2.5 },
+  pall:    { central: true, da: ['et', 'gaffelkors', 'gaffelkors'], en: ['pall', 'palls'], lines: true, max: 1, from: 1250, weight: 0.6 },
+  pile:    { central: true, da: ['en', 'nedadvendt spids', 'spidser'], en: ['pile', 'piles'], lines: true, max: 1, from: 1200, weight: 0.8 },
+
+  chief:   { lax: true, da: ['et', 'skjoldhoved', 'skjoldhoveder'], en: ['chief', 'chiefs'], lines: true, max: 1, from: 1130, weight: 4 },
+  base:    { lax: true, da: ['en', 'skjoldfod', 'skjoldfødder'], en: ['base', 'bases'], lines: true, max: 1, from: 1300, weight: 0.7 },
+  bordure: { lax: true, da: ['en', 'bort', 'borter'], en: ['bordure', 'bordures'], two: true, max: 1, from: 1180, weight: 2.5 },
+  orle:    { da: ['en', 'indre bort', 'indre borter'], en: ['orle', 'orles'], max: 1, from: 1180, weight: 0.8 },
+  tressure:{ da: ['en', 'dobbelt smal inderbort', 'inderborter'], en: ['double tressure', 'tressures'], max: 1, from: 1230, regions: ['eng'], weight: 0.3 },
+  tressureflory: { da: ['en', 'dobbelt smal inderbort med liljer', 'inderborter med liljer'], en: ['double tressure flory-counter-flory', 'tressures flory-counter-flory'], max: 1, from: 1230, regions: ['eng'], weight: 0 },
+  canton:  { lax: true, da: ['en', 'kanton', 'kantoner'], en: ['canton', 'cantons'], max: 1, from: 1200, weight: 0.8 },
+  escutcheon: { da: ['et', 'hjerteskjold', 'hjerteskjolde'], en: ['inescutcheon', 'inescutcheons'], max: 1, from: 1200, weight: 0.8 },
+  label:   { lax: true, da: ['en', 'turnerkrave', 'turnerkraver'], en: ['label of three points', 'labels'], max: 1, from: 1200, weight: 0.4 }
+};
