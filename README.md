@@ -2,13 +2,40 @@
 
 Design your own coats of arms, flags and banners in the browser. Nothing to install, and it works offline.
 
-- **Workshop:** Build arms from colours, divisions and charges, and move the charges with the mouse or arrow keys.
-- **Generator:** Get random suggestions to build on.
-- **Historical examples:** Open well-known arms and use them as a starting point.
-- **Rules and suggestions:** See what the rules of heraldry say about your design.
-- **Library:** Save your designs, and export them as SVG, PNG or JSON.
-
 The program starts in English. Danish can be selected at the top right.
+
+## Features
+
+### Design
+- **20 shapes:** shields, flags, banners and emblems
+- **360 charges:** searchable, from lions and eagles to crosses and geometric shapes
+- **15 field divisions, 18 ordinaries and 9 line styles**
+- **Classic tinctures and free colours**, with three palettes
+- **Colour individual parts** of many charges, such as claws, tongue or crown
+- **Combine several arms** by impaling, quartering or adding an inescutcheon
+- **Import your own SVG** as a charge
+- **Move charges** with the mouse or arrow keys, with snap-to-grid and undo/redo
+
+### Heraldic guidance
+- **Automatic blazon** in English and Danish
+- **Rule checker** for the rule of tincture, legibility and anachronisms, with one-click fixes for many issues
+- **Adapted to time and place:** 5 periods (c. 500–1700) and 7 European regions
+- **Suggestions** for colours, charges and ordinaries
+
+### Inspiration
+- **Random generator** with themes, complexity levels, locked parts and repeatable seeds
+- **Family series:** create variations of your arms for sons, daughters and distant branches
+- **56 historical examples** to open and build on
+
+### Save and export
+- **Export** as SVG, PNG (up to 4096 px) or JSON
+- **Library** in your browser, with optional saving to a folder in Chrome and Edge
+- **Export sheets** with several designs in one image
+- **Credit text** generated for the charges you use
+
+### Easy to run
+- Works offline, with nothing to install
+- English and Danish interface
 
 ## Getting started
 
