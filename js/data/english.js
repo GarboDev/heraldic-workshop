@@ -53,6 +53,7 @@ Svalehaleflag|Swallow-tailed flag
 Korsflag|Cross flag
 Standart|Standard
 Rundt emblem|Round emblem
+Kvadratisk emblem|Square emblem
 Fri figur uden felt|Charge without a field
 Skjolde|Shields
 Flag og bannere|Flags and banners

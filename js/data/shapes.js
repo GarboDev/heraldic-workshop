@@ -39,6 +39,8 @@ H.shapes = {
 
   roundel:  { cat: 'emblem', da: 'Rundt emblem', from: 500, to: 1700, w: 220, h: 220, area: [36, 36, 148, 148],
               d: 'M110 0A110 110 0 0 1 110 220A110 110 0 0 1 110 0Z' },
+  square:   { cat: 'emblem', da: 'Kvadratisk emblem', from: 500, to: 1700, w: 220, h: 220, area: [16, 16, 188, 188],
+              d: 'M0 0H220V220H0Z' },
   badge:    { cat: 'emblem', da: 'Fri figur uden felt', from: 500, to: 1700, w: 200, h: 200, area: [4, 4, 192, 192], bare: true,
               d: 'M0 0H200V200H0Z' }
 };
