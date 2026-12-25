@@ -46,11 +46,20 @@
       <label class="name"><span data-da="Navn">Name</span> <input id="name" maxlength="80" placeholder="Give the arms a name" data-da-placeholder="Giv våbnet et navn"></label>
       <div class="blazon"><p id="blazon1"></p><p id="blazon2"></p></div>
       <div class="bar export">
-        <span data-da="Eksportér">Export</span>
-        <button data-act="svg">SVG</button>
-        <button data-act="png">PNG</button>
-        <label><span data-da="Bredde">Width</span> <select id="pngw"><option>512</option><option selected>1024</option><option>2048</option><option>4096</option></select> px</label>
-        <button data-act="json">JSON</button>
+        <details id="export" class="menu">
+          <summary data-da="Eksportér">Export</summary>
+          <div>
+            <label><span data-da="Billedbredde">Image width</span> <select id="pngw"><option>512</option><option selected>1024</option><option>2048</option><option>4096</option></select> px</label>
+            <button data-act="png"><strong>PNG</strong><span data-da="Gennemsigtig baggrund">Transparent background</span></button>
+            <button data-act="jpeg"><strong>JPEG</strong><span data-da="Hvid baggrund">White background</span></button>
+            <button data-act="webp"><strong>WebP</strong><span data-da="Til hjemmesider, gennemsigtig baggrund">For websites, transparent background</span></button>
+            <button data-act="tga"><strong>TGA</strong><span data-da="Til spil og 3D, gennemsigtig baggrund">For games and 3D, transparent background</span></button>
+            <button data-act="svg" class="split"><strong>SVG</strong><span data-da="Skarp i alle størrelser">Sharp at any size</span></button>
+            <button data-act="pdf"><strong>PDF</strong><span data-da="Udskriv, eller gem som PDF">Print, or save as PDF</span></button>
+            <button data-act="json"><strong>JSON</strong><span data-da="Kan åbnes igen i programmet">Can be opened again in the program</span></button>
+          </div>
+        </details>
+        <button data-act="copy" data-da="Kopiér til udklipsholder">Copy to clipboard</button>
         <span id="seed" class="muted"></span>
         <p id="credit" class="muted"></p>
       </div>
@@ -91,6 +100,7 @@
 </dialog>
 <input type="file" id="fjson" accept=".json,application/json" hidden>
 <input type="file" id="fsvg" accept=".svg,image/svg+xml" hidden>
+<div id="printout" hidden></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script src="js/lang.js"></script>

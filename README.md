@@ -28,7 +28,8 @@ The program starts in English. Danish can be selected at the top right.
 - **56 historical examples** to open and build on
 
 ### Save and export
-- **Export** as SVG, PNG (up to 4096 px) or JSON
+- **Export** as SVG, PDF (through the print dialog), PNG, JPEG, WebP or TGA (up to 4096 px) or JSON
+- **Copy the image** straight into another program
 - **Library** in your browser, with optional saving to a folder in Chrome and Edge
 - **Export sheets** with several designs in one image
 - **Credit text** generated for the charges you use

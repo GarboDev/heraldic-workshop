@@ -107,6 +107,7 @@ H.render = (function () {
 
   /* ---------- Field ---------- */
   function drawField(c, fr, P) {
+    if (P.homes) return ''; // only measuring, see measure()
     const F = c.field, base = `<rect x="-40" y="-40" width="${f(fr.w + 80)}" height="${f(fr.h + 80)}" fill="${P.fill(F.t[0])}"/>`;
     if (F.div === 'plain') return base;
     return base + (F.free ? handle(P, fr, 'field.0', H.T('inddelingen', 'the division'), F.dx || 0, F.dy || 0, division(F, fr, P)) : division(F, fr, P));
@@ -500,8 +501,10 @@ H.render = (function () {
     const put = ch => { const at = ch.at === undefined ? coat.charges.indexOf(ch) : ch.at, semy = ch.arr === 'semy' && ch.place !== 'mark', name = ch.id === 'custom' ? H.T('egen figur', 'custom charge') : H.noun(H.charges[ch.id], 1);
       const cs = cells(ch, coat, fr), key = `${fr.key}.${at}`;
       if (P.homes && !P.homes[key]) P.homes[key] = semy ? [] : (() => { const D = ch.id === 'custom' ? { w: 100, h: 100 } : H.charges[ch.id]; return cs.map(c => { const k = Math.min(c.w / D.w, c.h / D.h) * 0.94 * (D.fit || 1) * ch.scale; const W = fr.w * (fr.k || 1) / 200, Q = fr.h * (fr.k || 1) / 200; return [(c.x - mid[0]) / W, (c.y - mid[1]) / Q, D.w * k / W, D.h * k / Q]; }); })(); // in the same units as the offsets, which are scaled down by fr.k
+      if (P.homes) return '';
       const all = cs.map((c, i) => { const p = !semy && ch.pos && ch.pos[i] || [0, 0], s = stamp(ch, coat, P, c, fr); return semy ? s : handle(P, fr, `charges.${at}.${i}`, name + (ch.n > 1 ? ' ' + (i + 1) : ''), p[0], p[1], s); }).join(''); return semy ? pickable(P, fr, 'charges.' + at, all) : all; };
-    const ords = test => coat.ords.filter(test).map(o => !o.free || !movable(o) ? pickable(P, fr, 'ords.' + coat.ords.indexOf(o), drawOrd(o, fr, P, `${fr.key}/${coat.ords.indexOf(o)}/`)) : handle(P, fr, 'ords.' + coat.ords.indexOf(o), H.noun(H.ordinaries[o.id], 1), o.dx || 0, o.dy || 0, drawOrd(o, fr, P, `${fr.key}/${coat.ords.indexOf(o)}/`))).join('');
+    const ords = test => coat.ords.filter(o => test(o) && (!P.homes || o.inner)).map( // when measuring, only the arms inside an inescutcheon matter
+o => !o.free || !movable(o) ? pickable(P, fr, 'ords.' + coat.ords.indexOf(o), drawOrd(o, fr, P, `${fr.key}/${coat.ords.indexOf(o)}/`)) : handle(P, fr, 'ords.' + coat.ords.indexOf(o), H.noun(H.ordinaries[o.id], 1), o.dx || 0, o.dy || 0, drawOrd(o, fr, P, `${fr.key}/${coat.ords.indexOf(o)}/`))).join('');
     const central = o => H.ordinaries[o.id].central;
     // Ordinaries are drawn just before the first charge that must lie on top of them
     const todo = [central, o => !central(o) && o.id !== 'label', o => o.id === 'label'], STAGE = { field: 1, ord: 1, chief: 2, over: 2, mark: 3 }; let out = '', done = 0;
@@ -610,9 +613,11 @@ H.render = (function () {
   /* ---------- The actual position of the charges ---------- */
   // 0,0 is the centre of the field, and 200 is the full width or height of the field. The design only stores the offset from the default position.
   // Returns the position of each copy of charge i. Empty when the charge is strewn over the field.
-  function spots(design, key, i) {
-    const S = H.shapes[design.shape], P = painter(design, Math.min(S.w, S.h)), x = H.model.at(design, key).charges[i]; P.homes = {}; body(design, P);
-    return (P.homes[`${key}.${i}`] || []).map((h, k) => { const p = x.pos[k] || [0, 0]; return [h[0] + p[0] + x.dx, h[1] + p[1] + x.dy, h[2], h[3]]; });
+  // measure: the default positions of all charges in the design. Nothing is drawn, because this runs for every suggestion on every edit.
+  function measure(design) { const S = H.shapes[design.shape], P = painter(design, Math.min(S.w, S.h)); P.homes = {}; body(design, P); return P.homes; }
+  function spots(design, key, i, homes) {
+    const x = H.model.at(design, key).charges[i];
+    return ((homes || measure(design))[`${key}.${i}`] || []).map((h, k) => { const p = x.pos[k] || [0, 0]; return [h[0] + p[0] + x.dx, h[1] + p[1] + x.dy, h[2], h[3]]; });
   }
   // For each charge: the number of the charge it lies entirely on, otherwise -1. Colours do not matter, so the answer can be reused.
   const known = new Map();
@@ -631,7 +636,7 @@ H.render = (function () {
     if (cs.length < 2 || !cs.some(c => c.place === 'over' || c.z !== null || c.dx || c.dy || c.pos.length)) return cs.map(() => ({ host: -1, role: null }));
     const id = JSON.stringify([design.shape, !!hold.quarter, hold.join, key, coat.ords.map(o => [o.id, o.n, o.w, o.free]), cs.map(c => [c.id, c.n, c.place, c.arr, c.scale, c.dx, c.dy, c.pos, c.z])]);
     if (!known.has(id)) {
-      const at = cs.map((c, i) => spots(design, key, i)), order = layers(coat), r = cs.map(() => ({ host: -1, role: null }));
+      const homes = measure(design), at = cs.map((c, i) => spots(design, key, i, homes)), order = layers(coat), r = cs.map(() => ({ host: -1, role: null }));
       order.forEach((i, k) => { for (let m = k - 1; m >= 0 && r[i].host < 0; m--) { const j = order[m], role = roleOf(cs[i], cs[j], at[i], at[j]); if (role) { r[i] = { host: j, role }; continue; }
         if (at[i].length && at[i].every(a => at[j].some(b => [0, 1].every(q => Math.abs(a[q] - b[q]) + a[q + 2] / 2 <= b[q + 2] / 2 * 1.05)))) r[i] = { host: j, role: null }; } });
       if (known.size > 300) known.clear(); known.set(id, r);

@@ -763,7 +763,7 @@ Hastings|Hastings|The family's maunch, drawn in the clean shape of the 13th cent
 Douglas|Douglas|The heart recalls that of Robert the Bruce, which James Douglas carried towards the Holy Land in 1330.
 Campbell|Campbell|Scottish clan. The field is divided into eight triangles.
 Richard III's vildsvin|Richard III's boar|The king's personal badge, worn by his men. It is a badge without a shield.
-Tudorrosen|Tudor rose|The red rose of Lancaster with the white rose of York in the middle, after the houses were united in 1486.
+Tudorrosen|Tudor rose|The red rose of Lancaster with the white rose of York in the middle, after the houses were united in 1486. The stamens in the middle are gold.
 Frankrig, ældre|France, ancient|The fleurs-de-lis strewn over the field, before their number was set at three in the late 14th century.
 Frankrig, yngre|France, modern|Three fleurs-de-lis, common from the late 14th century.
 Geoffroy af Anjou|Geoffrey of Anjou|One of the first known coats of arms, from the second quarter of the 12th century. The tomb plaque in Le Mans shows only half of the shield; six lions is the usual interpretation.
@@ -788,8 +788,8 @@ Bern|Bern|The canting arms of the city. The bear walks up the bend.
 Zürich|Zurich|The city's shield divided per bend, known from the 14th century.
 Kastilien og León|Castile and León|One of the earliest quartered coats of arms, from the union of the kingdoms in 1230. The castle is drawn after a Spanish armorial; its gate and windows are actually blue.
 Aragonien|Aragon|Four red pallets on gold.
-Navarra|Navarre|The iron fittings of the shield became a golden star and later chains. The green gem in the middle is an emerald.
-Portugal, ældre|Portugal, ancient|Five small shields in a cross, before the red bordure with castles was added in the middle of the 13th century. The number of roundels varied.
+Navarra|Navarre|The iron fittings of the shield became a golden star and later chains, which also run along the edge; here the edge is shown as an orle. The green gem in the middle is an emerald.
+Portugal, ældre|Portugal, ancient|Five small shields in a cross, before the red bordure with castles was added in the middle of the 13th century. The number of roundels varied. The two shields at the sides then pointed in towards the middle; here they stand upright.
 Santiagoordenen|Order of Santiago|The order of knighthood founded in 1170 to protect pilgrims and fight the Moors.
 Medici|Medici|The banking family of Florence. The blue ball with the fleurs-de-lis of France is said to have been granted by Louis XI in 1465. Before that, the number of balls varied.
 Barberini|Barberini|The family of Pope Urban VIII. The bees are seen all over Rome from the 17th century.
@@ -797,6 +797,6 @@ Polen|Poland|The white eagle, the royal arms since 1295. Drawn in an older style
 Strzemię|Strzemię|A Polish coat of arms shared by many families.
 Ungarn (Árpád)|Hungary (Árpád)|The stripes of the Árpád kings, known from 1202.
 Jerusalem|Jerusalem|The classic example of arms that break the rule of tincture: gold on silver.
-Tempelherrerne|Knights Templar|The order's war banner, Beauséant, black over white. The proportion of black varies in the sources.
+Tempelherrerne|Knights Templar|The order's war banner, Beauséant, black over white. The proportion of black varies in the sources; here it is about a third.
 Den Tyske Orden|Teutonic Order|Black cross on white, later used by Prussia.`).forEach(([da, en, note]) => { const e = H.examples.find(x => x.design.name === da); if (!e) return; add(da, en); add(e.note, note); });
 })();

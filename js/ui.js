@@ -17,6 +17,23 @@
   const options = (table, sel, label) => Object.keys(table).map(k => `<option value="${k}"${k === sel ? ' selected' : ''}>${esc(label ? label(table[k]) : tr(table[k].da || table[k]))}</option>`).join('');
   const select = (path, table, sel, label) => `<select data-set="${path}" id="f-${path}">${options(table, sel, label)}</select>`;
   const row = (label, path, html) => `<div class="row"><label for="f-${path}">${label}</label>${html}</div>`;
+  /* ---------- Drawings that wait until they are needed ---------- */
+  // Some charges are very detailed, and a panel can hold hundreds of drawings. later() leaves an empty frame, and fill() draws those in view at once
+  // and the rest when they are about to be scrolled into view. The size is set in app.css, so nothing moves. scroller: what scrolls, or null for the whole page.
+  let frames = []; const watch = {};
+  const later = make => `<svg data-later="${frames.push(make) - 1}" aria-hidden="true"></svg>`;
+  const put = x => { x.outerHTML = x.make(); };
+  function fill(id, html, scroller) {
+    if (scroller && getComputedStyle(scroller).overflowY !== 'auto') scroller = null; // on small screens the whole page scrolls
+    const box = $(id), makes = frames, top = scroller && scroller.scrollTop; frames = [];
+    if (watch[id]) watch[id].disconnect(); box.innerHTML = html; if (scroller) scroller.scrollTop = top;
+    const io = watch[id] = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); put(e.target); } }), { root: scroller, rootMargin: '500px 0px' });
+    const view = scroller ? scroller.getBoundingClientRect() : { top: 0, bottom: innerHeight }, all = [...box.querySelectorAll('[data-later]')]; all.forEach(x => { x.make = makes[+x.dataset.later]; });
+    const seen = all.filter(x => { const r = x.getBoundingClientRect(); return r.height && r.bottom > view.top && r.top < Math.min(view.bottom, innerHeight); }); // all are measured before any is drawn
+    all.forEach(x => { if (!seen.includes(x)) io.observe(x); }); seen.forEach(put);
+  }
+  window.addEventListener('beforeprint', () => { if (!document.body.classList.contains('printing')) document.querySelectorAll('.page:not([hidden]) [data-later]').forEach(put); }); // a printed page shows everything
+  ['picker', 'arms'].forEach(k => $(k).addEventListener('close', () => { $(k === 'picker' ? 'plist' : 'alist').innerHTML = ''; })); // hundreds of drawings need not stay in memory
   // Slider with a number field. The two stay in step, and the number can also be typed directly.
   const slider = (label, id, data, v, a, b, step) => row(label, id, `<div class="rng"><input type="range" id="f-${id}" ${data} min="${a}" max="${b}" step="${step}" value="${v}"><input type="number" id="f-${id}-tal" aria-label="${label}${T(', tal', ', number')}" ${data} min="${a}" max="${b}" step="${step}" value="${v}"></div>`);
   const range = (label, path, v, a, b, step) => slider(label, path, `data-set="${path}" data-num`, v, a, b, step);
@@ -145,12 +162,12 @@
       : `<h3>${T('Våben i skjoldet', 'Arms on the shield')}</h3><div class="bar"><button data-act="newinner" data-i="${i}">${T('Lav nyt våben', 'Create new arms')}</button><button data-act="fetchinner" data-i="${i}">${T('Hent færdigt våben …', 'Fetch existing arms …')}</button></div>`;
   }
   // Picker with examples and library. ui.arms: { key } for a field or { key, i } for an inescutcheon that gets the complete arms
-  function openArms(to) { ui.arms = to; $('asearch').value = ''; drawArms(); $('arms').showModal(); $('asearch').focus(); }
+  function openArms(to) { ui.arms = to; $('asearch').value = ''; $('arms').showModal(); $('arms').scrollTop = 0; drawArms(); $('asearch').focus(); }
   function drawArms() {
     const q = $('asearch').value.trim().toLowerCase(), whole = ui.arms.i !== undefined;
-    const tiles = (title, xs) => { const hits = xs.filter(x => x.name.toLowerCase().includes(q)); return hits.length ? `<h3>${title}</h3><div class="tiles">${hits.map(x => `<button data-act="pickarms" data-src="${esc(x.id)}">${R.svg(Object.assign(shown(x.design), { shape: 'heater', pole: false }, whole ? {} : { quarter: null }))}${esc(x.name)}</button>`).join('')}</div>` : ''; };
+    const tiles = (title, xs) => { const hits = xs.filter(x => x.name.toLowerCase().includes(q)); return hits.length ? `<h3>${title}</h3><div class="tiles">${hits.map(x => `<button data-act="pickarms" data-src="${esc(x.id)}">${later(() => R.svg(Object.assign(shown(x.design), { shape: 'heater', pole: false }, whole ? {} : { quarter: null })))}${esc(x.name)}</button>`).join('')}</div>` : ''; };
     const lib = S.list().map(x => ({ id: 'l' + x.id, design: x.design, name: x.design.name || T('Uden navn', 'Untitled') })), ex = H.examples.map((e, i) => ({ id: 'e' + i, design: e.design, name: tr(e.design.name) })).filter(x => !H.shapes[x.design.shape].bare && (whole || !x.design.quarter));
-    $('alist').innerHTML = tiles(T('Dit bibliotek', 'Your library'), lib) + tiles(T('Eksempler', 'Examples'), ex) || `<p class="muted">${T('Ingen våben matcher søgningen.', 'No arms match the search.')}</p>`;
+    fill('alist', tiles(T('Dit bibliotek', 'Your library'), lib) + tiles(T('Eksempler', 'Examples'), ex) || `<p class="muted">${T('Ingen våben matcher søgningen.', 'No arms match the search.')}</p>`, $('arms'));
   }
   const source = v => v[0] === 'e' ? H.examples[+v.slice(1)].design : (S.list().find(x => x.id === v.slice(1)) || {}).design;
   /* ---------- Left panel ---------- */
@@ -197,17 +214,17 @@
     $('credit').textContent = H.creditText(d);
   }
   function drawRight() {
-    const d = cur(), rs = H.rules.check(d), SEV = { 3: T('Regelbrud', 'Rule broken'), 2: T('Advarsel', 'Warning'), 1: T('Bemærkning', 'Note') }; ui.fixes = [];
+    clearTimeout(waiting); waiting = 0; onRight = forRight(); const d = cur(), rs = H.rules.check(d), SEV = { 3: T('Regelbrud', 'Rule broken'), 2: T('Advarsel', 'Warning'), 1: T('Bemærkning', 'Note') }; ui.fixes = [];
     const bad = rs.filter(r => r.sev > 1).length;
     const list = rs.map(r => `<div class="rule s${r.sev}"><span class="sev">${SEV[r.sev]}</span><strong>${esc(r.title)}</strong><p>${esc(r.text)}</p>` +
       (r.fixes.length ? `<div class="bar">${r.fixes.map(x => `<button class="small" data-act="fix" data-i="${ui.fixes.push(x.design) - 1}">${esc(x.label)}</button>`).join('')}</div>` : '') + '</div>').join('');
     ui.sugg = [];
     const groups = H.suggest(d, { theme: ui.theme, part: part() }).map(g => `<h3>${g.title}</h3>` + (g.items.length ? `<div class="sugg">${g.items.map(x =>
-      `<button data-act="sugg" data-i="${ui.sugg.push(x.design) - 1}">${R.svg(Object.assign({}, x.design, { pole: false }))}<strong>${esc(cap(x.title))}</strong><span>${esc(x.hist)}</span>${x.tolk ? `<span class="tolk">${esc(x.tolk)}</span>` : ''}</button>`).join('')}</div>` : `<p class="muted">${T('Ingen forslag passer til tema og periode.', 'No suggestions match the theme and period.')}</p>`)).join('');
+      `<button data-act="sugg" data-i="${ui.sugg.push(x.design) - 1}">${later(() => R.svg(Object.assign({}, x.design, { pole: false })))}<strong>${esc(cap(x.title))}</strong><span>${esc(x.hist)}</span>${x.tolk ? `<span class="tolk">${esc(x.tolk)}</span>` : ''}</button>`).join('')}</div>` : `<p class="muted">${T('Ingen forslag passer til tema og periode.', 'No suggestions match the theme and period.')}</p>`)).join('');
     const P = H.periods[d.period], place = `<h2>${T('Tid og sted', 'Time and place')}</h2><p class="muted">${T('Regler og forslag tilpasses denne periode og region.', 'Rules and suggestions are adapted to this period and region.')}</p>` +
       row(T('Periode', 'Period'), 'period', select('period', H.periods, d.period)) + row('Region', 'region', select('region', H.regions, d.region)) + (P.pre ? '' : `<p class="muted">${tr(P.note)}</p>`); // the rules show the note themselves for prehistory
-    $('right').innerHTML = place + `<h2 style="margin-top:22px">${T('Regler', 'Rules')}</h2><p id="verdict">${bad ? T(`${bad} ting at se på. Du bestemmer selv, om noget skal rettes.`, `${bad} ${bad === 1 ? 'thing' : 'things'} to look at. You decide whether anything should be changed.`) : T('Våbnet følger reglerne for perioden.', 'The arms follow the rules of the period.')}</p>${list}` +
-      `<h2 style="margin-top:22px">${T('Forslag', 'Suggestions')}</h2><div class="row"><label for="theme">${T('Tema', 'Theme')}</label><select id="theme">${options(H.themes, ui.theme)}</select></div><p class="muted">${T('Kursiv tekst er senere symboltolkning. I middelalderen havde farver og figurer sjældent faste betydninger.', 'Text in italics is later symbolic interpretation. In the Middle Ages, colours and charges rarely had fixed meanings.')}</p>${groups}`;
+    fill('right', place + `<h2 style="margin-top:22px">${T('Regler', 'Rules')}</h2><p id="verdict">${bad ? T(`${bad} ting at se på. Du bestemmer selv, om noget skal rettes.`, `${bad} ${bad === 1 ? 'thing' : 'things'} to look at. You decide whether anything should be changed.`) : T('Våbnet følger reglerne for perioden.', 'The arms follow the rules of the period.')}</p>${list}` +
+      `<h2 style="margin-top:22px">${T('Forslag', 'Suggestions')}</h2><div class="row"><label for="theme">${T('Tema', 'Theme')}</label><select id="theme">${options(H.themes, ui.theme)}</select></div><p class="muted">${T('Kursiv tekst er senere symboltolkning. I middelalderen havde farver og figurer sjældent faste betydninger.', 'Text in italics is later symbolic interpretation. In the Middle Ages, colours and charges rarely had fixed meanings.')}</p>${groups}`, $('right'));
   }
   // Keep focus and scroll position when the panels are redrawn
   function keepFocus(fn) {
@@ -215,24 +232,32 @@
     const tops = ['left', 'right'].map(i => $(i).scrollTop); fn(); ['left', 'right'].forEach((i, k) => { $(i).scrollTop = tops[k]; });
     if (sel) { const e = document.querySelector(sel); if (e) e.focus({ preventScroll: true }); }
   }
-  function draw() {
+  // The panel on the right is by far the heaviest to build, since every suggestion is a complete drawing. While the user is editing, it waits for a short pause.
+  // waiting: the timer while the panel is out of date, otherwise 0. onRight: what the panel was built from, so merely selecting something does not rebuild it.
+  let waiting = 0, onRight = '';
+  const forRight = () => JSON.stringify([cur(), part(), ui.theme, H.lang.get()]);
+  function drawRightSoon() {
+    clearTimeout(waiting); waiting = 0; if (forRight() === onRight) return;
+    waiting = setTimeout(() => { if (drag && drag.on) drawRightSoon(); else keepFocus(drawRight); }, 200);
+  }
+  function draw(now) {
     const d = cur(), p = part(); if (p !== ui.part) ui.sel = null; ui.part = p; if (!isList() || !M.at(d, p)[ui.tab][ui.sel]) ui.sel = null;
-    keepFocus(() => { drawLeft(); drawRight(); drawPreview(d); });
+    keepFocus(() => { drawLeft(); if (now) drawRight(); drawPreview(d); }); if (!now) drawRightSoon();
     $('grid').setAttribute('aria-pressed', ui.grid); $('gridhint').hidden = !ui.grid; $('movehint').hidden = ui.grid; $('resetpos').hidden = !M.keys(d).some(k => { const v = M.at(d, k); return v.field.dx || v.field.dy || v.ords.some(o => o.dx || o.dy) || v.charges.some(c => c.dx || c.dy || c.pos.some(Boolean)); }); if ($('name').value !== d.name) $('name').value = d.name;
     $('undo').disabled = !hist.canUndo(); $('redo').disabled = !hist.canRedo(); $('seed').textContent = d.gen ? 'Seed: ' + d.gen.seed : '';
     S.saveDraft(d);
   }
 
   /* ---------- Generator ---------- */
-  function card(d, acts, extra) { return `<article class="card"${extra === '' ? ` title="${esc(H.blazon.now(d))}"` : ''}>${R.svg(shown(d))}<strong>${esc(d.name || T('Uden navn', 'Untitled'))}</strong>${extra === '' ? '' : `<p>${extra !== undefined ? extra : esc(H.blazon.now(d))}</p>`}<div class="bar">${acts}</div></article>`; }
+  function card(d, acts, extra) { return `<article class="card"${extra === '' ? ` title="${esc(H.blazon.now(d))}"` : ''}>${later(() => R.svg(shown(d)))}<strong>${esc(d.name || T('Uden navn', 'Untitled'))}</strong>${extra === '' ? '' : `<p>${extra !== undefined ? extra : esc(H.blazon.now(d))}</p>`}<div class="bar">${acts}</div></article>`; }
   function drawGen() {
     const g = ui.gen, f = (l, k, t) => `<label class="f">${l}<select data-gen="${k}">${options(t, String(g[k]))}</select></label>`, LK = { shape: 'Form', field: 'Inddeling', colours: 'Farver', ords: 'Heroldsbilleder', charges: 'Figurer' };
-    $('generator').innerHTML = `<h2>Generator</h2><p>${T('Lav nye våben, der passer til tid og sted. Låste dele hentes fra det design, du har åbent i værkstedet. En slægtsserie bygger også på det design, og du får en ny serie, hver gang du trykker.', 'Create new arms that suit a time and place. Locked parts are taken from the design you have open in the workshop. A family series is also based on that design, and you get a new series each time you click.')}</p>
+    fill('generator', `<h2>Generator</h2><p>${T('Lav nye våben, der passer til tid og sted. Låste dele hentes fra det design, du har åbent i værkstedet. En slægtsserie bygger også på det design, og du får en ny serie, hver gang du trykker.', 'Create new arms that suit a time and place. Locked parts are taken from the design you have open in the workshop. A family series is also based on that design, and you get a new series each time you click.')}</p>
       <div class="controls">${f(T('Periode', 'Period'), 'period', H.periods)}${f('Region', 'region', H.regions)}${f(T('Tema', 'Theme'), 'theme', H.themes)}${f('Type', 'kind', { any: 'Alle former', shield: 'Skjolde', flag: 'Flag og bannere', emblem: 'Emblemer' })}${f(T('Kompleksitet', 'Complexity'), 'complexity', { 1: 'Enkel', 2: 'Middel', 3: 'Rig' })}
       <label class="f">Seed<input data-gen="seed" value="${esc(g.seed)}" maxlength="70"></label></div>
       <div class="controls"><fieldset><legend>${T('Lås fra værkstedet', 'Lock from the workshop')}</legend>${Object.keys(LK).map(k => `<label><input type="checkbox" data-lock="${k}"${g.locks[k] ? ' checked' : ''}> ${tr(LK[k])}</label>`).join('')}</fieldset></div>
       <div class="bar"><button class="primary" data-act="gen">${T('Lav nye våben', 'Create new arms')}</button><button data-act="regen">${T('Genskab fra seed', 'Recreate from seed')}</button><button data-act="family">${T('Lav slægtsserie af åbent design', 'Create family series from open design')}</button>${g.results.length ? `<span class="grow"></span><button data-act="saveall">${T('Gem alle', 'Save all')}</button><button data-act="sheet" data-src="gen">${T('Eksportér ark (PNG)', 'Export sheet (PNG)')}</button>` : ''}</div>
-      <div class="cards${g.notes.length ? '' : ' compact'}">${g.results.map((d, i) => card(d, `<button class="small primary" data-act="open" data-src="gen" data-i="${i}">${T('Åbn', 'Open')}</button><button class="small" data-act="saveone" data-i="${i}">${T('Gem', 'Save')}</button>`, g.notes[i] ? `${esc(g.notes[i])}<br><span class="muted">${esc(H.blazon.now(d))}</span>` : '')).join('')}</div>`;
+      <div class="cards${g.notes.length ? '' : ' compact'}">${g.results.map((d, i) => card(d, `<button class="small primary" data-act="open" data-src="gen" data-i="${i}">${T('Åbn', 'Open')}</button><button class="small" data-act="saveone" data-i="${i}">${T('Gem', 'Save')}</button>`, g.notes[i] ? `${esc(g.notes[i])}<br><span class="muted">${esc(H.blazon.now(d))}</span>` : '')).join('')}</div>`, null);
   }
   // At least 15 arms, rounded up so the last row is always full
   function genCount() {
@@ -269,12 +294,12 @@
   function drawLib() {
     // An id can come from an unknown file in the folder, so it must always go through esc
     const xs = S.list(), st = S.status(), any = xs.length || st.hidden;
-    $('library').innerHTML = `<h2>${T('Bibliotek', 'Library')}</h2><p>${S.isOk() ? T('Designs gemmes i denne browser på denne computer. Eksportér til JSON for at tage en kopi.', 'Designs are saved in this browser on this computer. Export to JSON to make a copy.') : T('Browseren tillader ikke lagring her. Designs forsvinder, når siden lukkes, så eksportér dem til JSON.', 'The browser does not allow storage here. Designs disappear when the page is closed, so export them to JSON.')}</p>${st.hidden ? `<p>${st.hidden} ${st.hidden === 1 ? 'design' : 'designs'} ${T('kan ikke vises i denne version af programmet. De er stadig gemt og kommer med, når du eksporterer alle.', 'cannot be shown in this version of the program. They are still saved and are included when you export all.')}</p>` : ''}${st.broken ? `<p>${T('Det gemte bibliotek kunne ikke læses. Det er ikke slettet, og der lægges en kopi til side, før der gemmes noget nyt.', 'The saved library could not be read. It has not been deleted, and a copy is set aside before anything new is saved.')}</p>` : ''}
+    fill('library', `<h2>${T('Bibliotek', 'Library')}</h2><p>${S.isOk() ? T('Designs gemmes i denne browser på denne computer. Eksportér til JSON for at tage en kopi.', 'Designs are saved in this browser on this computer. Export to JSON to make a copy.') : T('Browseren tillader ikke lagring her. Designs forsvinder, når siden lukkes, så eksportér dem til JSON.', 'The browser does not allow storage here. Designs disappear when the page is closed, so export them to JSON.')}</p>${st.hidden ? `<p>${st.hidden} ${st.hidden === 1 ? 'design' : 'designs'} ${T('kan ikke vises i denne version af programmet. De er stadig gemt og kommer med, når du eksporterer alle.', 'cannot be shown in this version of the program. They are still saved and are included when you export all.')}</p>` : ''}${st.broken ? `<p>${T('Det gemte bibliotek kunne ikke læses. Det er ikke slettet, og der lægges en kopi til side, før der gemmes noget nyt.', 'The saved library could not be read. It has not been deleted, and a copy is set aside before anything new is saved.')}</p>` : ''}
       ${folderHtml()}<div class="bar"><button data-act="importjson">${T('Importér JSON', 'Import JSON')}</button>${any ? `<button data-act="libjson">${T('Eksportér alle (JSON)', 'Export all (JSON)')}</button>` : ''}${xs.length ? `<button data-act="sheet" data-src="lib">${T('Eksportér ark (PNG)', 'Export sheet (PNG)')}</button><button data-act="sheetsvg">${T('Eksportér ark (SVG)', 'Export sheet (SVG)')}</button>` : ''}</div>` +
-      (xs.length ? `<div class="cards">${xs.map(x => card(x.design, `<button class="small primary" data-act="open" data-src="lib" data-id="${esc(x.id)}">${T('Åbn', 'Open')}</button><button class="small" data-act="dellib" data-id="${esc(x.id)}">${T('Slet', 'Delete')}</button>`)).join('')}</div>` : any || st.broken ? '' : `<p class="muted" style="margin-top:20px">${T('Biblioteket er tomt. Vælg "Gem i bibliotek" i værkstedet for at lægge et design her.', 'The library is empty. Choose "Save to library" in the workshop to put a design here.')}</p>`);
+      (xs.length ? `<div class="cards">${xs.map(x => card(x.design, `<button class="small primary" data-act="open" data-src="lib" data-id="${esc(x.id)}">${T('Åbn', 'Open')}</button><button class="small" data-act="dellib" data-id="${esc(x.id)}">${T('Slet', 'Delete')}</button>`)).join('')}</div>` : any || st.broken ? '' : `<p class="muted" style="margin-top:20px">${T('Biblioteket er tomt. Vælg "Gem i bibliotek" i værkstedet for at lægge et design her.', 'The library is empty. Choose "Save to library" in the workshop to put a design here.')}</p>`), null);
   }
   function drawEx() {
-    $('examples').innerHTML = `<h2>${T('Historiske eksempler', 'Historical examples')}</h2><p>${T('Kendte våben, tegnet så tæt på forlægget som programmets figurer tillader. Teksten nævner, hvad der afviger. Åbn et for at bruge det som udgangspunkt eller se, hvad reglerne siger om det.', "Well-known arms, drawn as close to the original as the program's charges allow. The text mentions what differs. Open one to use it as a starting point or to see what the rules say about it.")}</p>${[...new Set(H.examples.map(e => e.group))].map(g => `<h3>${esc(tr(g))}</h3><div class="cards">${H.examples.map((e, i) => e.group !== g ? '' : card(example(i), `<button class="small primary" data-act="open" data-src="ex" data-i="${i}">${T('Åbn', 'Open')}</button>`, `${esc(tr(e.note))}<br><span class="muted">${esc(H.periods[e.design.period].short)}</span>`)).join('')}</div>`).join('')}`;
+    fill('examples', `<h2>${T('Historiske eksempler', 'Historical examples')}</h2><p>${T('Kendte våben, tegnet så tæt på forlægget som programmets figurer tillader. Teksten nævner, hvad der afviger. Åbn et for at bruge det som udgangspunkt eller se, hvad reglerne siger om det.', "Well-known arms, drawn as close to the original as the program's charges allow. The text mentions what differs. Open one to use it as a starting point or to see what the rules say about it.")}</p>${[...new Set(H.examples.map(e => e.group))].map(g => `<h3>${esc(tr(g))}</h3><div class="cards">${H.examples.map((e, i) => e.group !== g ? '' : card(example(i), `<button class="small primary" data-act="open" data-src="ex" data-i="${i}">${T('Åbn', 'Open')}</button>`, `${esc(tr(e.note))}<br><span class="muted">${esc(H.periods[e.design.period].short)}</span>`)).join('')}</div>`).join('')}`, null);
   }
   function drawSources() {
     const link = (u, s) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(s)}</a>`;
@@ -283,12 +308,12 @@
       <p>${T('Hvis du deler et våben med en CC BY-SA-figur, skal du kreditere kilden og dele billedet under samme licens. Ved CC BY skal du kun kreditere. Teksten til krediteringen står under dit våben i værkstedet og følger med i SVG-filer. Til PNG-filer skal du selv skrive den.', 'If you share arms with a CC BY-SA charge, you must credit the source and share the image under the same licence. With CC BY you only need to give credit. The credit text is shown below your arms in the workshop and is included in SVG files. For PNG files you must add it yourself.')}</p>
       <div class="scroll"><table><thead><tr><th>${T('Figur', 'Charge')}</th><th>Original</th><th>${T('Tegner', 'Artist')}</th><th>${T('Kilde', 'Source')}</th><th>${T('Licens', 'Licence')}</th></tr></thead><tbody>${H.credits.map(c => `<tr><td>${esc(cap(tr(H.charges[c.id].lab)))}</td><td>${link(c.page, c.name)}</td><td>${esc(H.trCredit(c.artist))}</td><td>${esc(H.trCredit(c.source))}</td><td>${H.licenseLink(c.license) ? link(H.licenseLink(c.license), c.license) : esc(c.license)}</td></tr>`).join('')}</tbody></table></div>`;
   }
-  const views = { editor: draw, generator: drawGen, library: drawLib, examples: drawEx, sources: drawSources };
+  const views = { editor: () => draw(!onRight), generator: drawGen, library: drawLib, examples: drawEx, sources: drawSources };
   function drawDisplay() { $('palette').innerHTML = options(H.palettes, display.palette); ['pole', 'shade'].forEach(k => { $(k).checked = display[k]; }); }
   function show(v) {
     ui.view = v; ['editor', 'generator', 'library', 'examples', 'sources'].forEach(k => { $(k).hidden = k !== v; });
     document.querySelectorAll('#nav button').forEach(b => b.dataset.view === v ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
-    views[v](); window.scrollTo(0, 0);
+    window.scrollTo(0, 0); views[v]();
   }
 
   /* ---------- Charge picker ---------- */
@@ -298,16 +323,20 @@
     // The numbers follow the search, so it is clear whether the other category also has something
     $('pstyle').innerHTML = Object.keys(H.chargeStyles).map(s => `<button data-act="pickstyle" data-style="${s}" aria-pressed="${ui.style === s}">${tr(H.chargeStyles[s])} (${hits.filter(k => H.charges[k].style === s).length})</button>`).join('');
     const html = Object.keys(H.chargeCats).map(cat => { const ks = hits.filter(k => H.charges[k].group === cat && H.charges[k].style === ui.style);
-      return ks.length ? `<h3>${tr(H.chargeCats[cat])}</h3><div class="tiles">${ks.map(k => `<button data-act="pickcharge" data-id="${k}">${R.chargeIcon(k, 'or', d.palette)}${cap(tr(H.charges[k].lab))}${H.charges[k].from >= P.end ? `<span class="muted">${T('fra ca.', 'from c.')} ${H.charges[k].from}</span>` : ''}</button>`).join('')}</div>` : ''; }).join('');
-    $('plist').innerHTML = html || `<p class="muted">${T(`Ingen ${H.chargeStyles[ui.style].toLowerCase()} figurer matcher søgningen.`, `No ${tr(H.chargeStyles[ui.style]).toLowerCase()} charges match the search.`)}</p>`;
+      return ks.length ? `<h3>${tr(H.chargeCats[cat])}</h3><div class="tiles">${ks.map(k => `<button data-act="pickcharge" data-id="${k}">${later(() => R.chargeIcon(k, 'or', d.palette))}${cap(tr(H.charges[k].lab))}${H.charges[k].from >= P.end ? `<span class="muted">${T('fra ca.', 'from c.')} ${H.charges[k].from}</span>` : ''}</button>`).join('')}</div>` : ''; }).join('');
+    fill('plist', html || `<p class="muted">${T(`Ingen ${H.chargeStyles[ui.style].toLowerCase()} figurer matcher søgningen.`, `No ${tr(H.chargeStyles[ui.style]).toLowerCase()} charges match the search.`)}</p>`, $('picker'));
   }
   // A new charge always gets its own layer on top
   function addCharge(c, x) { const k = c.charges.push(x) - 1; if (R.layers(c)[k] !== k) R.moveLayer(c, k, k); }
-  function openPicker(i) { const x = i >= 0 && H.charges[M.at(cur(), part()).charges[i].id]; ui.picker = i; ui.style = x ? x.style : ui.style || 'simpel'; $('psearch').value = ''; drawPicker(); $('picker').showModal(); $('psearch').focus(); }
+  function openPicker(i) { const x = i >= 0 && H.charges[M.at(cur(), part()).charges[i].id]; ui.picker = i; ui.style = x ? x.style : ui.style || 'simpel'; $('psearch').value = ''; $('picker').showModal(); $('picker').scrollTop = 0; drawPicker(); $('psearch').focus(); }
   function newChargeTincture(d, c) { const reg = H.regions[d.region].t, ft = H.rules.fieldT(c); return H.rules.COMMON.slice().sort((a, b) => (reg[b] || 0) - (reg[a] || 0)).find(t => !H.rules.clash(t, ft) && (!ft.some(H.isFree) || ft.every(u => H.contrast(H.hex(t, d.palette), H.hex(u, d.palette)) >= 1.6))) || 'or'; }
 
   async function exportSheet(designs, name) {
     try { const w = Math.min(4, Math.ceil(Math.sqrt(designs.length))) * 520; S.download(await S.png(S.sheet(designs.map(shown)), w), S.fileName(name, 'png')); toast(T('Arket er eksporteret.', 'The sheet has been exported.')); } catch (e) { toast(e.message); }
+  }
+
+  async function exportImage(kind, ext) {
+    try { const w = +$('pngw').value; S.download(await S[kind](R.svg(cur(), { width: w }), w), S.fileName(cur().name, ext)); } catch (e) { toast(e.message); }
   }
 
   const acts = {
@@ -319,16 +348,28 @@
     resetpos() { edit(d => M.keys(d).forEach(k => { const v = M.at(d, k); if (v.field.dx || v.field.dy) v.field.dx = v.field.dy = 0; v.ords.forEach(o => { o.dx = o.dy = 0; }); v.charges.forEach(c => { c.dx = c.dy = 0; c.pos = []; }); })); },
     save() { if (S.add([cur()])) toast(T('Gemt i biblioteket.', 'Saved to the library.')); else toast(T('Browseren kunne ikke gemme. Eksportér til JSON i stedet.', 'The browser could not save. Export to JSON instead.')); drawLeft(); toFolder(); },
     svg() { S.download(R.svg(cur(), { title: cur().name || H.blazon.now(cur()), desc: H.creditText(cur()), width: 1000 }), S.fileName(cur().name, 'svg'), 'image/svg+xml'); },
-    async png() { try { const w = +$('pngw').value; S.download(await S.png(R.svg(cur(), { width: w }), w), S.fileName(cur().name, 'png')); } catch (e) { toast(e.message); } },
+    png() { return exportImage('png', 'png'); }, jpeg() { return exportImage('jpeg', 'jpg'); }, webp() { return exportImage('webp', 'webp'); }, tga() { return exportImage('tga', 'tga'); },
+    // The clipboard gets the promise itself, because some browsers require the call to happen during the click
+    async copy() {
+      if (!navigator.clipboard || !window.ClipboardItem) return toast(T('Denne browser kan ikke kopiere billeder. Brug PNG i stedet.', 'This browser cannot copy images. Use PNG instead.'));
+      try { const w = +$('pngw').value; await navigator.clipboard.write([new ClipboardItem({ 'image/png': S.png(R.svg(cur(), { width: w }), w) })]); toast(T('Billedet er kopieret.', 'The image has been copied.')); }
+      catch (e) { toast(T('Billedet kunne ikke kopieres. Brug PNG i stedet.', 'The image could not be copied. Use PNG instead.')); }
+    },
+    // The browser's own print dialog makes the PDF, so the lines stay sharp. The page title becomes the suggested file name
+    pdf() {
+      const p = $('printout'), title = document.title; p.innerHTML = R.svg(cur(), { title: cur().name || H.blazon.now(cur()) }); p.hidden = false; document.body.classList.add('printing'); document.title = S.fileName(cur().name, 'pdf').slice(0, -4);
+      window.addEventListener('afterprint', () => { document.body.classList.remove('printing'); p.hidden = true; p.innerHTML = ''; document.title = title; }, { once: true }); window.print();
+    },
     json() { S.download(S.pack([cur()]), S.fileName(cur().name, 'json'), 'application/json'); },
-    fix(b) { commit(ui.fixes[+b.dataset.i]); }, sugg(b) { const d = M.clone(ui.sugg[+b.dataset.i]); d.gen = null; commit(d); },
+    // While the panel is out of date its designs lack the latest edit, so they must not be used
+    fix(b) { if (!waiting) commit(ui.fixes[+b.dataset.i]); }, sugg(b) { if (waiting) return; const d = M.clone(ui.sugg[+b.dataset.i]); d.gen = null; commit(d); },
     addord(b) { ui.sel = M.at(cur(), part()).ords.length; edit((d, c) => c.ords.push(M.ord(b.dataset.id, newChargeTincture(d, c)))); reveal(); }, delord(b) { ui.stash = {}; ui.sel = null; edit((d, c) => c.ords.splice(+b.dataset.i, 1)); },
     setfree(b) { const on = !!b.dataset.on, i = b.dataset.i; 
       edit((d, c) => { const o = i === 'felt' ? c.field : c.ords[+i]; o.free = on; o.dx = o.dx || 0; o.dy = o.dy || 0; }); },
     compony(b) { edit((d, c) => { const o = c.ords[+b.dataset.i]; o.t2 = b.checked ? (o.t === 'argent' ? 'gules' : 'argent') : null; }); },
     addcharge() { openPicker(-1); }, swapcharge(b) { openPicker(+b.dataset.i); }, delcharge(b) { ui.sel = null; ui.copy = {}; ui.dele = {}; edit((d, c) => c.charges.splice(+b.dataset.i, 1)); }, closepicker() { $('picker').close(); },
     pickpart(b) { ui.dele[part() + '.' + b.dataset.i] = b.dataset.del; keepFocus(drawLeft); },
-    pickstyle(b) { ui.style = b.dataset.style; drawPicker(); $('picker').scrollTop = 0; const n = document.querySelector(`#pstyle [data-style="${ui.style}"]`); if (n) n.focus({ preventScroll: true }); },
+    pickstyle(b) { ui.style = b.dataset.style; $('picker').scrollTop = 0; drawPicker(); const n = document.querySelector(`#pstyle [data-style="${ui.style}"]`); if (n) n.focus({ preventScroll: true }); },
     pickcharge(b) { const id = b.dataset.id, i = ui.picker; $('picker').close(); ui.tab = 'charges'; ui.sel = i < 0 ? M.at(cur(), part()).charges.length : i;
       edit((d, c) => { if (i < 0) addCharge(c, M.charge(id, newChargeTincture(d, c), { n: M.centralOrd(c) ? 3 : 1 })); else { const o = c.charges[i]; c.charges[i] = M.charge(id, o.t, { n: o.n, place: o.place, arr: o.arr, scale: o.scale, flip: o.flip, rot: o.rot, dx: o.dx, dy: o.dy, pos: o.pos, z: o.z }); } }); reveal(); },
     importsvg() { $('fsvg').click(); }, importjson() { $('fjson').click(); },
@@ -370,13 +411,15 @@
   /* ---------- Language ---------- */
   // Names written by the user are left alone. If the name is that of an example, it follows the language.
   function setLang(l) {
-    if (l === H.lang.get()) return; const names = H.examples.map(e => tr(e.design.name)), i = names.indexOf(cur().name); H.lang.set(l);
+    if (l === H.lang.get()) return; const names = H.examples.map(e => tr(e.design.name)), i = names.indexOf(cur().name); H.lang.set(l); onRight = '';
     if (i >= 0) { const d = M.clone(cur()); d.name = example(i).name; hist.set(d); }
     if (ui.gen.make) ui.gen.make(); drawDisplay(); show(ui.view);
   }
 
   /* ---------- Events ---------- */
+  function closeExport() { const m = $('export'); if (m.contains(document.activeElement)) m.querySelector('summary').focus(); m.open = false; }
   document.addEventListener('click', e => {
+    if ($('export').open && (!e.target.closest('#export') || e.target.closest('#export button'))) closeExport();
     if (e.target.closest('#preview')) return clickPreview(e.target);
     const g = e.target.closest('[data-field]'); if (g) return choosePart((g.closest('#closeup') ? before(part()) : '') + g.dataset.field); // the large inescutcheon
     const b = e.target.closest('button'); if (!b) return; const s = b.dataset;
@@ -391,7 +434,7 @@
     const i = +s.i; R.moveTo(d, part(), i, copyOf(i, R.spots(d, part(), i).length), +s.pos, number(t));
   }
   document.addEventListener('input', e => {
-    const t = e.target;
+    const t = e.target; if (waiting) drawRightSoon(); // still editing
     if (isSlider(t) && t.value !== '') { const d = M.clone(cur()); applySlider(d, t); drawPreview(d); t.parentElement.querySelectorAll('input').forEach(x => { if (x !== t) x.value = number(t); }); }
     if (t.dataset.color) { const d = M.clone(cur()); setPath(d, t.dataset.color, t.value.toLowerCase()); drawPreview(d); } // shown while choosing; saved when the picker is closed
     if (t.id === 'psearch') drawPicker(); if (t.id === 'asearch') drawArms(); if (t.dataset.gen === 'seed') ui.gen.seed = t.value;
@@ -479,6 +522,7 @@
 
   document.addEventListener('toggle', e => { const s = e.target.dataset && e.target.dataset.sec; if (s) ui.open[s] = e.target.open; }, true);
   document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && $('export').open) return closeExport();
     if (e.key === 'Escape' && ui.view === 'editor' && ui.sel !== null && !document.querySelector('dialog[open]')) { ui.sel = null; draw(); return; }
     if (!(e.ctrlKey || e.metaKey) || ui.view !== 'editor' || /^(INPUT|TEXTAREA)$/.test(e.target.tagName) && e.target.type !== 'range' && e.target.type !== 'checkbox') return;
     const k = e.key.toLowerCase(); if (k === 'z') { e.preventDefault(); e.shiftKey ? acts.redo() : acts.undo(); } else if (k === 'y') { e.preventDefault(); acts.redo(); }

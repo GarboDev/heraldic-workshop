@@ -59,17 +59,36 @@ H.storage = (function () {
     const blob = content instanceof Blob ? content : new Blob([content], { type }), a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
   }
-  function png(svg, width) {
+  // Draws the SVG on a canvas. Without a background colour the area around the arms stays transparent
+  function canvas(svg, width, background) {
     return new Promise((res, rej) => {
       const img = new Image();
       img.onload = () => {
-        const c = document.createElement('canvas'); c.width = width; c.height = Math.round(width * img.naturalHeight / img.naturalWidth);
-        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-        c.toBlob(b => b ? res(b) : rej(new Error(H.T('Billedet kunne ikke laves. Prøv en mindre bredde.', 'The image could not be created. Try a smaller width.'))), 'image/png');
+        const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = width; c.height = Math.round(width * img.naturalHeight / img.naturalWidth);
+        if (background) { x.fillStyle = background; x.fillRect(0, 0, c.width, c.height); }
+        x.drawImage(img, 0, 0, c.width, c.height); res(c);
       };
       img.onerror = () => rej(new Error(H.T('Billedet kunne ikke tegnes.', 'The image could not be drawn.')));
       img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
     });
+  }
+  const tooBig = () => new Error(H.T('Billedet kunne ikke laves. Prøv en mindre bredde.', 'The image could not be created. Try a smaller width.'));
+  const toBlob = (c, type, quality) => new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(tooBig()), type, quality));
+  const png = async (svg, width) => toBlob(await canvas(svg, width), 'image/png');
+  const jpeg = async (svg, width) => toBlob(await canvas(svg, width, '#ffffff'), 'image/jpeg', 0.95);
+  // Quality 1 keeps the sharp edges. Browsers that cannot write WebP silently return a PNG instead
+  async function webp(svg, width) {
+    const b = await toBlob(await canvas(svg, width), 'image/webp', 1); if (b.type !== 'image/webp') throw new Error(H.T('Denne browser kan ikke lave WebP. Brug PNG i stedet.', 'This browser cannot create WebP. Use PNG instead.')); return b;
+  }
+  // Uncompressed 32-bit TGA with the bottom row first, the variant most programs and games can read
+  function tgaBytes({ width: w, height: h, data }) {
+    const out = new Uint8Array(18 + w * h * 4); out[2] = 2; out[12] = w & 255; out[13] = w >> 8; out[14] = h & 255; out[15] = h >> 8; out[16] = 32; out[17] = 8; // 8 bits of transparency
+    let o = 18; for (let y = h - 1; y >= 0; y--) for (let i = y * w * 4, end = i + w * 4; i < end; i += 4) { out[o++] = data[i + 2]; out[o++] = data[i + 1]; out[o++] = data[i]; out[o++] = data[i + 3]; }
+    return out;
+  }
+  async function tga(svg, width) {
+    const c = await canvas(svg, width); let px; try { px = c.getContext('2d').getImageData(0, 0, c.width, c.height); } catch (e) { throw tooBig(); }
+    return new Blob([tgaBytes(px)], { type: 'image/x-tga' });
   }
   // Several designs on one sheet
   function sheet(designs) {
@@ -87,5 +106,5 @@ H.storage = (function () {
   }
   const MAX_FILE = 50e6; // far more than browser storage can hold, so an export of the whole library can always be imported again
   const readFile = f => new Promise((res, rej) => { if (f.size > MAX_FILE) return rej(new Error(H.T('Filen er for stor. Grænsen er 50 MB.', 'The file is too large. The limit is 50 MB.'))); const r = new FileReader(); r.onload = () => res(String(r.result)); r.onerror = () => rej(new Error(H.T('Filen kunne ikke læses.', 'The file could not be read.'))); r.readAsText(f); });
-  return { KEY, library, list: lib.list, add, remove: lib.remove, originals: lib.originals, status: lib.status, entries: lib.entries, restore: lib.restore, gone: lib.gone, forget: lib.forget, saveDraft, loadDraft, isNew, display, loadDisplay, saveDisplay, download, png, sheet, pack, unpack, readFile, fileName, isOk: lib.isOk };
+  return { KEY, library, list: lib.list, add, remove: lib.remove, originals: lib.originals, status: lib.status, entries: lib.entries, restore: lib.restore, gone: lib.gone, forget: lib.forget, saveDraft, loadDraft, isNew, display, loadDisplay, saveDisplay, download, png, jpeg, webp, tga, tgaBytes, sheet, pack, unpack, readFile, fileName, isOk: lib.isOk };
 })();
