@@ -101,7 +101,7 @@ H.blazon = (function () {
     onto = new Map(); whole = d; d = Object.assign({}, d, Object.fromEntries(M.fields(d).map(k => [k, unstack(d, k)])));
     if (H.shapes[d.shape].bare) { const s = d.coat.charges.filter(c => c.arr !== 'semy').map(c => chargeText(c, l, d.coat)); return s.length ? cap(list(s, l)) + '.' : (l === 'da' ? 'Ingen figur valgt.' : 'No charge.'); }
     if (!d.quarter) return coatText(d.coat, l, 'coat') + '.';
-    const xs = M.fields(d).map(k => `${nos(d, k, l)}: ${coatText(d[k], l, k)}`); return l === 'da' ? `Firdelt. ${xs.join('. ')}.` : `Quarterly, ${xs.join('; ')}.`;
+    const pale = d.join === 'pale', xs = M.fields(d).map(k => `${nos(d, k, l)}: ${coatText(d[k], l, k)}`); return l === 'da' ? `${pale ? 'Kløvet' : 'Firdelt'}. ${xs.join('. ')}.` : `${pale ? 'Impaled' : 'Quarterly'}, ${xs.join('; ')}.`;
   }
   return { da: d => text(d, 'da'), en: d => text(d, 'en'), now: d => text(d, H.lang.get()) }; // now: in the selected language
 })();

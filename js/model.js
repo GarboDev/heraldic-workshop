@@ -33,6 +33,7 @@ H.model = (function () {
     return r;
   }
   // An inescutcheon can have its own arms: inner = { coat, quarter, join }, where join says how the two coats share the shield.
+  // The main shield only has join when it is impaled ('pale'); without it, two or more coats are quartered, as in older designs.
   // Every coat of arms in the design has a key: "coat", "quarter" or e.g. "coat/0/quarter" (the second coat in the shield ords[0]).
   const JOINS = { pale: 'Kløvet (side om side)', quarter: 'Firdelt' };
   function holder(d, key) {
@@ -43,11 +44,11 @@ H.model = (function () {
   const at = (d, key) => { const h = holder(d, key); return h && h[key.split('/').pop()] || null; };
   // Quartering: the fields are counted clockwise from top left, so 1 and 3, and 2 and 4, are diagonally opposite. Field 3 (bottom right)
   // repeats field 1, and field 4 repeats field 2, unless they have their own arms. NB: "fourth" is field 3 and "third" is field 4; the names are part of saved designs.
-  // These two only exist in the design once chosen, and are dormant while an inescutcheon is impaled.
+  // These two only exist in the design once chosen, and are dormant while the shield is impaled.
   const slots = h => !h.quarter ? ['coat'] : h.join === 'pale' ? ['coat', 'quarter'] : ['coat', 'quarter', h.fourth ? 'fourth' : 'coat', h.third ? 'third' : 'quarter'];
   const fields = h => [...new Set(slots(h))];
   const fieldNos = (h, key) => slots(h).map((k, i) => k === key.split('/').pop() ? i + 1 : 0).filter(Boolean); // the fields the arms appear in
-  function single(h) { h.quarter = null; delete h.third; delete h.fourth; }
+  function single(h) { h.quarter = null; delete h.join; delete h.third; delete h.fourth; }
   const extra = (x, deep) => Object.fromEntries(['third', 'fourth'].filter(k => x.quarter && x[k]).map(k => [k, normCoat(x[k], deep)]));
   function keys(d, pre) {
     return fields(d).flatMap(k => [(pre || '') + k].concat(d[k].ords.flatMap((o, i) => o.inner ? keys(o.inner, `${pre || ''}${k}/${i}/`) : [])));
@@ -103,7 +104,7 @@ H.model = (function () {
     return {
       v: 1, name: text(d.name, 80), shape: pick(d.shape, H.shapes, 'heater'), palette: pick(d.palette, H.palettes, 'klar'),
       period: pick(d.period, H.periods, 'p3'), region: pick(d.region, H.regions, 'nor'), pole: d.pole !== false, shade: !!d.shade,
-      coat: normCoat(d.coat, true, !d.quarter && H.shapes[pick(d.shape, H.shapes, 'heater')]), quarter: d.quarter ? normCoat(d.quarter, true) : null, crest: null, supporters: null, gen: g, ...extra(d, true)
+      coat: normCoat(d.coat, true, !d.quarter && H.shapes[pick(d.shape, H.shapes, 'heater')]), quarter: d.quarter ? normCoat(d.quarter, true) : null, crest: null, supporters: null, gen: g, ...(d.quarter && d.join === 'pale' ? { join: 'pale' } : {}), ...extra(d, true)
     };
   }
 

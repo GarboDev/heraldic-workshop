@@ -45,6 +45,7 @@ Hestehovedskjold|Horse-head shield
 Renæssanceskjold|Renaissance shield
 Firkantet skjold med spids|Square shield with point
 Kartouche|Cartouche
+Kartouche (simpel)|Cartouche (Simple)
 Rundskåret banner med frynser|Rounded banner with fringe
 Gonfanon|Gonfanon
 Vimpel (pennon)|Pennon

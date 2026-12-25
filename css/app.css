@@ -77,7 +77,7 @@ dialog { width: min(780px, 94vw); max-height: 86vh; border: 1px solid var(--line
 #picker .tiles, #arms .tiles { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); } #picker .tiles svg, #arms .tiles svg { height: 66px; }
 #toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--panel); padding: 9px 16px; border-radius: 6px; opacity: 0; pointer-events: none; transition: opacity .2s; max-width: 90vw; } #toast.on { opacity: 1; }
 
-@media (max-width: 1080px) { .editor { grid-template-columns: 310px 1fr; height: auto; } .stage { position: sticky; top: 0; height: 100vh; } #right { grid-column: 1 / -1; border: 0; border-top: 1px solid var(--line); } .panel { overflow: visible; } .sugg { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); } }
+@media (max-width: 1080px) { .editor { grid-template-columns: 310px 1fr; height: auto; } .stage { position: sticky; top: 0; height: 100vh; } #right { grid-column: 1 / -1; position: relative; z-index: 2; border: 0; border-top: 1px solid var(--line); } .panel { overflow: visible; } .sugg { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); } }
 /* The generator's cards: only drawing, name and buttons. On wide screens the height follows the window, so three rows are visible without scrolling */
 .compact { gap: 10px; } .compact .card { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px; padding: 8px 10px; } .compact .card > svg { grid-column: 1 / -1; height: 130px; } .compact .bar { flex-wrap: nowrap; gap: 6px; }
 @media (min-width: 1170px) { #generator { padding-bottom: 14px; } .compact .card > svg { height: clamp(80px, calc((100vh - 560px) / 3), 190px); } }

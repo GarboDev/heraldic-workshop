@@ -1,5 +1,6 @@
 // `crossX` = where a movable cross stands initially on the cross flag, closer to the pole as in the Dannebrog. Everything else is centred.
 // Shapes. `area` = [x, y, width, height] where charges can stand. `mount` = how flags are hung.
+// `half` = where charges can stand in the right half of impaled arms, measured from the middle line. Only for shapes that narrow to the right; otherwise it is found from `area`.
 window.H = window.H || {};
 
 H.shapes = {
@@ -19,22 +20,24 @@ H.shapes = {
               d: 'M0 18Q20 12 24 0Q62 14 100 2Q138 14 176 0Q180 12 200 18Q188 60 194 110C198 175 150 205 100 240C50 205 2 175 6 110Q12 60 0 18Z' },
   french:   { cat: 'shield', da: 'Firkantet skjold med spids', from: 1500, to: 1700, w: 200, h: 240, area: [20, 14, 160, 196],
               d: 'M0 0H200V205Q200 222 183 222H125Q105 222 100 240Q95 222 75 222H17Q0 222 0 205Z' },
-  cartouche:{ cat: 'shield', da: 'Kartouche', from: 1530, to: 1700, w: 190, h: 240, area: [32, 32, 126, 172], frame: true,
+  scrollwork:{ cat: 'shield', da: 'Kartouche', from: 1530, to: 1700, w: 190, h: 240, area: [32, 32, 126, 172], frame: 'scrolls',
+              d: 'M95 0C160 0 190 60 190 120C190 180 160 240 95 240C30 240 0 180 0 120C0 60 30 0 95 0Z' },
+  cartouche:{ cat: 'shield', da: 'Kartouche (simpel)', from: 1530, to: 1700, w: 190, h: 240, area: [32, 32, 126, 172], frame: 'simple',
               d: 'M95 0C160 0 190 60 190 120C190 180 160 240 95 240C30 240 0 180 0 120C0 60 30 0 95 0Z' },
 
-  raven:    { cat: 'flag', da: 'Rundskåret banner med frynser', from: 800, to: 1130, regions: ['nor', 'eng'], w: 240, h: 210, area: [16, 14, 160, 130], mount: 'side', fringe: true,
+  raven:    { cat: 'flag', da: 'Rundskåret banner med frynser', from: 800, to: 1130, regions: ['nor', 'eng'], w: 240, h: 210, area: [16, 14, 160, 130], half: [10, 14, 62, 104], mount: 'side', fringe: true,
               d: 'M0 0H240C236 110 130 190 0 210Z' },
   gonfanon: { cat: 'flag', da: 'Gonfanon', from: 800, to: 1700, w: 200, h: 280, area: [18, 14, 164, 178], mount: 'top',
               d: 'M0 0H200V280L174 262L148 280V204H126V280L100 262L74 280V204H52V280L26 262L0 280Z' },
-  pennon:   { cat: 'flag', da: 'Vimpel (pennon)', from: 1000, to: 1700, w: 320, h: 160, area: [12, 34, 150, 92], mount: 'side',
+  pennon:   { cat: 'flag', da: 'Vimpel (pennon)', from: 1000, to: 1700, w: 320, h: 160, area: [12, 34, 150, 92], half: [8, 57, 64, 46], mount: 'side',
               d: 'M0 0L320 80L0 160Z' },
   banner:   { cat: 'flag', da: 'Heraldisk banner', from: 1150, to: 1700, w: 200, h: 230, area: [14, 14, 172, 202], mount: 'side',
               d: 'M0 0H200V230H0Z' },
-  swallow:  { cat: 'flag', da: 'Svalehaleflag', from: 1000, to: 1700, w: 320, h: 200, area: [18, 14, 214, 172], mount: 'side',
+  swallow:  { cat: 'flag', da: 'Svalehaleflag', from: 1000, to: 1700, w: 320, h: 200, area: [18, 14, 214, 172], half: [10, 14, 64, 172], mount: 'side',
               d: 'M0 0H320L240 100L320 200H0Z' },
   crossflag:{ cat: 'flag', da: 'Korsflag', from: 1200, to: 1700, w: 370, h: 280, area: [26, 22, 318, 236], crossX: 140, mount: 'side',
               d: 'M0 0H370V280H0Z' },
-  standard: { cat: 'flag', da: 'Standart', from: 1350, to: 1700, w: 460, h: 160, area: [14, 26, 320, 108], mount: 'side',
+  standard: { cat: 'flag', da: 'Standart', from: 1350, to: 1700, w: 460, h: 160, area: [14, 26, 320, 108], half: [14, 40, 120, 80], mount: 'side',
               d: 'M0 0L390 40Q450 44 460 60Q425 66 405 80Q425 94 460 100Q450 116 390 120L0 160Z' },
 
   roundel:  { cat: 'emblem', da: 'Rundt emblem', from: 500, to: 1700, w: 220, h: 220, area: [36, 36, 148, 148],

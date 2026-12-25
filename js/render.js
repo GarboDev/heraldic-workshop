@@ -515,17 +515,23 @@ H.render = (function () {
     if (S.bare) return drawCoat(Object.assign({}, design.coat, { ords: [], charges: design.coat.charges.map((c, at) => Object.assign({}, c, { place: 'over', at })).filter(c => c.arr !== 'semy') }), fr, P);
     return marshal(S, design, P, '', 1);
   }
-  // One or two coats of arms in the shape S. design: the whole design or the inside of an inescutcheon. at: the key prefix before "coat" and "quarter".
+  // One half of impaled arms: the area leaves a narrow margin at the middle line and follows the shape at the outer edge
+  function halfFrame(S, right) {
+    const w = S.w / 2, gap = Math.round(w * 0.08), out = Math.round((right ? S.w - S.area[0] - S.area[2] : S.area[0]) * 0.82);
+    const q = frame(w, S.h, right && S.half || [right ? gap : out, S.area[1], w - gap - out, S.area[3]], cutout(S.d, right ? w : 0, 0, w, S.h));
+    q.u = Math.min(w * 1.4, S.h); q.taper = S.cat !== 'flag'; return q;
+  }
+  // One or more coats of arms in the shape S. design: the whole design or the inside of an inescutcheon. at: the key prefix before "coat" and "quarter".
   function marshal(S, design, P, at, pen) {
     const fr = frame(S.w, S.h, S.area, S.d, S.crossX); fr.taper = S.cat !== 'flag'; fr.key = at + 'coat'; fr.pen = pen;
     // In the workshop each field can be selected with a click. d: the field's own edge, x and y: where the field begins in the shape
     const field = (key, d, x, y, svg) => !P.pick ? svg : `<g data-field="${at + key}"${P.part === at + key ? ' class="on"' : ''}>${svg}<g class="sel" fill="none" stroke="none" pointer-events="none">${d ? `<path vector-effect="non-scaling-stroke" d="${d}"/>` : ''}<path vector-effect="non-scaling-stroke" transform="translate(${f(-x)} ${f(-y)})" d="${S.d}"/></g></g>`;
     if (!design.quarter) return field('coat', '', 0, 0, drawField(design.coat, fr, P) + drawCoat(design.coat, fr, P));
-    // Impaled: each coat gets half of the heater shield, and bordures follow the edge of that half
+    // Impaled: each coat gets half of the shape, and bordures follow the edge of that half
     if (design.join === 'pale') {
-      const T = H.shapes.heater, half = (key, x, d, a) => { const q = frame(100, T.h, a, d), k = P.clip(); q.u = 140; q.key = at + key; q.pen = pen; q.taper = true;
-        return `<clipPath id="${k}"><rect width="100" height="${T.h}"/></clipPath><g transform="translate(${x} 0)" clip-path="url(#${k})">${field(key, `M0 0H100V${T.h}H0Z`, x, 0, drawField(design[key], q, P) + drawCoat(design[key], q, P))}</g>`; };
-      return half('coat', 0, 'M0 0H100V240C40 205 0 150 0 70Z', [18, 16, 74, 172]) + half('quarter', 100, 'M0 0H100V70C100 150 60 205 0 240Z', [8, 16, 74, 172]) + `<path d="M100 0V${T.h}" stroke="${INK}" stroke-width="${f(1.2 * pen)}" fill="none"/>`;
+      const w = S.w / 2, half = (key, x) => { const q = halfFrame(S, x > 0), k = P.clip(); q.key = at + key; q.pen = pen;
+        return `<clipPath id="${k}"><rect width="${f(w)}" height="${S.h}"/></clipPath><g transform="translate(${f(x)} 0)" clip-path="url(#${k})">${field(key, `M0 0H${f(w)}V${S.h}H0Z`, x, 0, drawField(design[key], q, P) + drawCoat(design[key], q, P))}</g>`; };
+      return half('coat', 0) + half('quarter', w) + `<path d="M${f(w)} 0V${S.h}" stroke="${INK}" stroke-width="${f(1.2 * pen)}" fill="none"/>`;
     }
     // Quartering: see slots in model.js for which arms appear in which field. The bottom fields get less width in shields.
     const w = S.w / 2, w2 = S.w - w, h = (S.area[1] * 2 + S.area[3]) / 2, h2 = S.h - h, m = Math.min(w, h) * 0.09, tp = S.cat === 'flag' && S.id !== 'pennon' ? 0 : 1;
@@ -549,8 +555,29 @@ H.render = (function () {
       if (S.mount === 'top') { back = `<rect x="${S.w / 2 - 4}" y="-26" width="8" height="${S.h + 70}" ${wood}/><rect x="-14" y="-10" width="${S.w + 28}" height="9" rx="4" ${wood}/><circle cx="-14" cy="-5.5" r="6" ${brass}/><circle cx="${S.w + 14}" cy="-5.5" r="6" ${brass}/><path d="M${S.w / 2} -50L${S.w / 2 + 7} -32L${S.w / 2 + 4} -22H${S.w / 2 - 4}L${S.w / 2 - 7} -32Z" ${brass}/>`; pad = [26, 56, 26, 52]; }
     }
     if (S.fringe) { let d = ''; for (let i = 0; i <= 24; i++) { const a = i / 24, b = 1 - a, x = b * b * b * 240 + 3 * b * b * a * 236 + 3 * b * a * a * 130, y = 3 * b * b * a * 110 + 3 * b * a * a * 190 + a * a * a * 210; d += `M${f(x)} ${f(y)}l${f(5 + 6 * b)} ${f(8 + 8 * a)}`; } back += `<path d="${d}" stroke="#8a6a2a" stroke-width="2.4" fill="none"/>`; pad = [pad[0], pad[1], 22, Math.max(pad[3], 24)]; }
-    if (S.frame) { // scrollwork around the cartouche
-      back = `<g ${brass} stroke-linejoin="round"><path d="M95 -20C120 -30 134 -14 150 -10C176 -22 208 -4 196 22C190 36 204 62 206 90C224 104 220 134 206 148C206 176 192 200 176 214C172 240 142 248 126 246C114 266 76 266 64 246C48 248 18 240 14 214C-2 200 -16 176 -16 148C-30 134 -34 104 -16 90C-14 62 0 36 -6 22C-18 -4 14 -22 40 -10C56 -14 70 -30 95 -20Z"/></g><g fill="none" stroke="#2c1f14" stroke-width="1.4"><path d="M176 4A9 9 0 1 0 186 14M14 4A9 9 0 1 1 4 14M208 112A8 8 0 1 0 208 128M-18 112A8 8 0 1 1 -18 128M108 254A13 9 0 0 1 82 254"/></g>`; pad = [40, 38, 40, 32];
+    if (S.frame === 'simple') { // scrollwork around the simple cartouche: the right half, measured from the middle line, and its mirror image
+      // A scroll is half circles that shrink and share tangents, so it continues the edge of the frame without a break
+      const scroll = (x, y, r, dx, dy, turn) => { let d = `M${x} ${y}`, s = 1; [1, 0.7, 0.45, 0.25].forEach(k => { const q = r * k; d += `a${f(q)} ${f(q)} 0 0 ${turn} ${f(2 * q * dx * s)} ${f(2 * q * dy * s)}`; s = -s; }); return `<path d="${d}"/>`; };
+      // The edge between the scrolls. L: joined into an area to fill, slightly under the scrolls, M: only the visible edges
+      const edge = j => `M-1 -28H0C18 -28 22 -14 40 -10C54 -7 66 -8 84 -8${j}92 20C108 40 127 70 127 106${j === 'L' ? 'V108H115V132H127V134' : 'M115 106V134M127 134'}C127 170 108 200 92 216${j}84 246C66 246 54 247 40 250C22 254 18 264 0 264H-1`;
+      const half = `<path stroke="none" d="${edge('L')}Z"/><path fill="none" d="${edge('M')}"/>` +
+        scroll(84, -8, 20, 0, 1, 1) + scroll(127, 106, 12, -1, 0, 1) + scroll(127, 134, 12, -1, 0, 0) + scroll(84, 246, 17, 0, -1, 0);
+      const c = S.w / 2;
+      back = `<g fill="#c8a24a" stroke="#2c1f14" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"><g transform="translate(${c} 0)">${half}</g><g transform="translate(${c} 0) scale(-1 1)">${half}</g><circle cx="${c}" cy="-14" r="5"/><circle cx="${c}" cy="252" r="5"/></g>`; pad = [40, 38, 40, 32];
+    }
+    if (S.frame === 'scrolls') { // open scrolls of gold cord on a darker gold ground, after an embroidered cartouche
+      // The right half, measured from the middle line. A curl is half circles that shrink by the width of the cord; out: from the inside and out to x, y
+      const curl = (x, y, r, dir, turn, out) => { const xs = [x], rs = []; let s = dir; for (let q = r; q > 2.5; q -= 5) { xs.push(xs[xs.length - 1] + 2 * q * s); rs.push(q); s = -s; }
+        if (out) { xs.reverse(); rs.reverse(); } return (out ? `M${f(xs[0])} ${y}` : '') + rs.map((q, i) => `A${q} ${q} 0 0 ${turn} ${f(xs[i + 1])} ${y}`).join(''); };
+      const top = 'C45 -6 50 9 62 9C74 9 82 8 82 0', side = 'C120 82 105 94 105 120C105 146 120 158 120 174', low = 'C82 232 74 231 62 231C50 231 41 240 36 252C31 264 18 272 0 272';
+      const cord = curl(45, -24, 15, -1, 1, true) + top + curl(82, 0, 15, 1, 1) + curl(120, 66, 15, 1, 0, true) + side + curl(120, 174, 15, 1, 0) + curl(82, 240, 15, 1, 1, true) + low;
+      const ground = `M-1 -37H0C10 -37 16 -34 22 -28L45 -24${top}L102 6C102 24 110 40 130 52L120 66${side}L130 188C110 200 102 216 102 234L82 240${low}H-1`;
+      const c = S.w / 2, both = (d, look) => `<g ${look}><path transform="translate(${c} 0)" d="${d}"/><path transform="translate(${c} 0) scale(-1 1)" d="${d}"/></g>`;
+      const line = 'fill="none" stroke-linecap="round" stroke-linejoin="round"';
+      // Edge, cord and the twist of the cord lie in three layers, so the halves meet without a seam
+      back = both(ground, 'fill="#a8812f" stroke="#2c1f14" stroke-width="1.2" stroke-linejoin="round"') + `<path d="${S.d}" fill="none" stroke="#2c1f14" stroke-width="10.4"/><path d="${S.d}" fill="none" stroke="#c8a24a" stroke-width="8"/>` +
+        both(cord, `${line} stroke="#2c1f14" stroke-width="10.4"`) + both(cord, `${line} stroke="#c8a24a" stroke-width="8"`) + both(cord, 'fill="none" stroke="#a37f33" stroke-width="7.4" stroke-dasharray="0.8 3.2"');
+      pad = [66, 52, 66, 45];
     }
     return { back, pad };
   }
@@ -623,5 +650,5 @@ H.render = (function () {
     while (x.pos.length <= copy) x.pos.push(null);
     const p = x.pos[copy] || [0, 0]; p[axis] = lim(p[axis] + add); x.pos[copy] = p;
   }
-  return { svg, chargeIcon, swatch, accentOf, partOf, follows, spots, position, moveTo, layers, moveLayer, hosts, roles, snap, movable, homeX };
+  return { svg, chargeIcon, swatch, accentOf, partOf, follows, spots, position, moveTo, layers, moveLayer, hosts, roles, snap, movable, homeX, halfFrame };
 })();

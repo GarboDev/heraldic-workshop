@@ -4,7 +4,7 @@
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const example = i => Object.assign(M.clone(H.examples[i].design), { name: tr(H.examples[i].design.name) });
   const hist = M.history(S.loadDraft() || example(0));
-  const ui = { view: 'editor', part: 'coat', theme: 'any', tab: 'shield', sel: null, open: { tid: true, form: true, opdel: true }, picker: null, grid: false, copy: {}, dele: {}, stash: {}, arms: null, fixes: [], sugg: [],
+  const ui = { view: 'editor', part: 'coat', theme: 'any', tab: 'shield', sel: null, open: { form: true, opdel: true }, picker: null, grid: false, copy: {}, dele: {}, stash: {}, arms: null, fixes: [], sugg: [],
     gen: { period: 'p3', region: 'nor', theme: 'any', complexity: 2, kind: 'any', seed: 'nordstjernen', locks: {}, results: [], notes: [], make: null }, exOpen: null };
   let display = S.loadDisplay(hist.get()); // palette, flagpole and shading from the top bar; apply to all designs in the whole program
   const shown = d => Object.assign({}, d, display);
@@ -108,7 +108,7 @@
   const layoutOf = h => !h.quarter ? 'one' : h.join === 'pale' ? 'pale' : h.third || h.fourth ? 'four' : 'two';
   function layoutTiles(h) {
     const icon = k => thumb(M.coat('azure'), k === 'one' ? {} : { quarter: M.coat('or'), join: k === 'pale' ? 'pale' : 'quarter', ...(k === 'four' ? { third: M.coat('gules'), fourth: M.coat('argent') } : {}) });
-    return `<div class="tiles">${Object.keys(LAYOUTS).filter(k => k !== 'pale' || inShield()).map(k => `<button id="opdel-${k}" data-act="layout" data-id="${k}" aria-pressed="${layoutOf(h) === k}">${icon(k)}${T(...LAYOUTS[k])}</button>`).join('')}</div>`;
+    return `<div class="tiles">${Object.keys(LAYOUTS).map(k => `<button id="opdel-${k}" data-act="layout" data-id="${k}" aria-pressed="${layoutOf(h) === k}">${icon(k)}${T(...LAYOUTS[k])}</button>`).join('')}</div>`;
   }
   // Changes the fields of the shield being edited. Arms that are removed are remembered, so they return if the user switches back
   function change(next, fn) {
@@ -128,11 +128,11 @@
   }
   // Buttons for the field being edited. Placed below the division
   function partTools(d) {
-    const key = part(), h = M.holder(d, key), nos = M.fieldNos(h, key), k = tail(key), split = h.quarter && h.join !== 'pale'; if (!h.quarter && !inShield()) return '';
+    const key = part(), h = M.holder(d, key), nos = M.fieldNos(h, key), k = tail(key), split = h.quarter && h.join !== 'pale';
     const b = (act, t, x) => `<button class="small" data-act="${act}"${x ? ` data-key="${x}"` : ''}>${t}</button>`, own = { third: 2, fourth: 1 }[k];
     return `<h3>${partLabel(d, key)}</h3><div class="bar">${b('fetchfield', T('Hent færdigt våben …', 'Fetch existing arms …'))}` +
       (!split ? '' : own ? b('repeat', T(`Gentag felt ${own} her`, `Repeat quarter ${own} here`), k) : nos.length > 1 ? b('ownfield', T(`Giv felt ${nos[1]} sit eget våben`, `Give quarter ${nos[1]} its own arms`), k === 'coat' ? 'fourth' : 'third') : '') +
-      `</div><p class="muted" style="margin-top:8px">${T('Klik på et felt i skjoldet eller øverst i panelet for at skifte.', 'Click a field on the shield or at the top of the panel to switch.')}</p>`;
+      `</div>` + (M.keys(d).length < 2 ? '' : `<p class="muted" style="margin-top:8px">${T('Klik på et felt i skjoldet eller øverst i panelet for at skifte.', 'Click a field on the shield or at the top of the panel to switch.')}</p>`);
   }
   function choosePart(key) { if (key !== part()) { ui.part = key; ui.sel = null; draw(); reveal(); } }
   function openInner(i, key) { ui.part = `${key}/${i}/coat`; ui.copy = {}; ui.dele = {}; ui.tab = 'field'; ui.sel = null; }
@@ -155,7 +155,7 @@
   const source = v => v[0] === 'e' ? H.examples[+v.slice(1)].design : (S.list().find(x => x.id === v.slice(1)) || {}).design;
   /* ---------- Left panel ---------- */
   function drawLeft() {
-    const d = cur(), c = M.at(d, part()), hold = M.holder(d, part()), F = c.field, D = H.divisions[F.div], P = H.periods[d.period];
+    const d = cur(), c = M.at(d, part()), hold = M.holder(d, part()), F = c.field, D = H.divisions[F.div];
     const mini = (fn, shape) => { const x = M.design({ shape: shape || 'heater', palette: d.palette, pole: false }); x.coat = M.coat('azure', 'or'); fn(x.coat); return R.svg(x); };
     const shapes = Object.keys(H.shapeCats).map(cat => `<h3>${tr(H.shapeCats[cat])}</h3><div class="tiles">` + Object.keys(H.shapes).filter(k => H.shapes[k].cat === cat).map(k =>
       `<button data-pick="shape" data-val="${k}" aria-pressed="${d.shape === k}">${k === 'badge' ? R.chargeIcon('lion', 'or', d.palette) : mini(() => {}, k)}${tr(H.shapes[k].da)}</button>`).join('') + '</div>').join('');
@@ -179,8 +179,8 @@
     const tabs = `<div class="tabs" role="group" aria-label="${T('Hvad vil du redigere?', 'What do you want to edit?')}">${Object.keys(TABS).map(k => `<button id="fane-${k}" data-act="tab" data-tab="${k}" aria-pressed="${ui.tab === k}">${T(...TABS[k])}${count[k] ? ` <span>${count[k]}</span>` : ''}</button>`).join('')}</div>`;
     const none = t => `<p class="muted">${t}</p>`, full = c.charges.length >= 6 ? ' disabled' : '';
     const pages = {
-      shield: () => (inShield() ? divide : '') + sec('tid', T('Tid og sted', 'Time and place'), row(T('Periode', 'Period'), 'period', select('period', H.periods, d.period)) + row('Region', 'region', select('region', H.regions, d.region)) + `<p class="muted">${tr(P.note)}</p>`) +
-      sec('form', T('Form: ', 'Shape: ') + tr(H.shapes[d.shape].da), shapes) + (inShield() ? '' : divide),
+      shield: () => divide +
+      sec('form', T('Form: ', 'Shape: ') + tr(H.shapes[d.shape].da), shapes),
       field: () => swatches(D.two ? T('Første del', 'First part') : T('Tinktur', 'Tincture'), '@.field.t.0', F.t[0]) + (D.two ? swatches(T('Anden del', 'Second part'), '@.field.t.1', F.t[1]) : '') +
         (D.lines ? row(T('Delelinje', 'Line'), '@.field.line', select('@.field.line', H.lines, F.line, lineLabel)) : '') + (D.n ? range(T('Antal', 'Number'), '@.field.n', F.n, D.n[0], D.n[1], 1) : '') + (F.div === 'plain' ? '' : freeRows(F, 'felt', '@.field.', 100, true)) + `<h3>${T('Inddeling', 'Division')}</h3>` + divs,
       ords: () => (ords || none(T('Heroldsbilleder er store, enkle former som bjælker, kors og sparrer. Vælg en herunder.', 'Ordinaries are large, simple shapes such as fesses, crosses and chevrons. Choose one below.'))) + (c.ords.length < 4 ? `<h3>${T('Tilføj', 'Add')}</h3><div class="tiles">` + Object.keys(H.ordinaries).filter(k => !c.ords.some(o => o.id === k)).map(k => `<button data-act="addord" data-id="${k}">${mini(x => x.ords.push(M.ord(k, 'or')))}${cap(H.noun(H.ordinaries[k], 1))}</button>`).join('') + '</div>' : ''),
@@ -204,7 +204,9 @@
     ui.sugg = [];
     const groups = H.suggest(d, { theme: ui.theme, part: part() }).map(g => `<h3>${g.title}</h3>` + (g.items.length ? `<div class="sugg">${g.items.map(x =>
       `<button data-act="sugg" data-i="${ui.sugg.push(x.design) - 1}">${R.svg(Object.assign({}, x.design, { pole: false }))}<strong>${esc(cap(x.title))}</strong><span>${esc(x.hist)}</span>${x.tolk ? `<span class="tolk">${esc(x.tolk)}</span>` : ''}</button>`).join('')}</div>` : `<p class="muted">${T('Ingen forslag passer til tema og periode.', 'No suggestions match the theme and period.')}</p>`)).join('');
-    $('right').innerHTML = `<h2>${T('Regler', 'Rules')}</h2><p id="verdict">${bad ? T(`${bad} ting at se på. Du bestemmer selv, om noget skal rettes.`, `${bad} ${bad === 1 ? 'thing' : 'things'} to look at. You decide whether anything should be changed.`) : T('Våbnet følger reglerne for perioden.', 'The arms follow the rules of the period.')}</p>${list}` +
+    const P = H.periods[d.period], place = `<h2>${T('Tid og sted', 'Time and place')}</h2><p class="muted">${T('Regler og forslag tilpasses denne periode og region.', 'Rules and suggestions are adapted to this period and region.')}</p>` +
+      row(T('Periode', 'Period'), 'period', select('period', H.periods, d.period)) + row('Region', 'region', select('region', H.regions, d.region)) + (P.pre ? '' : `<p class="muted">${tr(P.note)}</p>`); // the rules show the note themselves for prehistory
+    $('right').innerHTML = place + `<h2 style="margin-top:22px">${T('Regler', 'Rules')}</h2><p id="verdict">${bad ? T(`${bad} ting at se på. Du bestemmer selv, om noget skal rettes.`, `${bad} ${bad === 1 ? 'thing' : 'things'} to look at. You decide whether anything should be changed.`) : T('Våbnet følger reglerne for perioden.', 'The arms follow the rules of the period.')}</p>${list}` +
       `<h2 style="margin-top:22px">${T('Forslag', 'Suggestions')}</h2><div class="row"><label for="theme">${T('Tema', 'Theme')}</label><select id="theme">${options(H.themes, ui.theme)}</select></div><p class="muted">${T('Kursiv tekst er senere symboltolkning. I middelalderen havde farver og figurer sjældent faste betydninger.', 'Text in italics is later symbolic interpretation. In the Middle Ages, colours and charges rarely had fixed meanings.')}</p>${groups}`;
   }
   // Keep focus and scroll position when the panels are redrawn
@@ -334,7 +336,7 @@
       const to = b.dataset.id, h0 = M.holder(cur(), part()), from = layoutOf(h0), k = tail(part()); if (to === from && !(to === 'four' && !(h0.third && h0.fourth))) return;
       change(to === 'one' ? 'coat' : from === 'one' ? 'quarter' : to === 'four' ? (h0.fourth ? 'third' : 'fourth') : k === 'third' ? 'quarter' : k === 'fourth' ? 'coat' : k, (h, fill) => {
         if (to === 'one') return M.single(h);
-        fill('quarter', () => M.coat('argent')); if (inShield()) h.join = to === 'pale' ? 'pale' : 'quarter';
+        fill('quarter', () => M.coat('argent')); if (to === 'pale') h.join = 'pale'; else if (inShield()) h.join = 'quarter'; else delete h.join;
         if (to === 'two') { delete h.third; delete h.fourth; }
         if (to === 'four') { fill('third', () => from === 'one' ? M.coat('or') : M.clone(h.quarter)); fill('fourth', () => M.clone(h.coat)); } // begins as the field they repeated
       });
@@ -344,7 +346,7 @@
     fetchfield() { openArms({ key: part() }); }, fetchinner(b) { openArms({ key: part(), i: +b.dataset.i }); }, closearms() { $('arms').close(); },
     pickarms(b) { const src = source(b.dataset.src), { key, i } = ui.arms; $('arms').close(); if (!src) return;
       edit(d => { if (i === undefined) { M.holder(d, key)[tail(key)] = key.includes('/') ? M.plain(src.coat) : M.clone(src.coat); return; }
-        const n = M.at(d, key).ords[i].inner = { coat: M.plain(src.coat), quarter: src.quarter ? M.plain(src.quarter) : null, join: src.quarter ? 'quarter' : 'pale' }; ['third', 'fourth'].forEach(k => { if (src[k]) n[k] = M.plain(src[k]); }); }); },
+        const n = M.at(d, key).ords[i].inner = { coat: M.plain(src.coat), quarter: src.quarter ? M.plain(src.quarter) : null, join: src.quarter && src.join !== 'pale' ? 'quarter' : 'pale' }; ['third', 'fourth'].forEach(k => { if (src[k]) n[k] = M.plain(src[k]); }); }); },
     newinner(b) { const i = +b.dataset.i, key = part(); edit((d, c) => { c.ords[i].inner = { coat: M.coat(c.ords[i].t), quarter: null, join: 'pale' }; }); openInner(i, key); draw(); toParts(); },
     editinner(b) { openInner(+b.dataset.i, part()); draw(); toParts(); },
     delinner(b) { ui.stash = {}; edit((d, c) => { delete c.ords[+b.dataset.i].inner; }); },

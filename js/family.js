@@ -40,11 +40,13 @@ H.family = (function () {
     // The positions of the charges as [left, top, right, bottom], measured from -100 to 100, and how much of b is covered by a
     const boxes = (d, i) => H.render.spots(d, 'coat', i).map(p => [p[0] - p[2] / 2, p[1] - p[3] / 2, p[0] + p[2] / 2, p[1] + p[3] / 2]);
     const cover = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1])) / ((b[2] - b[0]) * (b[3] - b[1]));
+    // The left half of the shield, when the arms are impaled
+    const half = d => d.quarter && d.join === 'pale' ? H.render.halfFrame(shape, false) : null;
     // An area of the field, given as fractions of width and height, in the same units as boxes
-    const zone = (d, l, t, r, b) => { const { w, h, area: A } = shape, m = d.quarter ? [0.5, 0.5] : [(A[0] + A[2] / 2) / w, (A[1] + A[3] / 2) / h]; return [l - m[0], t - m[1], r - m[0], b - m[1]].map(v => v * 200); };
+    const zone = (d, l, t, r, b) => { const { w, h, area: A } = half(d) || shape, m = d.quarter && !half(d) ? [0.5, 0.5] : [(A[0] + A[2] / 2) / w, (A[1] + A[3] / 2) / h]; return [l - m[0], t - m[1], r - m[0], b - m[1]].map(v => v * 200); };
     // Can the piece go there without hiding the charges or pushing them over the edge?
     function clean(id, d, from) {
-      const tall = Math.min(shape.w, shape.h) / shape.h, y = (d.quarter ? 0.06 : shape.area[1] * 0.7 / shape.h) + 0.03 * tall, top = zone(d, 0.2, y, 0.8, y + 0.15 * tall);
+      const q = half(d), tall = (q ? q.u : Math.min(shape.w, shape.h)) / shape.h, y = (d.quarter && !q ? 0.06 : shape.area[1] * 0.7 / shape.h) + 0.03 * tall, top = zone(d, 0.2, y, 0.8, y + 0.15 * tall);
       if (id === 'mark') { const m = boxes(d, d.coat.charges.length - 1)[0]; return from.coat.charges.every((x, i) => boxes(d, i).every(b => cover(b, m) < 0.15)); }
       if (id === 'label' && placed(from.coat) && from.coat.charges.some((x, i) => boxes(d, i).some(b => cover(top, b) > 0.15))) return false;
       if (id === 'canton') return from.coat.charges.every((x, i) => boxes(d, i).every(b => cover(zone(d, 0, 0, 0.32, 0.32 * tall), b) < 0.08));
@@ -120,8 +122,8 @@ H.family = (function () {
         const old = ordName(main); main.id = id; main.n = Math.min(main.n, H.ordinaries[id].max); main.dx = main.dy = 0; main.free = false; if (x) room(id, x); return T(`Familiens farver, men med ${ordName(main)} i stedet for ${old}.`, `The family colours, but with a ${ordName(main)} instead of a ${old}.`);
       },
       marriage(d, c) { if (P.start < 1250) return null; M.single(d); d.quarter = attempt(rnd, { period: base.period, region: base.region, theme: 'any', complexity: 1, kind: 'shield', locks: {} }).coat; return d.quarter.field.t[0] === c.field.t[0] ? null : T('Moderen var arving, så hendes slægts våben står nu i felt 2 og 4.', "The mother was an heiress, so her family's arms are now in quarters 2 and 4."); },
-      paternal(d) { if (!d.quarter) return null; const one = d.fourth; M.single(d); return one ? T('Fører kun våbnet fra felt 1.', 'Bears only the arms from quarter 1.') : T('Fører kun våbnet fra felt 1 og 3.', 'Bears only the arms from quarters 1 and 3.'); },
-      maternal(d) { if (!d.quarter) return null; const one = d.third; d.coat = d.quarter; M.single(d); return one ? T('Fører kun våbnet fra felt 2.', 'Bears only the arms from quarter 2.') : T('Fører kun våbnet fra felt 2 og 4.', 'Bears only the arms from quarters 2 and 4.'); }
+      paternal(d) { if (!d.quarter) return null; const one = d.fourth, pale = d.join === 'pale'; M.single(d); return pale ? T('Fører kun våbnet fra venstre halvdel.', 'Bears only the arms from the left half.') : one ? T('Fører kun våbnet fra felt 1.', 'Bears only the arms from quarter 1.') : T('Fører kun våbnet fra felt 1 og 3.', 'Bears only the arms from quarters 1 and 3.'); },
+      maternal(d) { if (!d.quarter) return null; const one = d.third, pale = d.join === 'pale'; d.coat = d.quarter; M.single(d); return pale ? T('Fører kun våbnet fra højre halvdel.', 'Bears only the arms from the right half.') : one ? T('Fører kun våbnet fra felt 2.', 'Bears only the arms from quarter 2.') : T('Fører kun våbnet fra felt 2 og 4.', 'Bears only the arms from quarters 2 and 4.'); }
     };
     const BARE = ['figureColour', 'number', 'otherFigure']; // a free-standing charge has neither field nor ordinaries
 
