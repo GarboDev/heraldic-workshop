@@ -140,7 +140,7 @@ H.rules = (function () {
     if (x.part === 'fline') return { label: T('Brug lige linje', 'Use a straight line'), design: change(d, n => { M.at(n, x.key).field.line = 'straight'; }) };
     if (x.part === 'oline') return { label: T('Brug lige linje', 'Use a straight line'), design: change(d, n => { M.at(n, x.key).ords[x.i].line = 'straight'; }) };
     if (x.part === 'ord') return { label: T('Fjern', 'Remove'), design: change(d, n => { M.at(n, x.key).ords.splice(x.i, 1); }) };
-    if (x.part === 'charge') return { label: T('Fjern', 'Remove'), design: change(d, n => { M.at(n, x.key).charges.splice(x.i, 1); }) };
+    if (x.part === 'charge') return { label: T('Fjern', 'Remove'), design: change(d, n => { H.render.remove(n, x.key, [x.i]); }) };
     if (x.part === 'tinct') {
       const put = (n, t) => { const c = M.at(n, x.key), r = v => v === x.t ? t : v; c.field.t = c.field.t.map(r); c.ords.forEach(o => { o.t = r(o.t); o.t2 = r(o.t2); }); c.charges.forEach(q => { q.t = r(q.t); }); };
       const b = bestTincture(d, put, x.t); return b ? { label: T('Skift til ', 'Change to ') + H.tn(b.t), design: b.n } : null;

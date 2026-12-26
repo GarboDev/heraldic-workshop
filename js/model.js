@@ -11,7 +11,7 @@ H.model = (function () {
   // Charges that have been retired are replaced by the closest match when old designs are opened
   const OLD = { lionaxe: 'lion', lioncrowned: 'lion', liongelre: 'lion', warhammer: 'mace', crosscalatrava: 'crossflory', crossmaltese: 'crosspattee' };
   const PLACES = ['field', 'ord', 'chief', 'over', 'mark'];
-  const ARRS = ['auto', 'row', 'col', 'bend', 'semy'];
+  const ARRS = ['auto', 'row', 'col', 'bend', 'bends', 'chevron', 'cross', 'saltire', 'circle', 'orle', 'orleout', 'semy'];
 
   function coat(t1, t2) {
     return { field: { div: 'plain', line: 'straight', t: [t1 || 'azure', t2 || 'or'], n: 6 }, ords: [], charges: [] };
@@ -21,7 +21,7 @@ H.model = (function () {
     return Object.assign({ id, t, accent: 'auto', parts: {}, n: 1, place: 'field', arr: 'auto', scale: 1, flip: false, rot: 0, dx: 0, dy: 0, pos: [], z: null }, extra);
   }
   function design(extra) {
-    return Object.assign({ v: 1, name: '', shape: 'heater', palette: 'klar', period: 'p3', region: 'nor', pole: true, shade: false,
+    return Object.assign({ v: 2, name: '', shape: 'heater', palette: 'klar', period: 'p3', region: 'nor', pole: true, shade: false,
       coat: coat(), quarter: null, crest: null, supporters: null, gen: null }, extra);
   }
 
@@ -92,17 +92,25 @@ H.model = (function () {
           if (!r.svg) return null;
         }
         return r;
-      }).filter(Boolean)
+      }).filter(Boolean), ...(c.tight === true ? { tight: true } : {})
     };
   }
+  // Before version 2 the charges in the lower quarters of quartered arms were smaller. Arms where something has been placed or resized by hand
+  // are marked "tight" and keep that layout, so nothing the user has placed moves. The mark is removed when nothing is placed by hand any longer.
+  function keepTight(d) {
+    const hand = c => c.charges.some(x => x.dx || x.dy || x.scale !== 1 || x.pos.some(Boolean));
+    const mark = h => { if (h.quarter && h.join !== 'pale') fields(h).forEach(k => { if (hand(h[k])) h[k].tight = true; }); fields(h).forEach(k => h[k].ords.forEach(o => { if (o.inner) mark(o.inner); })); };
+    mark(d); return d;
+  }
   // Turns arbitrary data (JSON import, browser storage) into a valid design.
-  function normalize(d) {
+  function normalize(d) { const r = valid(d); return d.v >= 2 ? r : keepTight(r); }
+  function valid(d) {
     if (!d || typeof d !== 'object' || !d.coat) throw new Error(H.T('Filen indeholder ikke et heraldisk design.', 'The file does not contain a heraldic design.'));
     const g = d.gen && typeof d.gen === 'object' ? {
       seed: text(d.gen.seed, 80), period: pick(d.gen.period, H.periods, 'p3'), region: pick(d.gen.region, H.regions, 'nor'),
       theme: pick(d.gen.theme, H.themes, 'any'), complexity: Math.round(num(d.gen.complexity, 1, 3, 2)), kind: text(d.gen.kind, 20) } : null;
     return {
-      v: 1, name: text(d.name, 80), shape: pick(d.shape, H.shapes, 'heater'), palette: pick(d.palette, H.palettes, 'klar'),
+      v: 2, name: text(d.name, 80), shape: pick(d.shape, H.shapes, 'heater'), palette: pick(d.palette, H.palettes, 'klar'),
       period: pick(d.period, H.periods, 'p3'), region: pick(d.region, H.regions, 'nor'), pole: d.pole !== false, shade: !!d.shade,
       coat: normCoat(d.coat, true, !d.quarter && H.shapes[pick(d.shape, H.shapes, 'heater')]), quarter: d.quarter ? normCoat(d.quarter, true) : null, crest: null, supporters: null, gen: g, ...(d.quarter && d.join === 'pale' ? { join: 'pale' } : {}), ...extra(d, true)
     };

@@ -170,6 +170,13 @@ Automatisk|Automatic
 På række|In a row
 Over hinanden|One above another
 På skrå|Diagonally
+På skrå (modsat)|Diagonally (other way)
+Som en sparre|In a chevron
+I kors|In a cross
+I andreaskors|In a saltire
+I kreds|In a circle
+Langs kanten|Along the edge
+Langs kanten, toppen udad|Along the edge, tops outwards
 Strøet over feltet|Strewn over the field
 Alle former|All shapes
 Enkel|Simple
@@ -376,7 +383,34 @@ gammel herskermagt|ancient sovereignty
 fortjeneste|merit
 Firenze|Florence
 evangelisten Johannes|John the Evangelist
-forsyn|providence`).forEach(([da, en]) => add(da, en));
+forsyn|providence
+hengivenhed|devotion
+søvn og hvile|sleep and rest
+Plantagenet|Plantagenet
+nøjsomhed|frugality
+ære og glæde|honour and joy
+vindyrkning|winegrowing
+fred|peace
+udholdenhed|endurance
+Helligånden|the Holy Spirit
+ridderlighed|chivalry
+forsigtighed|caution
+forvandling|transformation
+list|guile
+grumhed|fierceness
+gådefuldhed|mystery
+byens frihed|the freedom of the city
+standhaftighed|constancy
+overvundet modstand|resistance overcome
+handlekraft|vigour
+den stille oplysning|quiet guidance
+det guddommelige skjult|the divine concealed
+omtanke|prudence
+opstigning|ascent
+tidens gang|the passing of time
+harmoni|harmony
+hyrdegerning|pastoral care
+Basel|Basel`).forEach(([da, en]) => add(da, en));
 
   // id | name in the charge picker (empty = the English blazon) | historical information
   lines(`
@@ -709,6 +743,106 @@ eaglechild|eagle and child|A badge of the Lathom and Stanley families in England
 eagleheadc||After the Scheibler Armorial, a German book from the 15th century. Couped means that the neck ends in a clean cut.
 eagleheadt|eagle's head erased, English style|After an English armorial of the Tudor period.
 eaglelegfish|eagle's leg grasping a fish|After Banners, Standards and Badges, drawn after an English manuscript from around 1531.
+apple||Mostly in canting arms. After Joseph Foster's English book on medieval arms from 1902.
+pear||Warden Abbey in England bore three. After Guillim's treatise.
+gardenlily||The garden flower, as opposed to the fleur-de-lis. After Guillim's English treatise.
+gillyflower||An old English name for the carnation. Modern drawing.
+marigold||After the English treatise The Accedence of Armorie of 1562.
+poppy||The seed head of the poppy. After Hermann Bote's Schichtbuch from Brunswick, early 16th century.
+wheatear||A single ear; a whole bundle is called a garb. After an English treatise.
+broom||Broom is planta genista in Latin and was a badge of the English royal house of Plantagenet.
+turnip||Mostly in canting arms. After Guillim's English treatise.
+chaplet||Known from the English Greystoke family, who bore three. After a seal of 1301.
+oakleaf||Frequent in the arms of both families and towns. After a German armorial.
+lindenleaf||Much used in German and Nordic heraldry. Modern drawing.
+vineleaf||Used especially in wine-growing areas. Modern drawing.
+olive||Belongs especially to southern Europe. The drawing is from an English book on design from 1905.
+lynx||The tufted ears set the lynx apart from the other beasts of prey. Modern drawing.
+ibex||The ibex is the heraldic beast of Graubünden in Switzerland. Modern drawing.
+mouse||Rare, and mostly in canting arms. After a Venetian armorial from around 1555.
+hind||The female deer, which has no antlers. Modern drawing.
+bisonhead||Known in Poland from the Wieniawa arms, where the head has a ring through its nostrils. Modern drawing.
+dove||In heraldry the dove often has a small crest on its head. Modern drawing.
+dovevolant||After the armorial of the Arlberg brotherhood in Tyrol from the 14th century.
+goose||Often in canting arms. Modern drawing.
+heron||The English Heron family bore three as canting arms. Modern drawing.
+chough||A crow-like bird with a red beak and red legs. Associated with Cornwall and with Thomas Becket. Modern drawing.
+swallow||The Arundell family of Cornwall bore six, a pun on the French word hirondelle. Modern drawing.
+feather||Edward the Black Prince bore three on his shield for peace. Modern drawing.
+hawklure||The falconer's lure, two wings on a cord. Drawn by Graham Johnston for A. C. Fox-Davies' treatise of 1909.
+eel||Mostly in canting arms. After Guillim's English treatise.
+crayfish||Frequent in German arms of towns and families. After the book of nature Ortus Sanitatis of 1499.
+whale||Drawn with scales and teeth, as people imagined it. After Jérôme de Bara's French treatise.
+butterfly||After a French treatise on heraldry.
+grasshopper||Known as the badge of Thomas Gresham, who founded the Royal Exchange in London. After Guillim's treatise.
+stagbeetle||The beetle's jaws look like antlers. After the book of nature Ortus Sanitatis of 1499.
+frog||Three frogs or toads were later attributed to the first Frankish kings. After Conrad Grünenberg's armorial.
+crocodile||Only in late heraldry. After Jérôme de Bara's French treatise.
+fleece||The sign of the Order of the Golden Fleece, founded in Burgundy in 1430. In England used for the wool trade.
+buffalohorns||One of the most common crests in German and Nordic arms, rarer on the shield.
+lionhead||Erased means that the neck ends in jagged tufts. Modern drawing.
+horsehead||Modern drawing. Does not belong to any particular arms.
+doghead||A long-eared hunting dog. Couped means that the neck ends in a clean cut. Modern drawing.
+goathead||After the Scheibler Armorial, a German book from the 15th century.
+cockhead||Modern drawing. Does not belong to any particular arms.
+foxmask||Called a mask when the head is seen from the front without a neck.
+elephanthead||Rarely seen from the front; as a crest the head is mostly shown from the side.
+stagheadcouped||The head seen from the side. After an English manuscript from around 1531.
+horseramp||The white horse is known from Saxony and Hanover, there mostly leaping. Modern drawing.
+yale||A mythical beast whose horns can turn in different directions. Badge and supporter of the Beaufort family. Modern drawing.
+keythong||A griffin without wings and with rays bursting from its body. Known as a badge of the Butlers, earls of Ormonde.
+harpy||A bird with a woman's head from Greek legend. Drawn by John Vinycomb in 1906.
+sphinx||Only in late heraldry. The winged Greek form, drawn by John Vinycomb in 1906.
+frauenadler||An eagle with the head and body of a woman. Known from the Cirksena family of East Frisia and from the city of Nuremberg.
+salamander||It was believed to live in fire. The badge of King Francis I of France.
+hydra||A dragon with many heads. After John Bossewell's English treatise of 1572.
+dragonhead||After an English manuscript from around 1531.
+unicornhead||Modern drawing. Does not belong to any particular arms.
+griffinhead||Told from the eagle by its pointed ears. After an English manuscript from around 1531.
+cherub||In heraldry a child's head between two wings. Drawn by John Vinycomb in 1906.
+moorhead||Known from the kings of Aragon, Sardinia and the bishopric of Freising. Drawn by Graham Johnston.
+savage||The hairy wild man of the woods, best known as a supporter. After Jérôme de Bara's French treatise.
+armembowed||A bare arm with a clenched fist. Drawn by Graham Johnston for A. C. Fox-Davies' treatise of 1909.
+moonface||The full moon is shown with a face and is properly silver.
+cloud||After Claude Paradin's French book of devices of 1551.
+knotbourchier||The badge of the English Bourchier family, worn by their retainers.
+knotbowen||The badge of the Welsh Bowen family. The same shape has been used in the Nordic countries since early times. Modern drawing.
+cauldron||After the Scheibler Armorial, a German book from the 15th century.
+pitcher||After Vigil Raber's armorial of the Arlberg brotherhood, around 1548.
+anvil||The sign of the smith. After a northern Italian armorial from around 1555.
+balance||Used by merchants and moneyers and as the sign of justice. After an English pattern book of the Tudor period.
+bellows||After Aegidius Tschudi's armorial from Switzerland.
+compasses||The tool of the master builder and the carpenter. After a German armorial.
+ladder||The della Scala family of Verona bore a ladder as canting arms. The drawing is from the early 15th century.
+nail||Often recalls the crucifixion of Christ. After a Venetian armorial from around 1555.
+column||The Roman Colonna family bears a column as canting arms.
+beacon||Gave warning of enemies. A badge of King Henry V of England. After an English manuscript from around 1531.
+pavilion||Known from the Merchant Taylors' Company of London.
+gate||Used in canting arms for the English name Yates.
+hourglass||Only in late heraldry. After a French book on the Middle Ages.
+lute||After a drawing in the Hungarian National Archives.
+crozier||The sign of bishops and abbots. After a banner in Banderia Prutenorum, a Polish book of 1448.
+baselstaff||The head of a crozier; the sign of the city and bishopric of Basel. Modern drawing.
+beehive||Mostly in late heraldry. Modern drawing.
+barnacles||A clamp for controlling restless horses. Known from the French Joinville family.
+bucket||After an English seal of 1301.
+harrow||A farming tool. After John Bossewell's English treatise of 1572.
+millstone||The iron in the middle is the millrind, which is also used on its own in heraldry.
+sickle||The badge of the English Hungerford family. After an English manuscript from around 1531.
+spade||Modern drawing. Does not belong to any particular arms.
+breastplate||The part of the armour that covers the chest. After a book of devices of 1699.
+halberd||A weapon of the infantry, known especially from Switzerland. Modern drawing.
+martel||Used against plate armour in the late Middle Ages. Modern drawing.
+falchion||A broad sword with a single edge. After an English cyclopedia of costume.
+banner||After a German armorial by Lucas Cranach the Younger of 1565.
+gonfalon||Known from the counts of Montfort, Tübingen and Werdenberg. After the Zurich Roll of Arms from around 1340.
+fishhook||After an English book on fish in heraldry.
+firebrand||A lopped trunk with fire at the top. After Vigil Raber's armorial of the Arlberg brotherhood, around 1548.
+padlock||After The Art of Heraldry, a reference work by A. C. Fox-Davies from 1904.
+furison||Strikes sparks from flint. The badge of the dukes of Burgundy. After Conrad Grünenberg's armorial.
+woolpack||The sign of the wool trade. Drawn by Graham Johnston for A. C. Fox-Davies' treatise of 1909.
+batteringram||The English Bertie family bore three. After Guillim's English treatise.
+club||Associated with Hercules and the wild man. Modern drawing.
 lily_s||After the Dering Roll, an English roll of arms from the 13th century. Clean shape without shading.
 rose_s||A five-petalled rose with few lines.
 cinquefoil_s|cinquefoil with narrow petals|After Glover's Roll, an English roll of arms from the 13th century.
@@ -798,5 +932,36 @@ Strzemię|Strzemię|A Polish coat of arms shared by many families.
 Ungarn (Árpád)|Hungary (Árpád)|The stripes of the Árpád kings, known from 1202.
 Jerusalem|Jerusalem|The classic example of arms that break the rule of tincture: gold on silver.
 Tempelherrerne|Knights Templar|The order's war banner, Beauséant, black over white. The proportion of black varies in the sources; here it is about a third.
-Den Tyske Orden|Teutonic Order|Black cross on white, later used by Prussia.`).forEach(([da, en, note]) => { const e = H.examples.find(x => x.design.name === da); if (!e) return; add(da, en); add(e.note, note); });
+Den Tyske Orden|Teutonic Order|Black cross on white, later used by Prussia.
+Venedig|Venice|The winged lion of Mark the Evangelist, the sign of the republic since the Middle Ages. The drawing is a free version: Venice's own lion looks forward, has a halo and holds a book.
+Genova|Genoa|Saint George's red cross on white, the banner and arms of the city-state.
+Firenze|Florence|The city's fleur-de-lis with stamens. The colours are said to have been swapped in the middle of the 13th century, when the Guelphs took power; before that the lily was white on red.
+Siena|Siena|The city's Balzana, white over black, known from the 14th century. The explanations of the colours are legends.
+Savoyen|Savoy|The white cross on red of the counts, later dukes. The family became kings of Italy in 1861.
+Montferrat|Montferrat|The marquises, whose family also included Conrad, who was elected king of Jerusalem and killed in 1192.
+Sicilien under Hohenstauferne|Sicily under the Hohenstaufen|The black eagle of the imperial house on silver became the sign of the Kingdom of Sicily. It is especially associated with King Manfred, who fell in 1266.
+Anjou-Napoli|Anjou-Naples|Charles of Anjou bore the fleurs-de-lis of France with a red label because he was a younger son of a king. He became king of Sicily in 1266. The label often has four or five points; here there are three.
+Della Scala|Della Scala|The lords of Verona in the 13th and 14th centuries. The ladder is a canting charge: scala means ladder or stairs.
+Este|Este|Lords and later dukes of Ferrara and Modena. The white eagle is the family's old arms, before more quarters were added.
+Gonzaga, ældre|Gonzaga, ancient|The family's first arms, used from 1328, when it took power in Mantua, until 1394. Later they became part of larger arms with four eagles.
+Colonna|Colonna|A Roman noble family with canting arms: colonna means column. The base and capital of the column are actually gold.
+Della Rovere|Della Rovere|The family of Popes Sixtus IV and Julius II. Rovere means oak. In their arms the branches are interlaced in a saltire; here the tree is drawn freely.
+Chigi|Chigi|A banking family from Siena, to which Pope Alexander VII belonged. The star has six or eight points in the sources.
+Ungarn, dobbeltkorset|Hungary, the double cross|The double cross is seen on coins of Béla III around 1190 and in a shield on Béla IV's seal before 1241. The green mount below the cross was added later.
+Kroatien|Croatia|The red and white chequers are known from the late 15th century, for example from a painting in Innsbruck from 1495. The number of chequers and the colour of the first one vary.
+Dalmatien|Dalmatia|Three crowned leopards' faces. They stood for the whole Kingdom of Croatia and Dalmatia in the Gelre Armorial from the late 14th century.
+Serbien|Serbia|The white double-headed eagle is associated with the Nemanjić dynasty and Despot Stefan Lazarević. Richental's chronicle of the Council of Constance shows it in gold.
+Palaiologos|Palaiologos|The last imperial dynasty of Byzantium. The four signs are read as firesteels or as the Greek letter B. The firesteels here are drawn after a German armorial.
+Moldavien|Moldavia|The head of an aurochs with star, sun and moon. The colours vary in the sources; here they follow the prince's banner from the late 15th century, with gold on red.
+Halytj-Volhynien|Galicia-Volhynia|The golden lion of Ruthenia. A lion is seen on the seal of King Yurii from the early 14th century; the colours are known from later armorials.
+Leliwa|Leliwa|A Polish coat of arms known from a seal of 1324 and shared by many families, including Tarnowski.
+Topór|Topór|One of the oldest Polish coats of arms, known from a seal of 1282. Topór means axe. The handle is sometimes gold.
+Johanniterne|Knights Hospitaller|The white cross on red of the Hospitallers. In 1259 the pope allowed the knights to wear it on their surcoats in war. The order exists today as the Order of Malta.
+Lazarusordenen|Order of Saint Lazarus|The order for knights with leprosy in Jerusalem. The green cross is mentioned in a rule of the order from 1314.
+Cypern (Lusignan)|Cyprus (Lusignan)|The Lusignan family bought Cyprus in 1192 and ruled the island until 1489. The stripes are the family's old arms, and the red lion was added later.
+Det armenske Kilikien|Armenian Cilicia|The Christian kingdom in what is now southern Turkey, an ally of the crusaders, which lasted until 1375. The lion is also seen with a crown.
+Courtenay (Edessa)|Courtenay (Edessa)|The Courtenay family were the last counts of Edessa. The county fell around 1150, before the arms are known, so this is the shield of the later family.
+Ibelin|Ibelin|One of the most powerful families in Jerusalem and on Cyprus. Joinville describes the shield of John of Ibelin, count of Jaffa, on the Seventh Crusade in 1249.
+Brienne|Brienne|The family of John of Brienne, king of Jerusalem 1210-1225 and later emperor in Constantinople. The arms are the family's; what John himself bore is not certain.
+Achaia (Villehardouin)|Achaea (Villehardouin)|The princes of Achaea in the Peloponnese, one of the states founded after the Fourth Crusade in 1204. The sources describe the ends of the cross as more curled than here.`).forEach(([da, en, note]) => { const e = H.examples.find(x => x.design.name === da); if (!e) return; add(da, en); add(e.note, note); });
 })();

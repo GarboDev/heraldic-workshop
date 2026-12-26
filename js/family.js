@@ -4,7 +4,7 @@ window.H = window.H || {};
 
 H.family = (function () {
   const M = H.model, R = H.rules, { rngFrom, pick, attempt } = H.generate;
-  const T = H.T, tr = H.tr, num = n => T(['', 'en', 'to', 'tre', 'fire', 'fem', 'seks'], ['', 'one', 'two', 'three', 'four', 'five', 'six'])[n], cap = s => s[0].toUpperCase() + s.slice(1), an = w => (/^[aeiou]/i.test(w) ? 'An ' : 'A ') + w;
+  const T = H.T, tr = H.tr, num = n => T(['', 'en', 'to', 'tre', 'fire', 'fem', 'seks'], ['', 'one', 'two', 'three', 'four', 'five', 'six'])[n], cap = s => s[0].toUpperCase() + s.slice(1), an = w => (/^(?!uni|ewe)[aeiou]|^hour/i.test(w) ? 'An ' : 'A ') + w;
   const SMALL = ['mullet', 'crescent', 'annulet', 'roundel', 'lozenge', 'billet', 'martlet_s', 'escallop_s', 'lily_s', 'rose_s', 'cinquefoil_s', 'crosscrosslet', 'estoile', 'clover'];
   const STREWN = ['billet', 'crosscrosslet', 'lily_s', 'mullet', 'roundel', 'goutte', 'heart', 'lozenge'];
   const RINGS = ['bordure', 'orle', 'tressure', 'tressureflory'];

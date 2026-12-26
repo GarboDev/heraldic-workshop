@@ -4,7 +4,7 @@
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const example = i => Object.assign(M.clone(H.examples[i].design), { name: tr(H.examples[i].design.name) });
   const hist = M.history(S.loadDraft() || example(0));
-  const ui = { view: 'editor', part: 'coat', theme: 'any', tab: 'shield', sel: null, open: { form: true, opdel: true }, picker: null, grid: false, copy: {}, dele: {}, stash: {}, arms: null, fixes: [], sugg: [],
+  const ui = { view: 'editor', part: 'coat', theme: 'any', tab: 'shield', sel: null, group: [], groupOf: '', multi: false, open: { form: true, opdel: true }, picker: null, grid: false, copy: {}, dele: {}, stash: {}, arms: null, fixes: [], sugg: [],
     gen: { period: 'p3', region: 'nor', theme: 'any', complexity: 2, kind: 'any', seed: 'nordstjernen', locks: {}, results: [], notes: [], make: null }, exOpen: null };
   let display = S.loadDisplay(hist.get()); // palette, flagpole and shading from the top bar; apply to all designs in the whole program
   const shown = d => Object.assign({}, d, display);
@@ -12,7 +12,7 @@
 
   /* ---------- Helpers ---------- */
   function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2800); }
-  function commit(d) { hist.set(d); draw(); }
+  function commit(d) { M.keys(d).forEach(k => { const c = M.at(d, k); if (c.tight && !c.charges.some(R.touched)) delete c.tight; }); hist.set(d); draw(); } // tight: see keepTight in model.js
   function edit(fn) { const d = M.clone(cur()); fn(d, M.at(d, part())); d.gen = null; commit(d); }
   const options = (table, sel, label) => Object.keys(table).map(k => `<option value="${k}"${k === sel ? ' selected' : ''}>${esc(label ? label(table[k]) : tr(table[k].da || table[k]))}</option>`).join('');
   const select = (path, table, sel, label) => `<select data-set="${path}" id="f-${path}">${options(table, sel, label)}</select>`;
@@ -70,6 +70,7 @@
   const sec = (id, title, body) => `<details data-sec="${id}"${ui.open[id] ? ' open' : ''}><summary>${title}</summary><div>${body}</div></details>`;
   // "@" in a path is the arms being edited (the main arms, the second when quartered, or one in the inescutcheon)
   function setPath(d, path, v) { const k = path.split('.'), last = k.pop(), own = k[0] === '@' && k.shift() ? M.at(d, part()) : d; let o = own; k.forEach(x => { o = o[x]; });
+    if (last === 'arr') { R.arrange(d, part(), +k[1], v); return; }
     if (k[k.length - 1] !== 'parts') { o[last] = v; return; }
     const ch = own.charges[+k[1]], D = H.charges[ch.id], ks = last === '*' ? Object.keys(D.parts).filter(q => q !== 'eye' && q !== 'teeth') : [last];
     ks.forEach(q => { if (v === 'auto') delete o[q]; else o[q] = v; }); if (last === '*' && D.details) ch.accent = v;
@@ -86,7 +87,7 @@
   // ui.tab is the tab on the left, and ui.sel is the number of the selected ordinary or charge (null = nothing).
   const TABS = { shield: ['Skjold', 'Shield'], field: ['Felt', 'Field'], ords: ['Heroldsbilleder', 'Ordinaries'], charges: ['Figurer', 'Charges'] };
   const isList = () => ui.tab === 'ords' || ui.tab === 'charges';
-  function go(tab, sel) { ui.tab = tab; ui.sel = sel; draw(); reveal(); }
+  function go(tab, sel) { ui.group = []; ui.tab = tab; ui.sel = sel; draw(); reveal(); }
   // Scroll the selection into view in the panel. On small screens the whole page scrolls, and then it must stay put
   function reveal() {
     const L = $('left'), it = L.querySelector('.item.open'); if (getComputedStyle(L).overflowY !== 'auto') return;
@@ -95,10 +96,10 @@
   // Show on the shield what is selected. If only one copy is selected, the others get a fainter frame
   function mark() {
     const P = $('preview'); P.querySelectorAll('.pickbox').forEach(x => x.remove()); P.querySelectorAll('.picked').forEach(x => x.classList.remove('picked'));
-    if (!isList() || ui.sel === null) return;
-    const x = M.at(cur(), part())[ui.tab][ui.sel], one = ui.tab === 'charges' && x ? copyOf(ui.sel, x.n) : null;
+    const many = ui.group.length > 0; if (!many && (!isList() || ui.sel === null)) return;
+    const x = !many && M.at(cur(), part())[ui.tab][ui.sel], one = ui.tab === 'charges' && x ? copyOf(ui.sel, x.n) : null;
     P.querySelectorAll('[data-el], [data-sel]').forEach(g => {
-      const a = (g.dataset.el || g.dataset.sel).split('.'); if (a.slice(0, 3).join('.') !== `${part()}.${ui.tab}.${ui.sel}`) return;
+      const a = (g.dataset.el || g.dataset.sel).split('.'); if (many ? !ui.group.includes(g.dataset.el) : a.slice(0, 3).join('.') !== `${part()}.${ui.tab}.${ui.sel}`) return;
       const b = a[3] !== undefined && g.getBBox(); g.classList.add('picked'); if (!b) return;
       ['', ' dash'].forEach(c => { const r = document.createElementNS('http://www.w3.org/2000/svg', 'rect'); r.setAttribute('class', 'pickbox' + c + (one !== null && +a[3] !== one ? ' other' : ''));
         Object.entries({ x: b.x - 2, y: b.y - 2, width: b.width + 4, height: b.height + 4, 'vector-effect': 'non-scaling-stroke' }).forEach(([k, v]) => r.setAttribute(k, v)); g.appendChild(r); });
@@ -177,7 +178,7 @@
     const shapes = Object.keys(H.shapeCats).map(cat => `<h3>${tr(H.shapeCats[cat])}</h3><div class="tiles">` + Object.keys(H.shapes).filter(k => H.shapes[k].cat === cat).map(k =>
       `<button data-pick="shape" data-val="${k}" aria-pressed="${d.shape === k}">${k === 'badge' ? R.chargeIcon('lion', 'or', d.palette) : mini(() => {}, k)}${tr(H.shapes[k].da)}</button>`).join('') + '</div>').join('');
     const divs = '<div class="tiles">' + Object.keys(H.divisions).map(k => `<button data-pick="@.field.div" data-val="${k}" aria-pressed="${F.div === k}">${mini(x => { x.field.div = k; })}${tr(H.divisions[k].da)}</button>`).join('') + '</div>';
-    const lineLabel = l => tr(l.da), PL = { field: 'I feltet', ord: 'På heroldsbilledet', chief: 'På skjoldhovedet', over: 'Over det hele', mark: 'Lille mærke øverst' }, AR = { auto: 'Automatisk', row: 'På række', col: 'Over hinanden', bend: 'På skrå', semy: 'Strøet over feltet' };
+    const lineLabel = l => tr(l.da), PL = { field: 'I feltet', ord: 'På heroldsbilledet', chief: 'På skjoldhovedet', over: 'Over det hele', mark: 'Lille mærke øverst' }, AR = { auto: 'Automatisk', row: 'På række', col: 'Over hinanden', bend: 'På skrå', bends: 'På skrå (modsat)', chevron: 'Som en sparre', cross: 'I kors', saltire: 'I andreaskors', circle: 'I kreds', orle: 'Langs kanten', orleout: 'Langs kanten, toppen udad', semy: 'Strøet over feltet' };
     const ords = c.ords.map((o, i) => { const O = H.ordinaries[o.id], p = `@.ords.${i}.`;
       return item(i, mini(x => x.ords.push(Object.assign({}, o, { inner: null, free: false }))), cap(H.noun(O, 1)), o.n > 1 ? '× ' + o.n : '', () => `<div class="bar"><button class="small" data-act="delord" data-i="${i}">${T('Fjern', 'Remove')}</button></div>${o.inner ? '' : swatches(T('Tinktur', 'Tincture'), p + 't', o.t)}` +
         (O.two ? `<div class="row"><span></span><label><input type="checkbox" data-act="compony" data-i="${i}"${o.t2 ? ' checked' : ''}> ${T('Stykket i to tinkturer', 'Compony in two tinctures')}</label></div>` + (o.t2 ? swatches(T('Anden tinktur', 'Second tincture'), p + 't2', o.t2) : '') : '') +
@@ -185,10 +186,10 @@
     const charges = c.charges.map((x, i) => { const p = `@.charges.${i}.`, D2 = H.charges[x.id], nm = D2 ? tr(D2.lab) : H.ownLabel(x);
       const icon = D2 ? R.chargeIcon(x.id, x.t, d.palette) : R.svg(Object.assign(M.design({ shape: 'badge', palette: d.palette }), { coat: Object.assign(M.coat(), { charges: [Object.assign({}, x, { n: 1, scale: 1, dx: 0, dy: 0, arr: 'auto' })] }) }));
       const semy = x.arr === 'semy' && x.place !== 'mark';
-      return item(i, icon, esc(cap(nm)), semy ? T('strøet', 'semy') : x.n > 1 && x.place !== 'mark' ? '× ' + x.n : '', () => `<div class="bar"><button class="small" data-act="swapcharge" data-i="${i}">${T('Skift figur', 'Change charge')}</button><button class="small" data-act="delcharge" data-i="${i}">${T('Fjern', 'Remove')}</button></div>` +
+      return item(i, icon, esc(cap(nm)), semy ? T('strøet', 'semy') : x.n > 1 && x.place !== 'mark' ? '× ' + x.n : '', () => `<div class="bar"><button class="small" data-act="swapcharge" data-i="${i}">${T('Skift figur', 'Change charge')}</button><button class="small" id="dup-${i}" data-act="dupcharge" data-i="${i}"${c.charges.length >= 6 ? ` disabled title="${T('Der kan højst være seks slags figurer.', 'There can be at most six kinds of charges.')}"` : ''}>${T('Duplikér', 'Duplicate')}</button><button class="small" data-act="delcharge" data-i="${i}">${T('Fjern', 'Remove')}</button></div>` +
         swatches(T('Tinktur', 'Tincture'), p + 't', x.t) +
         (x.id === 'custom' ? `<div class="row"><span></span><label><input type="checkbox" data-set="${p}keep"${x.keep ? ' checked' : ''}> ${T('Behold filens egne farver', "Keep the file's own colours")}</label></div>` : '') +
-        (x.arr !== 'semy' && x.place !== 'mark' ? range(T('Antal', 'Number'), p + 'n', x.n, 1, 12, 1) : '') + range(T('Størrelse', 'Size'), p + 'scale', x.scale, 0.1, 5, 0.05) + row(T('Placering', 'Position'), p + 'place', select(p + 'place', PL, x.place)) + row(T('Opstilling', 'Arrangement'), p + 'arr', select(p + 'arr', AR, x.arr)) +
+        (x.arr !== 'semy' && x.place !== 'mark' ? range(T('Antal', 'Number'), p + 'n', x.n, 1, 12, 1) : '') + range(T('Størrelse', 'Size'), p + 'scale', Math.round(x.scale * 100) / 100, 0.1, 5, 0.05) + row(T('Placering', 'Position'), p + 'place', select(p + 'place', PL, x.place)) + row(T('Opstilling', 'Arrangement'), p + 'arr', select(p + 'arr', AR, x.arr)) +
         `<div class="row"><span></span><label><input type="checkbox" data-set="${p}flip"${x.flip ? ' checked' : ''}> ${T('Vend mod venstre side af skjoldet', 'Turn to the left side of the shield (contourné)')}</label></div>` +
         sec('mere', T('Flere indstillinger', 'More settings'), (D2 ? partRows(c, x, i, p) : '') + range('Rotation (°)', p + 'rot', x.rot || 0, -180, 180, 1) + posRows(d, i) + layerRow(c, i))); }).join('');
     const divide = H.shapes[d.shape].bare ? '' : sec('opdel', inShield() ? T('Opdeling af hjerteskjoldet', 'Division of the inescutcheon') : T('Opdeling i flere våben', 'Division into several arms'), layoutTiles(hold) + partTools(d));
@@ -241,11 +242,18 @@
     waiting = setTimeout(() => { if (drag && drag.on) drawRightSoon(); else keepFocus(drawRight); }, 200);
   }
   function draw(now) {
-    const d = cur(), p = part(); if (p !== ui.part) ui.sel = null; ui.part = p; if (!isList() || !M.at(d, p)[ui.tab][ui.sel]) ui.sel = null;
+    const d = cur(), p = part(); if (p !== ui.part) ui.sel = null; ui.part = p; if (!isList() || !M.at(d, p)[ui.tab][ui.sel]) ui.sel = null; if (ui.sel !== null || ui.groupOf !== groupKey()) ui.group = [];
     keepFocus(() => { drawLeft(); if (now) drawRight(); drawPreview(d); }); if (!now) drawRightSoon();
-    $('grid').setAttribute('aria-pressed', ui.grid); $('gridhint').hidden = !ui.grid; $('movehint').hidden = ui.grid; $('resetpos').hidden = !M.keys(d).some(k => { const v = M.at(d, k); return v.field.dx || v.field.dy || v.ords.some(o => o.dx || o.dy) || v.charges.some(c => c.dx || c.dy || c.pos.some(Boolean)); }); if ($('name').value !== d.name) $('name').value = d.name;
+    $('grid').setAttribute('aria-pressed', ui.grid); drawHint(); $('resetpos').hidden = !M.keys(d).some(k => { const v = M.at(d, k); return v.field.dx || v.field.dy || v.ords.some(o => o.dx || o.dy) || v.charges.some(c => c.dx || c.dy || c.pos.some(Boolean)); }); if ($('name').value !== d.name) $('name').value = d.name;
     $('undo').disabled = !hist.canUndo(); $('redo').disabled = !hist.canRedo(); $('seed').textContent = d.gen ? 'Seed: ' + d.gen.seed : '';
     S.saveDraft(d);
+  }
+
+  // One line of help at a time, so the shield does not change size when something is selected
+  function drawHint() {
+    const n = ui.group.length, many = n > 0 || ui.multi; $('multi').setAttribute('aria-pressed', ui.multi); $('grouphint').hidden = !many; $('gridhint').hidden = many || !ui.grid; $('movehint').hidden = many || ui.grid;
+    $('grouphint').textContent = n ? T(`${n} valgt. Træk i en af dem, eller brug piletasterne, så flytter de sammen. Klik på en figur med Shift for at tage den til eller fra.`, `${n} selected. Drag one of them or use the arrow keys, and they move together. Shift-click a charge to add or remove it.`)
+      : many ? T('Klik på de figurer, der skal flyttes sammen.', 'Click the charges that should move together.') : '';
   }
 
   /* ---------- Generator ---------- */
@@ -343,8 +351,8 @@
     undo() { hist.undo(); draw(); }, redo() { hist.redo(); draw(); },
     tab(b) { const t = b.dataset.tab, xs = M.at(cur(), part())[t]; go(t, Array.isArray(xs) && xs.length === 1 ? 0 : null); }, // if there is only one, it is expanded at once
     pickitem(b) { const i = +b.dataset.i; ui.copy[part() + '.' + i] = null; if (ui.sel === i) { ui.sel = null; draw(); } else go(ui.tab, i); },
-    new() { ui.sel = null; ui.copy = {}; ui.dele = {}; ui.stash = {}; commit(M.design({ period: cur().period, region: cur().region, shape: cur().shape })); },
-    grid() { ui.grid = !ui.grid; draw(); },
+    new() { ui.sel = null; ui.group = []; ui.copy = {}; ui.dele = {}; ui.stash = {}; commit(M.design({ period: cur().period, region: cur().region, shape: cur().shape })); },
+    grid() { ui.grid = !ui.grid; draw(); }, multi() { ui.multi = !ui.multi; draw(); },
     resetpos() { edit(d => M.keys(d).forEach(k => { const v = M.at(d, k); if (v.field.dx || v.field.dy) v.field.dx = v.field.dy = 0; v.ords.forEach(o => { o.dx = o.dy = 0; }); v.charges.forEach(c => { c.dx = c.dy = 0; c.pos = []; }); })); },
     save() { if (S.add([cur()])) toast(T('Gemt i biblioteket.', 'Saved to the library.')); else toast(T('Browseren kunne ikke gemme. Eksportér til JSON i stedet.', 'The browser could not save. Export to JSON instead.')); drawLeft(); toFolder(); },
     svg() { S.download(R.svg(cur(), { title: cur().name || H.blazon.now(cur()), desc: H.creditText(cur()), width: 1000 }), S.fileName(cur().name, 'svg'), 'image/svg+xml'); },
@@ -367,7 +375,7 @@
     setfree(b) { const on = !!b.dataset.on, i = b.dataset.i; 
       edit((d, c) => { const o = i === 'felt' ? c.field : c.ords[+i]; o.free = on; o.dx = o.dx || 0; o.dy = o.dy || 0; }); },
     compony(b) { edit((d, c) => { const o = c.ords[+b.dataset.i]; o.t2 = b.checked ? (o.t === 'argent' ? 'gules' : 'argent') : null; }); },
-    addcharge() { openPicker(-1); }, swapcharge(b) { openPicker(+b.dataset.i); }, delcharge(b) { ui.sel = null; ui.copy = {}; ui.dele = {}; edit((d, c) => c.charges.splice(+b.dataset.i, 1)); }, closepicker() { $('picker').close(); },
+    addcharge() { openPicker(-1); }, swapcharge(b) { openPicker(+b.dataset.i); }, dupcharge(b) { const i = +b.dataset.i, n = M.at(cur(), part()).charges.length; if (n >= 6) return; ui.sel = n; edit(d => R.duplicate(d, part(), i)); reveal(); }, delcharge(b) { ui.sel = null; ui.copy = {}; ui.dele = {}; edit(d => R.remove(d, part(), [+b.dataset.i])); }, closepicker() { $('picker').close(); },
     pickpart(b) { ui.dele[part() + '.' + b.dataset.i] = b.dataset.del; keepFocus(drawLeft); },
     pickstyle(b) { ui.style = b.dataset.style; $('picker').scrollTop = 0; drawPicker(); const n = document.querySelector(`#pstyle [data-style="${ui.style}"]`); if (n) n.focus({ preventScroll: true }); },
     pickcharge(b) { const id = b.dataset.id, i = ui.picker; $('picker').close(); ui.tab = 'charges'; ui.sel = i < 0 ? M.at(cur(), part()).charges.length : i;
@@ -395,7 +403,7 @@
     family() { const base = cur(), seed = Math.random().toString(36).slice(2, 8), g = ui.gen; g.fill = false; g.make = () => { const f = H.family(base, 8, seed); g.results = f.map(x => x.design); g.notes = f.map(x => x.how); }; g.make(); drawGen(); },
     saveall() { toast(S.add(ui.gen.results) ? `${ui.gen.results.length} ${T('designs gemt i biblioteket.', 'designs saved to the library.')}` : T('Browseren kunne ikke gemme.', 'The browser could not save.')); toFolder(); },
     saveone(b) { toast(S.add([ui.gen.results[+b.dataset.i]]) ? T('Gemt i biblioteket.', 'Saved to the library.') : T('Browseren kunne ikke gemme.', 'The browser could not save.')); toFolder(); },
-    open(b) { const s = b.dataset.src, d = s === 'gen' ? ui.gen.results[+b.dataset.i] : s === 'ex' ? example(+b.dataset.i) : (S.list().find(x => x.id === b.dataset.id) || {}).design; if (d) { ui.part = 'coat'; ui.sel = null; ui.copy = {}; ui.dele = {}; ui.stash = {}; hist.set(d); show('editor'); } },
+    open(b) { const s = b.dataset.src, d = s === 'gen' ? ui.gen.results[+b.dataset.i] : s === 'ex' ? example(+b.dataset.i) : (S.list().find(x => x.id === b.dataset.id) || {}).design; if (d) { ui.part = 'coat'; ui.sel = null; ui.group = []; ui.copy = {}; ui.dele = {}; ui.stash = {}; hist.set(d); show('editor'); } },
     dellib(b) { const x = S.list().find(q => q.id === b.dataset.id); if (x && confirm(T('Slet', 'Delete') + ` "${x.design.name || T('Uden navn', 'Untitled')}" ` + T('fra biblioteket? Det kan ikke fortrydes.', 'from the library? This cannot be undone.'))) { if (!S.remove(x.id)) toast(T('Browseren kunne ikke gemme ændringen.', 'The browser could not save the change.')); drawLib(); toFolder(); } },
     async folder() { try { folderDone(await H.folder.choose(), true); } catch (e) { if (e.name !== 'AbortError') toast(T('Mappen kunne ikke bruges. Vælg en anden.', 'The folder could not be used. Choose another.')); } },
     folderok() { toFolder(true); },
@@ -420,7 +428,7 @@
   function closeExport() { const m = $('export'); if (m.contains(document.activeElement)) m.querySelector('summary').focus(); m.open = false; }
   document.addEventListener('click', e => {
     if ($('export').open && (!e.target.closest('#export') || e.target.closest('#export button'))) closeExport();
-    if (e.target.closest('#preview')) return clickPreview(e.target);
+    if (e.target.closest('#preview')) return clickPreview(e.target, e);
     const g = e.target.closest('[data-field]'); if (g) return choosePart((g.closest('#closeup') ? before(part()) : '') + g.dataset.field); // the large inescutcheon
     const b = e.target.closest('button'); if (!b) return; const s = b.dataset;
     if (s.view) show(s.view); else if (s.part) choosePart(s.part);
@@ -462,24 +470,63 @@
   // The address is e.g. "coat.charges.0.2" (third copy of the first charge) or "quarter.ords.1". The division is "coat.field.0".
   // Show the element on the left, and let the sliders apply to the copy selected in the picture. Returns whether the element changed
   function choose(el) {
-    const [key, kind, i, n] = el.split('.'), was = [ui.part, ui.tab, ui.sel].join(); ui.part = key; ui.tab = kind; ui.sel = kind === 'field' ? null : +i;
+    const [key, kind, i, n] = el.split('.'), was = [ui.part, ui.tab, ui.sel].join(); ui.group = []; ui.part = key; ui.tab = kind; ui.sel = kind === 'field' ? null : +i;
     if (kind === 'charges') ui.copy[key + '.' + i] = n === undefined ? null : +n; return was !== [ui.part, ui.tab, ui.sel].join();
   }
-  // The innermost thing under the mouse counts: a charge, an ordinary or a field
-  function clickPreview(t) {
+  // Several at a time: ui.group holds the addresses of charges and movable ordinaries in the arms being edited. It is empty when only one thing is selected,
+  // and then ui.sel and ui.copy apply. groupKey: the group is dropped when anything it refers to has been added, removed or replaced.
+  const kindOf = el => el.split('.')[1], keyOf = el => el.split('.')[0], adding = e => e.shiftKey || e.ctrlKey || e.metaKey || ui.multi;
+  function groupKey() { const c = M.at(cur(), part()); return JSON.stringify([part(), cur().shape, c.charges.map(x => [x.id, x.n, x.arr, x.place]), c.ords.map(o => [o.id, !!o.free])]); }
+  const movables = key => [...new Set([...pv.querySelectorAll('.movable')].map(g => g.dataset.el))].filter(el => keyOf(el) === key && kindOf(el) !== 'field');
+  // Everything that is framed on the shield and moves together
+  function chosen() {
+    if (ui.group.length) return ui.group; if (!isList() || ui.sel === null) return [];
+    const x = M.at(cur(), part())[ui.tab][ui.sel], a = `${part()}.${ui.tab}.${ui.sel}`, one = ui.tab === 'charges' && x ? copyOf(ui.sel, x.n) : null;
+    return movables(part()).filter(el => one === null ? el === a || el.startsWith(a + '.') : el === `${a}.${one}`);
+  }
+  function pickAll(key, els) {
+    const same = els.length && kindOf(els[0]) === 'charges' && els[0].split('.').slice(0, 3).join('.');
+    if (els.length === 1) return choose(els[0]);
+    if (same && els.every(el => el.startsWith(same + '.')) && movables(key).filter(el => el.startsWith(same + '.')).length === els.length) return choose(same); // all copies of one charge: its settings can be shown
+    ui.sel = null; ui.group = els; if (!els.length) return;
+    ui.part = key; ui.tab = els.every(el => kindOf(el) === 'ords') ? 'ords' : 'charges'; ui.groupOf = groupKey();
+  }
+  // Redraw after a new selection. The focus follows, so the arrow keys work at once
+  function showPicked() {
+    draw(); reveal(); const els = chosen(), a = document.activeElement; if (!els.length || a && els.includes(a.dataset.el)) return;
+    const g = pv.querySelector(`[data-el="${els[0]}"]`); if (g) g.focus({ preventScroll: true });
+  }
+  function toggle(el) { const key = keyOf(el), had = key === part() ? chosen() : []; pickAll(key, had.includes(el) ? had.filter(x => x !== el) : had.concat(el)); showPicked(); }
+  // What moves when el is moved: the whole selection if el is part of it, otherwise only el, which is then selected
+  function grab(el) { if (!chosen().includes(el)) choose(el); const els = chosen(); return els.includes(el) ? els : [el]; }
+  function removeGroup() {
+    const nos = kind => [...new Set(ui.group.filter(el => kindOf(el) === kind).map(el => +el.split('.')[2]))].sort((a, b) => b - a), cs = nos('charges'), os = nos('ords');
+    ui.group = []; ui.copy = {}; ui.dele = {}; if (os.length) ui.stash = {}; edit((d, c) => { os.forEach(i => c.ords.splice(i, 1)); R.remove(d, part(), cs); });
+  }
+  // The Delete key does the same as the Remove button, wherever the focus is, except where Delete edits text.
+  // A charge or ordinary on the shield that has the focus is selected first
+  const typing = t => t.isContentEditable || t.tagName === 'TEXTAREA' || t.tagName === 'INPUT' && !/^(range|checkbox|radio)$/.test(t.type);
+  function deleteKey(e) {
+    if (e.repeat || drag && drag.on || ui.view !== 'editor' || typing(e.target) || document.querySelector('dialog[open]')) return;
+    const g = pv.contains(e.target) && e.target.closest('.movable'); if (g && kindOf(g.dataset.el) !== 'field') grab(g.dataset.el);
+    if (!ui.group.length && (!isList() || ui.sel === null)) return;
+    e.preventDefault(); drag = null; if (g) document.activeElement.blur(); // otherwise the focus lands on the next charge, and another Delete would remove that too
+    if (ui.group.length) removeGroup(); else acts[ui.tab === 'ords' ? 'delord' : 'delcharge']({ dataset: { i: ui.sel } });
+  }
+  // The innermost thing under the mouse counts: a charge, an ordinary or a field. e: the click or key press
+  function clickPreview(t, e) {
     if (dragged) { dragged = false; return; }
     const g = t.closest('[data-el], [data-sel], [data-field]'), s = g && g.dataset;
+    if (adding(e)) { if (g && s.el && kindOf(s.el) !== 'field') toggle(s.el); else if (ui.multi) { pickAll(part(), []); draw(); } return; }
+    if (e.detail > 1 && g && s.el && kindOf(s.el) === 'charges') { choose(s.el.split('.').slice(0, 3).join('.')); return showPicked(); } // double-click: all copies
     if (g && !s.field) { const moved = choose(s.el || s.sel); draw(); if (moved) reveal(); }
     else if (g && s.field !== part()) choosePart(s.field);
     else if (t.closest('svg') && t.nodeName !== 'svg') go('field', null); // the field itself
-    else if (ui.sel !== null) { ui.sel = null; draw(); }
+    else if (ui.sel !== null || ui.group.length) { ui.sel = null; ui.group = []; draw(); }
   }
   const element = (coat, kind, i) => kind === 'field' ? coat.field : coat[kind][+i];
-  function nudge(el, dx, dy) {
-    const [key, kind, i, n] = el.split('.'), max = { field: 100, ords: 200 }[kind] || 300, lim = v => Math.max(-max, Math.min(max, Math.round(v * 10) / 10)); choose(el);
-    edit(d => { const o = element(M.at(d, key), kind, i); if (kind !== 'charges') { o.dx = lim(o.dx + dx); o.dy = lim(o.dy + dy); return; }
-      while (o.pos.length <= +n) o.pos.push(null); const p = o.pos[+n] || [0, 0]; o.pos[+n] = [lim(p[0] + dx), lim(p[1] + dy)]; });
-  }
+  const nudge = (els, dx, dy) => edit(d => R.shift(d, els, dx, dy));
+
   let drag = null, dragged = false; // dragged: the next click belongs to a drag and must not select anything
   const pv = $('preview');
   function snapDrag(free) {
@@ -493,39 +540,58 @@
     drag.grid.querySelector('.snap').innerHTML = d ? `<path vector-effect="non-scaling-stroke" d="${d}"/>` : '';
   }
   pv.addEventListener('pointerdown', e => {
-    dragged = false; const g = e.button === 0 && e.target.closest('.movable'); if (!g || drag) return;
-    if (e.pointerType === 'touch' && !g.classList.contains('picked')) return; // on touch screens a tap selects first, so the page can still be scrolled
-    drag = { g, id: e.pointerId, x: e.clientX, y: e.clientY, k: g.parentNode.getScreenCTM().a, dx: 0, dy: 0, on: false };
+    dragged = false; if (e.button !== 0 || drag) return; const add = adding(e), m = e.target.closest('.movable'), g = m && !(add && kindOf(m.dataset.el) === 'field') ? m : null;
+    if (e.pointerType === 'touch' && !(g && g.classList.contains('picked'))) return; // on touch screens a tap selects first, so the page can still be scrolled
+    drag = { g, add, id: e.pointerId, x: e.clientX, y: e.clientY, k: g ? g.parentNode.getScreenCTM().a : 1, dx: 0, dy: 0, on: false, from: e.target };
   });
+  // Dragging from an empty place draws a box. The charges with their centre inside it are selected, in the field where the drag began
+  function startBox() {
+    const f = drag.from.closest('[data-field]'), key = f && movables(f.dataset.field).length ? f.dataset.field : part();
+    drag.on = true; drag.key = key; drag.keep = drag.add && key === part() ? chosen() : []; drag.now = null;
+    drag.box = document.createElement('div'); drag.box.className = 'pickarea'; document.body.appendChild(drag.box); pv.setPointerCapture(drag.id);
+  }
+  function moveBox(e) {
+    const l = Math.min(drag.x, e.clientX), t = Math.min(drag.y, e.clientY), r = Math.max(drag.x, e.clientX), b = Math.max(drag.y, e.clientY); Object.assign(drag.box.style, { left: l + 'px', top: t + 'px', width: r - l + 'px', height: b - t + 'px' });
+    const hit = [...pv.querySelectorAll('.movable')].filter(g => { const q = g.getBoundingClientRect(), x = q.left + q.width / 2, y = q.top + q.height / 2; return keyOf(g.dataset.el) === drag.key && kindOf(g.dataset.el) === 'charges' && x >= l && x <= r && y >= t && y <= b; }).map(g => g.dataset.el);
+    const els = [...new Set(drag.keep.concat(hit))]; if (els.join() !== drag.now) { drag.now = els.join(); pickAll(drag.key, els); mark(); }
+  }
+  function cancelDrag() { if (!drag) return; if (drag.box) drag.box.remove(); dragged = drag.on; drag = null; draw(); }
   function startDrag() {
-    const g = drag.g, [key, kind, i, n] = g.dataset.el.split('.'), moved = choose(g.dataset.el); drag.on = true; keepFocus(drawLeft); mark(); if (moved) reveal();
+    const g = drag.g, el = g.dataset.el, [key, kind, i, n] = el.split('.'), was = [ui.part, ui.tab, ui.sel].join(), had = chosen();
+    if (drag.add && key === part() && !had.includes(el)) pickAll(key, had.concat(el));
+    const els = drag.els = grab(el); drag.gs = [...g.parentNode.children].filter(q => q === g || q.classList.contains('movable') && els.includes(q.dataset.el));
+    drag.on = true; keepFocus(drawLeft); mark(); if (was !== [ui.part, ui.tab, ui.sel].join()) reveal();
     const own = M.at(cur(), key), x = element(own, kind, i); drag.p0 = [(x.dx || 0) + (kind === 'ords' ? R.homeX(cur(), key, x) : 0), x.dy || 0];
-    if (kind === 'charges') { drag.i = i; drag.p0 = drag.at = R.position(cur(), key, +i, +n).slice(0, 2); }
+    const at = kind === 'charges' && R.position(cur(), key, +i, +n); if (at) drag.p0 = at.slice(0, 2);
+    if (at && ui.sel !== null) { drag.i = i; drag.at = R.position(cur(), key, +i, els.length > 1 ? null : +n).slice(0, 2); } // what the sliders on the left show
     const gr = ui.grid && [...g.parentNode.children].find(q => q.classList.contains('grid'));
     if (gr) { // everything is calculated in the field's own units from the centre
       const px = p => [p[0] / 200 * g.dataset.fw, p[1] / 200 * g.dataset.fh]; drag.p0 = px(drag.p0); drag.grid = gr; drag.pts = [];
-      if (drag.at) { const off = x.pos[+n] || [0, 0]; drag.pts.push(px([drag.at[0] - off[0] - x.dx, drag.at[1] - off[1] - x.dy])); own.charges.forEach((_, j) => R.spots(cur(), key, j).forEach((s, m) => { if (j !== +i || m !== +n) drag.pts.push(px(s)); })); }
+      if (at) { const off = x.pos[+n] || [0, 0]; drag.pts.push(px([at[0] - off[0] - x.dx, at[1] - off[1] - x.dy])); own.charges.forEach((_, j) => R.spots(cur(), key, j).forEach((s, m) => { if (!els.includes(`${key}.charges.${j}.${m}`)) drag.pts.push(px(s)); })); } // what moves along is nothing to snap to
     }
-    pv.setPointerCapture(drag.id); g.classList.add('drag'); g.focus({ preventScroll: true });
+    pv.setPointerCapture(drag.id); drag.gs.forEach(q => q.classList.add('drag')); g.focus({ preventScroll: true });
   }
-  pv.addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.id) return; if (!drag.on) { if (!(e.buttons & 1)) { drag = null; return; } if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 4) return; startDrag(); } drag.dx = (e.clientX - drag.x) / drag.k; drag.dy = (e.clientY - drag.y) / drag.k; if (drag.grid) snapDrag(e.altKey); drag.g.setAttribute('transform', `translate(${drag.dx} ${drag.dy})`);
+  pv.addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.id) return; if (!drag.on) { if (!(e.buttons & 1)) { drag = null; return; } if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 4) return; if (drag.g) startDrag(); else startBox(); } if (drag.box) return moveBox(e);
+    drag.dx = (e.clientX - drag.x) / drag.k; drag.dy = (e.clientY - drag.y) / drag.k; if (drag.grid) snapDrag(e.altKey); drag.gs.forEach(q => q.setAttribute('transform', `translate(${drag.dx} ${drag.dy})`));
     if (drag.at) { const s = drag.g.dataset, v = [drag.at[0] + drag.dx / s.fw * 200, drag.at[1] + drag.dy / s.fh * 200]; document.querySelectorAll(`#left [data-pos][data-i="${drag.i}"]`).forEach(x => { x.value = Math.round(v[+x.dataset.pos]); }); } });
-  pv.addEventListener('pointerup', e => { if (!drag || e.pointerId !== drag.id) return; const q = drag, s = q.g.dataset; drag = null; if (!q.on) return; dragged = true; q.g.classList.remove('drag'); if (q.grid) q.grid.querySelector('.snap').innerHTML = ''; if (q.dx || q.dy) nudge(s.el, q.dx / s.fw * 200, q.dy / s.fh * 200); else draw(); });
-  pv.addEventListener('pointercancel', () => { if (drag) { drag = null; draw(); } });
+  pv.addEventListener('pointerup', e => { if (!drag || e.pointerId !== drag.id) return; const q = drag; drag = null; if (!q.on) return; dragged = true; if (q.box) { q.box.remove(); return showPicked(); } const s = q.g.dataset; q.gs.forEach(x => x.classList.remove('drag')); if (q.grid) q.grid.querySelector('.snap').innerHTML = ''; if (q.dx || q.dy) nudge(q.els, q.dx / s.fw * 200, q.dy / s.fh * 200); else draw(); });
+  pv.addEventListener('pointercancel', cancelDrag);
   pv.addEventListener('keydown', e => {
     const g = e.target.closest('.movable'), v = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!g) return;
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); return clickPreview(g); }
-    if (e.key === 'Delete' && !g.dataset.el.includes('.field.')) { choose(g.dataset.el); return acts[ui.tab === 'ords' ? 'delord' : 'delcharge']({ dataset: { i: ui.sel } }); }
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); return clickPreview(g, e); }
     if (!v) return;
-    e.preventDefault(); const k = e.shiftKey ? 10 : 1; nudge(g.dataset.el, v[0] * k, v[1] * k);
+    e.preventDefault(); const k = e.shiftKey ? 10 : 1; nudge(grab(g.dataset.el), v[0] * k, v[1] * k);
   });
 
   document.addEventListener('toggle', e => { const s = e.target.dataset && e.target.dataset.sec; if (s) ui.open[s] = e.target.open; }, true);
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && $('export').open) return closeExport();
-    if (e.key === 'Escape' && ui.view === 'editor' && ui.sel !== null && !document.querySelector('dialog[open]')) { ui.sel = null; draw(); return; }
+    if (e.key === 'Escape' && drag && drag.on) return cancelDrag();
+    if (e.key === 'Escape' && ui.view === 'editor' && (ui.sel !== null || ui.group.length) && !document.querySelector('dialog[open]')) { ui.sel = null; ui.group = []; draw(); return; }
+    if (e.key === 'Delete' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey) return deleteKey(e);
     if (!(e.ctrlKey || e.metaKey) || ui.view !== 'editor' || /^(INPUT|TEXTAREA)$/.test(e.target.tagName) && e.target.type !== 'range' && e.target.type !== 'checkbox') return;
     const k = e.key.toLowerCase(); if (k === 'z') { e.preventDefault(); e.shiftKey ? acts.redo() : acts.undo(); } else if (k === 'y') { e.preventDefault(); acts.redo(); }
+    else if (k === 'a' && (e.target === document.body || pv.contains(e.target)) && !document.querySelector('dialog[open]')) { e.preventDefault(); pickAll(part(), movables(part()).filter(el => kindOf(el) === 'charges')); showPicked(); }
   });
   const first = S.isNew(); // must be read before the first redraw saves a draft
   drawDisplay(); show('editor'); if (first) $('welcome').showModal();

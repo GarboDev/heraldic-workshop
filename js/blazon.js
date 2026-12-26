@@ -4,7 +4,7 @@ window.H = window.H || {};
 H.blazon = (function () {
   const M = H.model;
   const NUM = { da: ['', '', 'to', 'tre', 'fire', 'fem', 'seks', 'syv', 'otte', 'ni', 'ti', 'elleve', 'tolv'], en: ['', '', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'] };
-  const an = w => (/^[aeiou]/i.test(w) ? 'an ' : 'a ') + w;
+  const an = w => (/^(?!uni|ewe)[aeiou]|^hour/i.test(w) ? 'an ' : 'a ') + w;
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
   const tin = (t, l) => H.tin(t)[l === 'da' ? 'af' : 'en'];
   const af = (t, l) => (l === 'da' ? 'af ' : '') + tin(t, l);
@@ -36,7 +36,8 @@ H.blazon = (function () {
     const custom = c.id === 'custom', own = custom && H.ownLabel(c, l), D = custom ? { da: ['', own, own], en: [own, own] } : H.charges[c.id];
     const semy = c.arr === 'semy' && c.place !== 'mark', n = c.place === 'mark' ? 1 : c.n;
     let s = semy ? (l === 'da' ? D.da[2] : D.en[1]) : n === 1 ? (l === 'da' ? (D.da[0] + ' ' + D.da[1]).trim() : an(D.en[0])) : NUM[l][n] + ' ' + (l === 'da' ? D.da[2] : D.en[1]);
-    const pos = !plain && n > 1 && !semy ? { col: { da: ' over hinanden', en: ' in pale' }, row: { da: ' ved siden af hinanden', en: ' in fess' }, bend: { da: ' på skrå', en: ' in bend' } }[c.arr] : null;
+    const pos = !plain && n > 1 && !semy ? { col: { da: ' over hinanden', en: ' in pale' }, row: { da: ' ved siden af hinanden', en: ' in fess' }, bend: { da: ' på skrå', en: ' in bend' },
+      bends: { da: ' på skrå fra venstre', en: ' in bend sinister' }, chevron: { da: ' stillet som en sparre', en: ' in chevron' }, cross: { da: ' stillet i kors', en: ' in cross' }, saltire: { da: ' stillet i andreaskors', en: ' in saltire' }, circle: { da: ' stillet i kreds', en: ' in annulo' }, orle: { da: ' langs kanten', en: ' in orle' }, orleout: { da: ' langs kanten med toppen udad', en: ' in orle, tops outwards,' } }[c.arr] : null;
     if (l === 'en') { if (pos) s += pos.en; if (c.flip && !custom && (D.cat === 'dyr' || D.cat === 'fabel')) s += ' contourné'; s += ' ' + tin(c.t, l); }
     else { if (c.flip && !custom && (D.cat === 'dyr' || D.cat === 'fabel')) s += n === 1 && !semy ? ' vendt mod venstre' : ' vendte mod venstre'; s += ' ' + af(c.t, l); if (pos) s += pos.da; }
     if (!custom) s += partText(c, l, D);

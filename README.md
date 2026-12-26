@@ -8,13 +8,17 @@ The program starts in English. Danish can be selected at the top right.
 
 ### Design
 - **20 shapes:** shields, flags, banners and emblems
-- **360 charges:** searchable, from lions and eagles to crosses and geometric shapes
+- **460 charges:** searchable, from lions and eagles to crosses and geometric shapes
 - **15 field divisions, 18 ordinaries and 9 line styles**
 - **Classic tinctures and free colours**, with three palettes
 - **Colour individual parts** of many charges, such as claws, tongue or crown
 - **Combine several arms** by impaling, quartering or adding an inescutcheon
+- **12 arrangements** for repeated charges, such as in a cross, in a circle or along the edge of the shield
 - **Import your own SVG** as a charge
 - **Move charges** with the mouse or arrow keys, with snap-to-grid and undo/redo
+- **Duplicate a charge** with its colours and settings
+- **Move several at once:** Shift-click them, drag a box around them, double-click for all copies of a charge, or press Ctrl+A
+- **Remove what is selected** with the Delete key
 
 ### Heraldic guidance
 - **Automatic blazon** in English and Danish
@@ -25,7 +29,7 @@ The program starts in English. Danish can be selected at the top right.
 ### Inspiration
 - **Random generator** with themes, complexity levels, locked parts and repeatable seeds
 - **Family series:** create variations of your arms for sons, daughters and distant branches
-- **56 historical examples** to open and build on
+- **87 historical examples** to open and build on
 
 ### Save and export
 - **Export** as SVG, PDF (through the print dialog), PNG, JPEG, WebP or TGA (up to 4096 px) or JSON

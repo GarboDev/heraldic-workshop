@@ -35,11 +35,13 @@
       <button data-act="redo" id="redo" data-da="Gentag">Redo</button>
       <button data-act="new" data-da="Nyt">New</button>
       <button data-act="grid" id="grid" aria-pressed="false" data-da="Gitter">Grid</button>
+      <button data-act="multi" id="multi" aria-pressed="false" title="Click several charges to move them together" data-da-title="Klik på flere figurer for at flytte dem sammen" data-da="Vælg flere">Select several</button>
       <button data-act="resetpos" id="resetpos" hidden data-da="Nulstil placering">Reset positions</button>
       <span class="grow"></span>
       <button data-act="save" class="primary" data-da="Gem i bibliotek">Save to library</button>
     </div>
-    <p id="movehint" class="hint" data-da="Klik på noget i skjoldet for at redigere det, eller træk for at flytte det. Piletasterne flytter også.">Click something on the shield to edit it, or drag it to move it. The arrow keys also move it.</p>
+    <p id="movehint" class="hint" data-da="Klik på noget i skjoldet for at redigere det, eller træk for at flytte det. Shift-klik på flere, eller træk en ramme om dem, for at flytte dem sammen.">Click something on the shield to edit it, or drag it to move it. Shift-click several, or drag a box around them, to move them together.</p>
+    <p id="grouphint" class="hint" role="status" hidden></p>
     <p id="gridhint" class="hint" hidden data-da="Figurer klikker på plads på gitterets linjer, diagonalerne og midten af andre figurer. Hold Alt nede for at flytte frit.">Charges snap to the grid lines, the diagonals and the centres of other charges. Hold Alt to move freely.</p>
     <div id="preview" class="preview"></div>
     <div class="caption">

@@ -7,8 +7,9 @@ H.suggest = function (design, opts) {
   const base = R.score(design), reg = H.regions[design.region], cur = M.at(design, key);
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const variant = fn => { const n = M.clone(design); fn(M.at(n, key), n); return n; };
-  const keep = (list, n) => list.filter(x => !same(x.design, design) && R.score(x.design) <= base)
-    .sort((a, b) => (R.score(a.design) - R.score(b.design)) || b.w - a.w).slice(0, n);
+  // Each design is scored once, before sorting: there are hundreds, and the rules are far too slow to run for every comparison
+  const keep = (list, n) => list.filter(x => !same(x.design, design)).map(x => ({ x, s: R.score(x.design) })).filter(q => q.s <= base)
+    .sort((a, b) => (a.s - b.s) || b.x.w - a.x.w).slice(0, n).map(q => q.x);
   const note = def => ({ hist: tr(def.hist || ''), tolk: def.tolk ? T('Senere tolkning: ', 'Later interpretation: ') + tr(def.tolk) + '.' : '' });
 
   // Colours: one metal and one colour, both ways round
