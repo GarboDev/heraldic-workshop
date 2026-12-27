@@ -64,3 +64,18 @@ The program code is released under the [MIT License](LICENSE).
 The charges are **not** covered by the MIT License. They come from the [Book of Traceable Heraldic Art](https://heraldicart.org/), [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:SVG_coat_of_arms_elements), [Openclipart](https://openclipart.org/) and [Free SVG](https://freesvg.org/), and have been modified here: the colours can be changed, and the lines are simplified. Each charge keeps its own licence: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) or public domain. The artist, source and licence of each charge are listed under "Sources" in the program and in [js/data/credits.js](js/data/credits.js).
 
 If you share arms with a CC BY-SA charge, you must credit the source and share the image under the same licence. With CC BY you only need to give credit. The credit text is shown below your arms in the workshop.
+
+### Picture for shared links
+
+[images/share.png](images/share.png) is licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). It shows five coats of arms made with the program, using these charges, all modified:
+
+- Fleur de Lys (5) by Gunnvôr silfrahárr (Christie L. Ward), Viking Answer Lady SVG Images For Heralds, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)
+- Fleur de Lys (21) by Robert Cooke, Two Tudor Books of Arms, CC BY-SA 4.0
+- Cross Flory (1) by Gunnvôr silfrahárr, Viking Answer Lady SVG Images For Heralds, CC BY-SA 3.0
+- Arms of the Holy Roman Emperor (c.1433-c.1450) by Tom Lemmens & Heralder, Wernigeroder Wappenbuch, CC BY-SA 3.0, via Wikimedia Commons
+- Mullet of 6 Points (1) by Mathghamhain Ua Ruadháin, Book of Traceable Heraldic Art, CC BY-SA 4.0
+- Patriarchal Cross (2) by an unknown artist, Encyclopædia Heraldica, CC BY-SA 4.0
+- Fleur de Lys (18) by an unknown artist, Beyeren Armorial, CC BY-SA 4.0
+- Stag's Attire (5) by an unknown artist, Schlesisches Wappenbuch, CC BY-SA 4.0
+
+All except the one from Wikimedia Commons are from the [Book of Traceable Heraldic Art](https://heraldicart.org/).
