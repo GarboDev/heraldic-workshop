@@ -179,7 +179,10 @@ details h3:first-child { margin-top: 4px; }
 
 /* Rules and suggestions */
 #right h2:not(:first-child) { padding-top: 20px; border-top: 1px solid var(--line); }
-#verdict { padding: 9px 12px; border-radius: var(--r); font-weight: 600; } #verdict.ok { background: var(--good-bg); color: var(--good); } #verdict.look { background: var(--warn-bg); color: var(--warn); }
+#verdict { padding: 9px 12px; border-radius: var(--r); font-weight: 600; background: var(--good-bg); color: var(--good); }
+/* The information icon in the corner of a rule opens the full explanation */
+.rule { position: relative; } .rule > strong { padding-right: 26px; } .why { border: 0; } .why > summary { position: absolute; top: 4px; right: 4px; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border-radius: 50%; font: italic 700 14px/1 var(--serif); } .why > summary::before { content: none; }
+.why > summary::after { content: ''; position: absolute; inset: 5px; border: 1.5px solid currentColor; border-radius: 50%; } .why > summary:hover, .why[open] > summary { background: var(--btn); } .rule .why > p { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
 .rule { border-radius: var(--r); padding: 10px 12px; margin: 8px 0; } .rule strong { display: block; } .rule p { margin: 2px 0 0; } .rule .bar { margin-top: 8px; }
 .sev { font-size: 12px; font-weight: 600; } .s3 { background: var(--bad-bg); } .s2 { background: var(--warn-bg); } .s1 { background: var(--info-bg); } .s3 .sev { color: var(--bad); } .s2 .sev { color: var(--warn); } .s1 .sev { color: var(--info); }
 .sugg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }

@@ -217,15 +217,16 @@
   }
   function drawRight() {
     clearTimeout(waiting); waiting = 0; onRight = forRight(); const d = cur(), rs = H.rules.check(d), SEV = { 3: T('Regelbrud', 'Rule broken'), 2: T('Advarsel', 'Warning'), 1: T('Bemærkning', 'Note') }; ui.fixes = [];
-    const bad = rs.filter(r => r.sev > 1).length;
-    const list = rs.map(r => `<div class="rule s${r.sev}"><span class="sev">${SEV[r.sev]}</span><strong>${esc(r.title)}</strong><p>${esc(r.text)}</p>` +
+    const bad = rs.some(r => r.sev > 1);
+    const list = rs.map(r => `<div class="rule s${r.sev}"><span class="sev">${SEV[r.sev]}</span><strong>${esc(r.title)}</strong><p>${esc(r.short || r.text)}</p>` +
+      (r.short ? `<details class="why"><summary aria-label="${T('Hele forklaringen', 'Full explanation')}" title="${T('Hele forklaringen', 'Full explanation')}">i</summary><p>${esc(r.text)}</p></details>` : '') +
       (r.fixes.length ? `<div class="bar">${r.fixes.map(x => `<button class="small" data-act="fix" data-i="${ui.fixes.push(x.design) - 1}">${esc(x.label)}</button>`).join('')}</div>` : '') + '</div>').join('');
     ui.sugg = [];
     const groups = H.suggest(d, { theme: ui.theme, part: part() }).map(g => `<h3>${g.title}</h3>` + (g.items.length ? `<div class="sugg">${g.items.map(x =>
       `<button data-act="sugg" data-i="${ui.sugg.push(x.design) - 1}">${later(() => R.svg(Object.assign({}, x.design, { pole: false })))}<strong>${esc(cap(x.title))}</strong><span>${esc(x.hist)}</span>${x.tolk ? `<span class="tolk">${esc(x.tolk)}</span>` : ''}</button>`).join('')}</div>` : `<p class="muted">${T('Ingen forslag passer til tema og periode.', 'No suggestions match the theme and period.')}</p>`)).join('');
     const P = H.periods[d.period], place = `<h2>${T('Tid og sted', 'Time and place')}</h2><p class="muted">${T('Regler og forslag tilpasses denne periode og region.', 'Rules and suggestions are adapted to this period and region.')}</p>` +
       row(T('Periode', 'Period'), 'period', select('period', H.periods, d.period)) + row('Region', 'region', select('region', H.regions, d.region)) + (P.pre ? '' : `<p class="muted">${tr(P.note)}</p>`); // the rules show the note themselves for prehistory
-    fill('right', place + `<h2 style="margin-top:22px">${T('Regler', 'Rules')}</h2><p id="verdict" class="${bad ? 'look' : 'ok'}">${bad ? T(`${bad} ting at se på. Du bestemmer selv, om noget skal rettes.`, `${bad} ${bad === 1 ? 'thing' : 'things'} to look at. You decide whether anything should be changed.`) : T('Våbnet følger reglerne for perioden.', 'The arms follow the rules of the period.')}</p>${list}` +
+    fill('right', place + `<h2 style="margin-top:22px">${T('Regler', 'Rules')}</h2>${bad ? '' : `<p id="verdict">${T('Våbnet følger reglerne for perioden.', 'The arms follow the rules of the period.')}</p>`}${list}` +
       `<h2 style="margin-top:22px">${T('Forslag', 'Suggestions')}</h2><div class="row"><label for="theme">${T('Tema', 'Theme')}</label><select id="theme">${options(H.themes, ui.theme)}</select></div><p class="muted">${T('Kursiv tekst er senere symboltolkning. I middelalderen havde farver og figurer sjældent faste betydninger.', 'Text in italics is later symbolic interpretation. In the Middle Ages, colours and charges rarely had fixed meanings.')}</p>${groups}`, $('right'));
   }
   // Keep focus and scroll position when the panels are redrawn
