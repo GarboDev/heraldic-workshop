@@ -24,6 +24,9 @@ H.storage = (function () {
     // Deleted by the user, but the file in the folder may not have been moved yet
     function gone() { try { const g = JSON.parse(store().getItem(key + '-slettet') || '[]'); return Array.isArray(g) ? g : []; } catch (e) { return []; } }
     function setGone(ids) { try { store().setItem(key + '-slettet', JSON.stringify(ids)); } catch (e) { /* then the design is simply fetched from the folder again */ } }
+    // The ids of designs that have been exported to, or imported from, a file. Kept under its own key, so the library itself is not touched
+    function copies() { try { const c = JSON.parse(store().getItem(key + '-backed-up') || '[]'); return Array.isArray(c) ? c.map(String) : []; } catch (e) { return []; } }
+    const ids = () => load().raw.filter(x => x && x.id && x.design).map(x => String(x.id));
     const list = () => load().raw.map(x => { const design = x && readable(x.design); return design && { id: String(x.id), design }; }).filter(Boolean);
     return {
       list, isOk: () => ok,
@@ -33,6 +36,8 @@ H.storage = (function () {
       entries: () => load().raw.filter(x => x && x.id && x.design),
       restore: xs => change(raw => { const have = new Set(raw.map(x => x && String(x.id))); return xs.filter(x => !have.has(x.id)).concat(raw); }),
       gone, forget: ids => { if (ids.length) setGone(gone().filter(x => !ids.includes(x))); },
+      ids, uncopied: () => { const have = new Set(copies()); return ids().filter(id => !have.has(id)); },
+      copied(done) { const now = new Set(ids()); try { store().setItem(key + '-backed-up', JSON.stringify([...new Set(copies().concat(done))].filter(id => now.has(id)))); } catch (e) { /* then the reminder is shown again */ } },
       originals: () => load().raw.map(x => x && x.design).filter(Boolean), // unchanged, for export
       // shown: the result of list(), if it has just been fetched
       status: shown => { const { raw, broken } = load(); return { hidden: raw.length - (shown || list()).length, broken: broken !== null }; }
@@ -107,5 +112,5 @@ H.storage = (function () {
   }
   const MAX_FILE = 50e6; // far more than browser storage can hold, so an export of the whole library can always be imported again
   const readFile = f => new Promise((res, rej) => { if (f.size > MAX_FILE) return rej(new Error(H.T('Filen er for stor. Grænsen er 50 MB.', 'The file is too large. The limit is 50 MB.'))); const r = new FileReader(); r.onload = () => res(String(r.result)); r.onerror = () => rej(new Error(H.T('Filen kunne ikke læses.', 'The file could not be read.'))); r.readAsText(f); });
-  return { KEY, library, list: lib.list, add, remove: lib.remove, originals: lib.originals, status: lib.status, entries: lib.entries, restore: lib.restore, gone: lib.gone, forget: lib.forget, saveDraft, loadDraft, isNew, display, loadDisplay, saveDisplay, download, png, jpeg, webp, tga, tgaBytes, sheet, pack, unpack, readFile, fileName, isOk: lib.isOk };
+  return { KEY, library, list: lib.list, add, remove: lib.remove, originals: lib.originals, status: lib.status, entries: lib.entries, restore: lib.restore, gone: lib.gone, forget: lib.forget, ids: lib.ids, uncopied: lib.uncopied, copied: lib.copied, saveDraft, loadDraft, isNew, display, loadDisplay, saveDisplay, download, png, jpeg, webp, tga, tgaBytes, sheet, pack, unpack, readFile, fileName, isOk: lib.isOk };
 })();

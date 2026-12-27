@@ -4,8 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title data-da="Heraldisk Værksted">Heraldic Workshop</title>
-<script src="js/theme.js"></script>
-<link rel="stylesheet" href="css/app.css">
+<meta name="description" content="Design your own coats of arms, flags and banners in the browser. Hundreds of charges, automatic blazon, a rule checker and historical examples. Free, with nothing to install.">
+<link rel="canonical" href="https://garbodev.github.io/heraldic-workshop/">
+<link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+<!-- Shown when the link is shared. The picture only uses charges in the public domain -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Heraldic Workshop">
+<meta property="og:description" content="Design your own coats of arms, flags and banners in the browser. Free, with nothing to install.">
+<meta property="og:url" content="https://garbodev.github.io/heraldic-workshop/">
+<meta property="og:image" content="https://garbodev.github.io/heraldic-workshop/images/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Five historical coats of arms drawn with Heraldic Workshop">
+<meta name="twitter:card" content="summary_large_image">
+<script src="js/theme.js?v=b8ca851b"></script>
+<link rel="stylesheet" href="css/app.css?v=29a12ce3">
 </head>
 <body>
 <header class="top">
@@ -14,7 +28,7 @@
     <button data-view="editor" data-da="Værksted">Workshop</button>
     <button data-view="generator">Generator</button>
     <button data-view="library" data-da="Bibliotek">Library</button>
-    <button data-view="examples" data-da="Historiske eksempler">Historical examples</button>
+    <button data-view="examples"><span class="wide" data-da="Historiske eksempler">Historical examples</span><span class="narrow" data-da="Eksempler">Examples</span></button>
     <button data-view="sources" data-da="Kilder">Sources</button>
   </nav>
   <div class="tools">
@@ -54,7 +68,7 @@
       <button data-act="multi" id="multi" aria-pressed="false" title="Click several charges to move them together" data-da-title="Klik på flere figurer for at flytte dem sammen" data-da="Vælg flere">Select several</button>
       <button data-act="resetpos" id="resetpos" hidden data-da="Nulstil placering">Reset positions</button>
       <span class="grow"></span>
-      <button data-act="save" class="primary" data-da="Gem i bibliotek">Save to library</button>
+      <button data-act="save" class="primary"><span class="wide" data-da="Gem i bibliotek">Save to library</span><span class="narrow" data-da="Gem">Save</span></button>
     </div>
     <div id="preview" class="preview"></div>
     <p id="movehint" class="hint" data-da="Klik på noget i skjoldet for at redigere det, eller træk for at flytte det. Shift-klik på flere, eller træk en ramme om dem, for at flytte dem sammen.">Click something on the shield to edit it, or drag it to move it. Shift-click several, or drag a box around them, to move them together.</p>
@@ -121,27 +135,27 @@
 <div id="printout" hidden></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/lang.js"></script>
-<script src="js/data/tinctures.js"></script>
-<script src="js/data/shapes.js"></script>
-<script src="js/data/periods.js"></script>
-<script src="js/data/ordinaries.js"></script>
-<script src="js/data/charges-art.js"></script>
-<script src="js/data/charges-geo.js"></script>
-<script src="js/data/credits.js"></script>
-<script src="js/data/charges-parts.js"></script>
-<script src="js/data/charges.js"></script>
-<script src="js/model.js"></script>
-<script src="js/render.js"></script>
-<script src="js/data/examples.js"></script>
-<script src="js/data/english.js"></script>
-<script src="js/rules.js"></script>
-<script src="js/suggest.js"></script>
-<script src="js/generate.js"></script>
-<script src="js/family.js"></script>
-<script src="js/blazon.js"></script>
-<script src="js/storage.js"></script>
-<script src="js/folder.js"></script>
-<script src="js/ui.js"></script>
+<script src="js/lang.js?v=2f596f00"></script>
+<script src="js/data/tinctures.js?v=0947731c"></script>
+<script src="js/data/shapes.js?v=63ec4ce8"></script>
+<script src="js/data/periods.js?v=4f554615"></script>
+<script src="js/data/ordinaries.js?v=4b5178cd"></script>
+<script src="js/data/charges-art.js?v=34529f71"></script>
+<script src="js/data/charges-geo.js?v=b11bc9d6"></script>
+<script src="js/data/credits.js?v=75c94b83"></script>
+<script src="js/data/charges-parts.js?v=4a37ceda"></script>
+<script src="js/data/charges.js?v=0d62e155"></script>
+<script src="js/model.js?v=a88b5837"></script>
+<script src="js/render.js?v=09b5f8de"></script>
+<script src="js/data/examples.js?v=48f92a38"></script>
+<script src="js/data/english.js?v=1dd94510"></script>
+<script src="js/rules.js?v=223dd4e6"></script>
+<script src="js/suggest.js?v=c739aff9"></script>
+<script src="js/generate.js?v=dfbabd30"></script>
+<script src="js/family.js?v=5efb5137"></script>
+<script src="js/blazon.js?v=3026bd63"></script>
+<script src="js/storage.js?v=011a49df"></script>
+<script src="js/folder.js?v=9b13f1fa"></script>
+<script src="js/ui.js?v=e070ac8a"></script>
 </body>
 </html>
