@@ -1,6 +1,8 @@
 # Heraldic Workshop
 
-Design your own coats of arms, flags and banners in the browser. Nothing to install, and it works offline.
+Design your own coats of arms, flags and banners in the browser. Nothing to install, and it works offline when downloaded.
+
+**[Open Heraldic Workshop](https://garbodev.github.io/heraldic-workshop/)**
 
 The program starts in English. Danish can be selected at the top right.
 
@@ -41,14 +43,19 @@ The program starts in English. Danish can be selected at the top right.
 ### Easy to run
 - Works offline, with nothing to install
 - English and Danish interface
+- Five colour schemes for the interface: red, blue, green, purple and black
 
 ## Getting started
+
+**Online:** open the [website](https://garbodev.github.io/heraldic-workshop/).
+
+**Offline:**
 
 1. Choose **Code → Download ZIP** on this page.
 2. Right-click the ZIP file and choose "Extract All".
 3. Double-click `START HERE.cmd` (Windows), or open `index.html` in a browser.
 
-Your designs are stored in the browser you use. Make a copy with "Export all (JSON)" in the Library. See `READ ME.txt` for more help.
+Your designs are stored in the browser you use and are not uploaded anywhere. The website and the downloaded program have separate libraries. Make a copy with "Export all (JSON)" in the Library, and use "Import JSON" to move designs from one to the other. See `READ ME.txt` for more help.
 
 ## Licence
 

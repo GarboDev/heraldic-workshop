@@ -5,10 +5,10 @@ H.suggest = function (design, opts) {
   opts = opts || {};
   const M = H.model, R = H.rules, T = H.T, tr = H.tr, key = opts.part && M.at(design, opts.part) ? opts.part : 'coat', theme = opts.theme || 'any';
   const base = R.score(design), reg = H.regions[design.region], cur = M.at(design, key);
-  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const own = JSON.stringify(design);
   const variant = fn => { const n = M.clone(design); fn(M.at(n, key), n); return n; };
   // Each design is scored once, before sorting: there are hundreds, and the rules are far too slow to run for every comparison
-  const keep = (list, n) => list.filter(x => !same(x.design, design)).map(x => ({ x, s: R.score(x.design) })).filter(q => q.s <= base)
+  const keep = (list, n) => list.filter(x => JSON.stringify(x.design) !== own).map(x => ({ x, s: R.score(x.design) })).filter(q => q.s <= base)
     .sort((a, b) => (a.s - b.s) || b.x.w - a.x.w).slice(0, n).map(q => q.x);
   const note = def => ({ hist: tr(def.hist || ''), tolk: def.tolk ? T('Senere tolkning: ', 'Later interpretation: ') + tr(def.tolk) + '.' : '' });
 

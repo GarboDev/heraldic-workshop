@@ -34,7 +34,8 @@ H.storage = (function () {
       restore: xs => change(raw => { const have = new Set(raw.map(x => x && String(x.id))); return xs.filter(x => !have.has(x.id)).concat(raw); }),
       gone, forget: ids => { if (ids.length) setGone(gone().filter(x => !ids.includes(x))); },
       originals: () => load().raw.map(x => x && x.design).filter(Boolean), // unchanged, for export
-      status: () => { const { raw, broken } = load(); return { hidden: raw.length - list().length, broken: broken !== null }; }
+      // shown: the result of list(), if it has just been fetched
+      status: shown => { const { raw, broken } = load(); return { hidden: raw.length - (shown || list()).length, broken: broken !== null }; }
     };
   }
   const lib = library(() => localStorage, KEY);

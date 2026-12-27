@@ -189,13 +189,18 @@ H.render = (function () {
   // Room for charges inside the real outline of a field. r: the rectangle to search, n: the number of charges side by side, gap: the least distance to the edge.
   // The corners of a charge are nearly always empty, so the outline may cut a little off the corners of the box.
   const rooms = {}, CORNER = 0.15, STEPS = 40;
-  const polygon = (d, w, h) => cutout(d, 0, 0, w, h).slice(1, -1).split('L').map(s => s.split(' ').map(Number));
-  // Is the point inside the polygon P, and at least gap from its edge?
-  function clearOf(P, x, y, gap) {
-    let odd = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
-      const [ax, ay] = P[j], bx = P[i][0] - ax, by = P[i][1] - ay, k = Math.max(0, Math.min(1, ((x - ax) * bx + (y - ay) * by) / (bx * bx + by * by || 1)));
-      if (Math.hypot(ax + k * bx - x, ay + k * by - y) < gap - 0.1) return false;
-      if ((ay > y) !== (P[i][1] > y) && x < ax + bx * (y - ay) / by) odd = !odd; } return odd;
+  // The edges of the outline as a flat list, six numbers each: start x and y, the step x and y to the end, the step's squared length, end y. For clearOf.
+  function polygon(d, w, h) {
+    const p = cutout(d, 0, 0, w, h).slice(1, -1).split('L').map(s => s.split(' ').map(Number)), E = new Float64Array(p.length * 6);
+    p.forEach((b, i) => { const a = p[(i || p.length) - 1], x = b[0] - a[0], y = b[1] - a[1]; E.set([a[0], a[1], x, y, x * x + y * y || 1, b[1]], i * 6); }); return E;
+  }
+  // Is the point inside the polygon E, and at least gap from its edge? Runs hundreds of thousands of times per drawing, so distances are compared squared.
+  function clearOf(E, x, y, gap) {
+    const g = Math.max(0, gap - 0.1), least = g * g; let odd = false;
+    for (let i = 0; i < E.length; i += 6) {
+      const ax = E[i], ay = E[i + 1], bx = E[i + 2], by = E[i + 3], q = ((x - ax) * bx + (y - ay) * by) / E[i + 4], k = q < 0 ? 0 : q > 1 ? 1 : q, dx = ax + k * bx - x, dy = ay + k * by - y;
+      if (dx * dx + dy * dy < least) return false;
+      if ((ay > y) !== (E[i + 5] > y) && x < ax + bx * (y - ay) / by) odd = !odd; } return odd;
   }
   function roomIn(d, w, h, r, n, gap) {
     const key = [d, w, h, r.map(f), n, f(gap)].join('|'); if (rooms[key]) return rooms[key];
@@ -217,15 +222,20 @@ H.render = (function () {
   }
   const inside = (fr, r, n, gap) => roomIn(fr.d, fr.w, fr.h, r, n || 1, gap === undefined ? fr.u * 0.02 : gap);
   // The outline d moved k inwards, at an equal distance from the edge all the way round. d runs clockwise. Parts narrower than 2 * room (the tails of the gonfanon) are skipped.
-  const inner = {};
-  function inward(d, k, room) {
-    const key = [d, f(k), room].join('|'); if (inner[key]) return inner[key];
-    const e = pathOf(d), L = e.getTotalLength(), N = Math.ceil(L), at = s => { const p = e.getPointAtLength((s + L) % L); return [p.x, p.y]; }, r = [];
-    const edge = Array.from({ length: N }, (_, i) => at(L * i / N)), deep = Math.max(k, room || 0), free = (p, t, k) => { const x = p[0] - Math.sin(t) * k, y = p[1] + Math.cos(t) * k; return edge.every(o => Math.hypot(o[0] - x, o[1] - y) > k - 0.05); };
-    const line = edge.map((p, i) => {
-      const a = at(L * i / N - 0.5), b = at(L * i / N + 0.5), t = Math.atan2(b[1] - a[1], b[0] - a[0]), turn = Math.atan2(b[1] - p[1], b[0] - p[0]) - Math.atan2(p[1] - a[1], p[0] - a[0]);
+  const inner = {}, traced = {};
+  // Points along the outline d with their directions. Measuring a path is slow in the browser, and the same outline is moved inwards by many distances, so it is only done once.
+  function trace(d) {
+    if (traced[d]) return traced[d];
+    const e = pathOf(d), L = e.getTotalLength(), N = Math.ceil(L), at = s => { const p = e.getPointAtLength((s + L) % L); return [p.x, p.y]; };
+    return traced[d] = Array.from({ length: N }, (_, i) => {
+      const p = at(L * i / N), a = at(L * i / N - 0.5), b = at(L * i / N + 0.5), t = Math.atan2(b[1] - a[1], b[0] - a[0]), turn = Math.atan2(b[1] - p[1], b[0] - p[0]) - Math.atan2(p[1] - a[1], p[0] - a[0]);
       return { p, t, corner: Math.abs(Math.sin(turn / 2)) > 0.04 };
     });
+  }
+  function inward(d, k, room) {
+    const key = [d, f(k), room].join('|'); if (inner[key]) return inner[key];
+    const line = trace(d), N = line.length, r = [], deep = Math.max(k, room || 0), xs = Float64Array.from(line, o => o.p[0]), ys = Float64Array.from(line, o => o.p[1]);
+    const free = (p, t, k) => { const x = p[0] - Math.sin(t) * k, y = p[1] + Math.cos(t) * k, g = k - 0.05; if (g < 0) return true; for (let i = 0; i < N; i++) { const a = xs[i] - x, b = ys[i] - y; if (a * a + b * b <= g * g) return false; } return true; };
     line.forEach(({ p, t }, i) => {
       if ([N - 1, 0, 1].some(j => line[(i + j) % N].corner)) return; // the corner itself is found below
       if (free(p, t, k) && (deep === k || free(p, t, deep))) r.push({ q: [p[0] - Math.sin(t) * k, p[1] + Math.cos(t) * k], i, u: [Math.cos(t), Math.sin(t)] });
@@ -831,13 +841,14 @@ o => !o.free || !movable(o) ? pickable(P, fr, 'ords.' + coat.ords.indexOf(o), dr
     return known.get(id);
   }
   // copy = null: all copies together, measured at their common centre
-  function position(design, key, i, copy) {
-    const at = spots(design, key, i), x = H.model.at(design, key).charges[i];
+  // homes: from measure(), when several things are looked up or moved in a row. Moving does not change them; a new size, number or arrangement does
+  function position(design, key, i, copy, homes) {
+    const at = spots(design, key, i, homes), x = H.model.at(design, key).charges[i];
     if (!at.length) return [x.dx, x.dy];
     return copy !== null && at[copy] ? at[copy] : [0, 1].map(a => at.reduce((s, p) => s + p[a], 0) / at.length);
   }
-  function moveTo(design, key, i, copy, axis, v) {
-    const x = H.model.at(design, key).charges[i], add = v - position(design, key, i, copy)[axis], lim = q => Math.max(-300, Math.min(300, Math.round(q * 10) / 10));
+  function moveTo(design, key, i, copy, axis, v, homes) {
+    const x = H.model.at(design, key).charges[i], add = v - position(design, key, i, copy, homes)[axis], lim = q => Math.max(-300, Math.min(300, Math.round(q * 10) / 10));
     if (copy === null) { const k = axis ? 'dy' : 'dx'; x[k] = lim(x[k] + add); return; }
     while (x.pos.length <= copy) x.pos.push(null);
     const p = x.pos[copy] || [0, 0]; p[axis] = lim(p[axis] + add); x.pos[copy] = p;
@@ -895,5 +906,5 @@ o => !o.free || !movable(o) ? pickable(P, fr, 'ords.' + coat.ords.indexOf(o), dr
     if (b.every((p, m) => [0, 1].every(q => Math.abs(p[q] - a[m][q]) < 1))) ['dx', 'dy'].forEach((q, n) => { x[q] += (b.length ? b[0][n] : x[q]) > 70 ? -12 : 12; });
     return k;
   }
-  return { svg, chargeIcon, swatch, accentOf, partOf, follows, spots, position, moveTo, shift, touched, arrange, duplicate, remove, layers, moveLayer, hosts, roles, snap, movable, homeX, halfFrame };
+  return { svg, chargeIcon, swatch, accentOf, partOf, follows, measure, spots, position, moveTo, shift, touched, arrange, duplicate, remove, layers, moveLayer, hosts, roles, snap, movable, homeX, halfFrame };
 })();

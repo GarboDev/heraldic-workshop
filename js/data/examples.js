@@ -19,7 +19,7 @@ H.examples = (function () {
       const x = q.c, host = q.on === undefined ? null : R.spots(d, key, q.on); if (host) x.n = host.length;
       if (q.size) x.scale = round(q.size * (host ? host[0][2] / 100 : 1) / R.spots(d, key, i)[0][2]);
       const at = host ? host.map(h => [h[0] + q.at[0] * h[2], h[1] + q.at[1] * h[3]]) : q.at; if (!at) return;
-      const one = at.length === 1; at.forEach((p, k) => p.forEach((v, a) => R.moveTo(d, key, i, one ? null : k, a, v)));
+      const one = at.length === 1, homes = R.measure(d); at.forEach((p, k) => p.forEach((v, a) => R.moveTo(d, key, i, one ? null : k, a, v, homes)));
     });
   }
   // Arms without charges for an inescutcheon

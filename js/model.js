@@ -76,10 +76,10 @@ H.model = (function () {
     return {
       field: { div, line: pick(f.line, H.lines, 'straight'), t: [tinct(t[0], 'azure'), tinct(t[1], 'or')],
         n: Math.round(nr ? num(f.n, nr[0], nr[1], nr[2]) : 6), ...(f.free === true || fx || fy ? { free: f.free === true, dx: fx, dy: fy } : {}) }, // only when the division is or has been movable
-      ords: (Array.isArray(c.ords) ? c.ords : []).filter(o => o && pick(o.id, H.ordinaries)).slice(0, 4).map(o => ({
+      ords: (Array.isArray(c.ords) ? c.ords : []).filter(o => o && pick(o.id, H.ordinaries)).slice(0, 4).map(o => { const at = place(o, S), inner = deep && normInner(o); return {
         id: o.id, t: tinct(o.t, 'or'), t2: tinct(o.t2, null), line: pick(o.line, H.lines, 'straight'),
-        n: Math.round(num(o.n, 1, H.ordinaries[o.id].max, 1)), dx: place(o, S).dx, dy: place(o, S).dy, w: num(o.w, 0.4, 2, 1), free: place(o, S).free, // w: width relative to the normal width
-        ...(deep && normInner(o) ? { inner: normInner(o) } : {}) })),
+        n: Math.round(num(o.n, 1, H.ordinaries[o.id].max, 1)), dx: at.dx, dy: at.dy, w: num(o.w, 0.4, 2, 1), free: at.free, // w: width relative to the normal width
+        ...(inner ? { inner } : {}) }; }),
       charges: (Array.isArray(c.charges) ? c.charges : []).map(x => x && pick(x.id, OLD) ? Object.assign({}, x, { id: OLD[x.id] }) : x).filter(x => x && (x.id === 'custom' || pick(x.id, H.charges))).slice(0, 6).map(x => {
         const r = { id: x.id, t: tinct(x.t, 'or'), accent: H.charges[x.id] && H.charges[x.id].details ? tinct(x.accent, 'auto') : 'auto', parts: normParts(x), n: Math.round(num(x.n, 1, 12, 1)),
           place: PLACES.includes(x.place) ? x.place : 'field', arr: ARRS.includes(x.arr) ? x.arr : 'auto',

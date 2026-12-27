@@ -126,7 +126,7 @@
   const layoutOf = h => !h.quarter ? 'one' : h.join === 'pale' ? 'pale' : h.third || h.fourth ? 'four' : 'two';
   function layoutTiles(h) {
     const icon = k => thumb(M.coat('azure'), k === 'one' ? {} : { quarter: M.coat('or'), join: k === 'pale' ? 'pale' : 'quarter', ...(k === 'four' ? { third: M.coat('gules'), fourth: M.coat('argent') } : {}) });
-    return `<div class="tiles">${Object.keys(LAYOUTS).map(k => `<button id="opdel-${k}" data-act="layout" data-id="${k}" aria-pressed="${layoutOf(h) === k}">${icon(k)}${T(...LAYOUTS[k])}</button>`).join('')}</div>`;
+    return `<div class="tiles four">${Object.keys(LAYOUTS).map(k => `<button id="opdel-${k}" data-act="layout" data-id="${k}" aria-pressed="${layoutOf(h) === k}">${icon(k)}${T(...LAYOUTS[k])}</button>`).join('')}</div>`;
   }
   // Changes the fields of the shield being edited. Arms that are removed are remembered, so they return if the user switches back
   function change(next, fn) {
@@ -175,15 +175,16 @@
   function drawLeft() {
     const d = cur(), c = M.at(d, part()), hold = M.holder(d, part()), F = c.field, D = H.divisions[F.div];
     const mini = (fn, shape) => { const x = M.design({ shape: shape || 'heater', palette: d.palette, pole: false }); x.coat = M.coat('azure', 'or'); fn(x.coat); return R.svg(x); };
-    const shapes = Object.keys(H.shapeCats).map(cat => `<h3>${tr(H.shapeCats[cat])}</h3><div class="tiles">` + Object.keys(H.shapes).filter(k => H.shapes[k].cat === cat).map(k =>
+    // The tabs are functions, so only the one being shown is built
+    const shapes = () => Object.keys(H.shapeCats).map(cat => `<h3>${tr(H.shapeCats[cat])}</h3><div class="tiles">` + Object.keys(H.shapes).filter(k => H.shapes[k].cat === cat).map(k =>
       `<button data-pick="shape" data-val="${k}" aria-pressed="${d.shape === k}">${k === 'badge' ? R.chargeIcon('lion', 'or', d.palette) : mini(() => {}, k)}${tr(H.shapes[k].da)}</button>`).join('') + '</div>').join('');
-    const divs = '<div class="tiles">' + Object.keys(H.divisions).map(k => `<button data-pick="@.field.div" data-val="${k}" aria-pressed="${F.div === k}">${mini(x => { x.field.div = k; })}${tr(H.divisions[k].da)}</button>`).join('') + '</div>';
+    const divs = () => '<div class="tiles">' + Object.keys(H.divisions).map(k => `<button data-pick="@.field.div" data-val="${k}" aria-pressed="${F.div === k}">${mini(x => { x.field.div = k; })}${tr(H.divisions[k].da)}</button>`).join('') + '</div>';
     const lineLabel = l => tr(l.da), PL = { field: 'I feltet', ord: 'På heroldsbilledet', chief: 'På skjoldhovedet', over: 'Over det hele', mark: 'Lille mærke øverst' }, AR = { auto: 'Automatisk', row: 'På række', col: 'Over hinanden', bend: 'På skrå', bends: 'På skrå (modsat)', chevron: 'Som en sparre', cross: 'I kors', saltire: 'I andreaskors', circle: 'I kreds', orle: 'Langs kanten', orleout: 'Langs kanten, toppen udad', semy: 'Strøet over feltet' };
-    const ords = c.ords.map((o, i) => { const O = H.ordinaries[o.id], p = `@.ords.${i}.`;
+    const ords = () => c.ords.map((o, i) => { const O = H.ordinaries[o.id], p = `@.ords.${i}.`;
       return item(i, mini(x => x.ords.push(Object.assign({}, o, { inner: null, free: false }))), cap(H.noun(O, 1)), o.n > 1 ? '× ' + o.n : '', () => `<div class="bar"><button class="small" data-act="delord" data-i="${i}">${T('Fjern', 'Remove')}</button></div>${o.inner ? '' : swatches(T('Tinktur', 'Tincture'), p + 't', o.t)}` +
         (O.two ? `<div class="row"><span></span><label><input type="checkbox" data-act="compony" data-i="${i}"${o.t2 ? ' checked' : ''}> ${T('Stykket i to tinkturer', 'Compony in two tinctures')}</label></div>` + (o.t2 ? swatches(T('Anden tinktur', 'Second tincture'), p + 't2', o.t2) : '') : '') +
         (O.lines ? row(T('Kant', 'Edge'), p + 'line', select(p + 'line', H.lines, o.line, lineLabel)) : '') + (O.max > 1 ? range(T('Antal', 'Number'), p + 'n', o.n, 1, O.max, 1) : '') + (O.central && o.id !== 'pile' ? range(T('Bredde', 'Width'), p + 'w', o.w || 1, 0.4, 2, 0.05) : o.id === 'escutcheon' ? range(T('Størrelse', 'Size'), p + 'w', o.w || 1, 0.4, 2, 0.05) : '') + (R.movable(o) ? freeRows(o, i, p, 200, O.central || o.id === 'escutcheon') : '') + shieldRows(o, i)); }).join('');
-    const charges = c.charges.map((x, i) => { const p = `@.charges.${i}.`, D2 = H.charges[x.id], nm = D2 ? tr(D2.lab) : H.ownLabel(x);
+    const charges = () => c.charges.map((x, i) => { const p = `@.charges.${i}.`, D2 = H.charges[x.id], nm = D2 ? tr(D2.lab) : H.ownLabel(x);
       const icon = D2 ? R.chargeIcon(x.id, x.t, d.palette) : R.svg(Object.assign(M.design({ shape: 'badge', palette: d.palette }), { coat: Object.assign(M.coat(), { charges: [Object.assign({}, x, { n: 1, scale: 1, dx: 0, dy: 0, arr: 'auto' })] }) }));
       const semy = x.arr === 'semy' && x.place !== 'mark';
       return item(i, icon, esc(cap(nm)), semy ? T('strøet', 'semy') : x.n > 1 && x.place !== 'mark' ? '× ' + x.n : '', () => `<div class="bar"><button class="small" data-act="swapcharge" data-i="${i}">${T('Skift figur', 'Change charge')}</button><button class="small" id="dup-${i}" data-act="dupcharge" data-i="${i}"${c.charges.length >= 6 ? ` disabled title="${T('Der kan højst være seks slags figurer.', 'There can be at most six kinds of charges.')}"` : ''}>${T('Duplikér', 'Duplicate')}</button><button class="small" data-act="delcharge" data-i="${i}">${T('Fjern', 'Remove')}</button></div>` +
@@ -192,17 +193,17 @@
         (x.arr !== 'semy' && x.place !== 'mark' ? range(T('Antal', 'Number'), p + 'n', x.n, 1, 12, 1) : '') + range(T('Størrelse', 'Size'), p + 'scale', Math.round(x.scale * 100) / 100, 0.1, 5, 0.05) + row(T('Placering', 'Position'), p + 'place', select(p + 'place', PL, x.place)) + row(T('Opstilling', 'Arrangement'), p + 'arr', select(p + 'arr', AR, x.arr)) +
         `<div class="row"><span></span><label><input type="checkbox" data-set="${p}flip"${x.flip ? ' checked' : ''}> ${T('Vend mod venstre side af skjoldet', 'Turn to the left side of the shield (contourné)')}</label></div>` +
         sec('mere', T('Flere indstillinger', 'More settings'), (D2 ? partRows(c, x, i, p) : '') + range('Rotation (°)', p + 'rot', x.rot || 0, -180, 180, 1) + posRows(d, i) + layerRow(c, i))); }).join('');
-    const divide = H.shapes[d.shape].bare ? '' : sec('opdel', inShield() ? T('Opdeling af hjerteskjoldet', 'Division of the inescutcheon') : T('Opdeling i flere våben', 'Division into several arms'), layoutTiles(hold) + partTools(d));
+    const divide = () => H.shapes[d.shape].bare ? '' : sec('opdel', inShield() ? T('Opdeling af hjerteskjoldet', 'Division of the inescutcheon') : T('Opdeling i flere våben', 'Division into several arms'), layoutTiles(hold) + partTools(d));
     const count = { ords: c.ords.length, charges: c.charges.length };
     const tabs = `<div class="tabs" role="group" aria-label="${T('Hvad vil du redigere?', 'What do you want to edit?')}">${Object.keys(TABS).map(k => `<button id="fane-${k}" data-act="tab" data-tab="${k}" aria-pressed="${ui.tab === k}">${T(...TABS[k])}${count[k] ? ` <span>${count[k]}</span>` : ''}</button>`).join('')}</div>`;
     const none = t => `<p class="muted">${t}</p>`, full = c.charges.length >= 6 ? ' disabled' : '';
     const pages = {
-      shield: () => divide +
-      sec('form', T('Form: ', 'Shape: ') + tr(H.shapes[d.shape].da), shapes),
+      shield: () => divide() +
+      sec('form', T('Form: ', 'Shape: ') + tr(H.shapes[d.shape].da), shapes()),
       field: () => swatches(D.two ? T('Første del', 'First part') : T('Tinktur', 'Tincture'), '@.field.t.0', F.t[0]) + (D.two ? swatches(T('Anden del', 'Second part'), '@.field.t.1', F.t[1]) : '') +
-        (D.lines ? row(T('Delelinje', 'Line'), '@.field.line', select('@.field.line', H.lines, F.line, lineLabel)) : '') + (D.n ? range(T('Antal', 'Number'), '@.field.n', F.n, D.n[0], D.n[1], 1) : '') + (F.div === 'plain' ? '' : freeRows(F, 'felt', '@.field.', 100, true)) + `<h3>${T('Inddeling', 'Division')}</h3>` + divs,
-      ords: () => (ords || none(T('Heroldsbilleder er store, enkle former som bjælker, kors og sparrer. Vælg en herunder.', 'Ordinaries are large, simple shapes such as fesses, crosses and chevrons. Choose one below.'))) + (c.ords.length < 4 ? `<h3>${T('Tilføj', 'Add')}</h3><div class="tiles">` + Object.keys(H.ordinaries).filter(k => !c.ords.some(o => o.id === k)).map(k => `<button data-act="addord" data-id="${k}">${mini(x => x.ords.push(M.ord(k, 'or')))}${cap(H.noun(H.ordinaries[k], 1))}</button>`).join('') + '</div>' : ''),
-      charges: () => (charges || none(T('Der er ingen figurer endnu.', 'There are no charges yet.'))) + `<div class="bar"><button class="primary" data-act="addcharge"${full}>${T('Tilføj figur', 'Add charge')}</button><button data-act="importsvg"${full}>${T('Importér egen SVG', 'Import your own SVG')}</button></div>${full ? none(T('Der kan højst være seks slags figurer.', 'There can be at most six kinds of charges.')) : ''}`
+        (D.lines ? row(T('Delelinje', 'Line'), '@.field.line', select('@.field.line', H.lines, F.line, lineLabel)) : '') + (D.n ? range(T('Antal', 'Number'), '@.field.n', F.n, D.n[0], D.n[1], 1) : '') + (F.div === 'plain' ? '' : freeRows(F, 'felt', '@.field.', 100, true)) + `<h3>${T('Inddeling', 'Division')}</h3>` + divs(),
+      ords: () => (ords() || none(T('Heroldsbilleder er store, enkle former som bjælker, kors og sparrer. Vælg en herunder.', 'Ordinaries are large, simple shapes such as fesses, crosses and chevrons. Choose one below.'))) + (c.ords.length < 4 ? `<h3>${T('Tilføj', 'Add')}</h3><div class="tiles">` + Object.keys(H.ordinaries).filter(k => !c.ords.some(o => o.id === k)).map(k => `<button data-act="addord" data-id="${k}">${mini(x => x.ords.push(M.ord(k, 'or')))}${cap(H.noun(H.ordinaries[k], 1))}</button>`).join('') + '</div>' : ''),
+      charges: () => (charges() || none(T('Der er ingen figurer endnu.', 'There are no charges yet.'))) + `<div class="bar"><button class="primary" data-act="addcharge"${full}>${T('Tilføj figur', 'Add charge')}</button><button data-act="importsvg"${full}>${T('Importér egen SVG', 'Import your own SVG')}</button></div>${full ? none(T('Der kan højst være seks slags figurer.', 'There can be at most six kinds of charges.')) : ''}`
     };
     $('left').innerHTML = `<div id="lhead">${tabs}${partBar(d)}</div>${inShield() ? `<div id="closeup" class="closeup">${closeUp(d)}</div>` : ''}<div class="tabpage">${pages[ui.tab]()}</div>`;
   }
@@ -224,7 +225,7 @@
       `<button data-act="sugg" data-i="${ui.sugg.push(x.design) - 1}">${later(() => R.svg(Object.assign({}, x.design, { pole: false })))}<strong>${esc(cap(x.title))}</strong><span>${esc(x.hist)}</span>${x.tolk ? `<span class="tolk">${esc(x.tolk)}</span>` : ''}</button>`).join('')}</div>` : `<p class="muted">${T('Ingen forslag passer til tema og periode.', 'No suggestions match the theme and period.')}</p>`)).join('');
     const P = H.periods[d.period], place = `<h2>${T('Tid og sted', 'Time and place')}</h2><p class="muted">${T('Regler og forslag tilpasses denne periode og region.', 'Rules and suggestions are adapted to this period and region.')}</p>` +
       row(T('Periode', 'Period'), 'period', select('period', H.periods, d.period)) + row('Region', 'region', select('region', H.regions, d.region)) + (P.pre ? '' : `<p class="muted">${tr(P.note)}</p>`); // the rules show the note themselves for prehistory
-    fill('right', place + `<h2 style="margin-top:22px">${T('Regler', 'Rules')}</h2><p id="verdict">${bad ? T(`${bad} ting at se på. Du bestemmer selv, om noget skal rettes.`, `${bad} ${bad === 1 ? 'thing' : 'things'} to look at. You decide whether anything should be changed.`) : T('Våbnet følger reglerne for perioden.', 'The arms follow the rules of the period.')}</p>${list}` +
+    fill('right', place + `<h2 style="margin-top:22px">${T('Regler', 'Rules')}</h2><p id="verdict" class="${bad ? 'look' : 'ok'}">${bad ? T(`${bad} ting at se på. Du bestemmer selv, om noget skal rettes.`, `${bad} ${bad === 1 ? 'thing' : 'things'} to look at. You decide whether anything should be changed.`) : T('Våbnet følger reglerne for perioden.', 'The arms follow the rules of the period.')}</p>${list}` +
       `<h2 style="margin-top:22px">${T('Forslag', 'Suggestions')}</h2><div class="row"><label for="theme">${T('Tema', 'Theme')}</label><select id="theme">${options(H.themes, ui.theme)}</select></div><p class="muted">${T('Kursiv tekst er senere symboltolkning. I middelalderen havde farver og figurer sjældent faste betydninger.', 'Text in italics is later symbolic interpretation. In the Middle Ages, colours and charges rarely had fixed meanings.')}</p>${groups}`, $('right'));
   }
   // Keep focus and scroll position when the panels are redrawn
@@ -301,7 +302,7 @@
   const toFolder = tell => H.folder.save().then(r => folderDone(r, tell)).catch(() => folderDone(null));
   function drawLib() {
     // An id can come from an unknown file in the folder, so it must always go through esc
-    const xs = S.list(), st = S.status(), any = xs.length || st.hidden;
+    const xs = S.list(), st = S.status(xs), any = xs.length || st.hidden;
     fill('library', `<h2>${T('Bibliotek', 'Library')}</h2><p>${S.isOk() ? T('Designs gemmes i denne browser på denne computer. Eksportér til JSON for at tage en kopi.', 'Designs are saved in this browser on this computer. Export to JSON to make a copy.') : T('Browseren tillader ikke lagring her. Designs forsvinder, når siden lukkes, så eksportér dem til JSON.', 'The browser does not allow storage here. Designs disappear when the page is closed, so export them to JSON.')}</p>${st.hidden ? `<p>${st.hidden} ${st.hidden === 1 ? 'design' : 'designs'} ${T('kan ikke vises i denne version af programmet. De er stadig gemt og kommer med, når du eksporterer alle.', 'cannot be shown in this version of the program. They are still saved and are included when you export all.')}</p>` : ''}${st.broken ? `<p>${T('Det gemte bibliotek kunne ikke læses. Det er ikke slettet, og der lægges en kopi til side, før der gemmes noget nyt.', 'The saved library could not be read. It has not been deleted, and a copy is set aside before anything new is saved.')}</p>` : ''}
       ${folderHtml()}<div class="bar"><button data-act="importjson">${T('Importér JSON', 'Import JSON')}</button>${any ? `<button data-act="libjson">${T('Eksportér alle (JSON)', 'Export all (JSON)')}</button>` : ''}${xs.length ? `<button data-act="sheet" data-src="lib">${T('Eksportér ark (PNG)', 'Export sheet (PNG)')}</button><button data-act="sheetsvg">${T('Eksportér ark (SVG)', 'Export sheet (SVG)')}</button>` : ''}</div>` +
       (xs.length ? `<div class="cards">${xs.map(x => card(x.design, `<button class="small primary" data-act="open" data-src="lib" data-id="${esc(x.id)}">${T('Åbn', 'Open')}</button><button class="small" data-act="dellib" data-id="${esc(x.id)}">${T('Slet', 'Delete')}</button>`)).join('')}</div>` : any || st.broken ? '' : `<p class="muted" style="margin-top:20px">${T('Biblioteket er tomt. Vælg "Gem i bibliotek" i værkstedet for at lægge et design her.', 'The library is empty. Choose "Save to library" in the workshop to put a design here.')}</p>`), null);
@@ -318,6 +319,7 @@
   }
   const views = { editor: () => draw(!onRight), generator: drawGen, library: drawLib, examples: drawEx, sources: drawSources };
   function drawDisplay() { $('palette').innerHTML = options(H.palettes, display.palette); ['pole', 'shade'].forEach(k => { $(k).checked = display[k]; }); }
+  function drawTheme() { document.querySelectorAll('[data-theme]').forEach(b => b.setAttribute('aria-pressed', b.dataset.theme === H.theme.get())); }
   function show(v) {
     ui.view = v; ['editor', 'generator', 'library', 'examples', 'sources'].forEach(k => { $(k).hidden = k !== v; });
     document.querySelectorAll('#nav button').forEach(b => b.dataset.view === v ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
@@ -409,7 +411,7 @@
     folderok() { toFolder(true); },
     libjson() { S.download(S.pack(S.originals()), T('heraldisk-bibliotek.json', 'heraldic-library.json'), 'application/json'); },
     sheet(b) { exportSheet(b.dataset.src === 'gen' ? ui.gen.results : S.list().map(x => x.design), b.dataset.src === 'gen' ? T('serie', 'series') : T('bibliotek', 'library')); },
-    lang(b) { setLang(b.dataset.lang); },
+    lang(b) { setLang(b.dataset.lang); }, theme(b) { H.theme.set(b.dataset.theme); drawTheme(); }, // the menu stays open, so several can be tried
     // The choices in the welcome dialog, which is shown the very first time
     start(b) { const to = b.dataset.to, g = ui.gen; $('welcome').close(); if (to === 'examples') return show('examples'); if (to === 'new') return acts.new();
       commit(H.generate.one({ seed: Math.random().toString(36).slice(2, 8), period: g.period, region: g.region, theme: g.theme, complexity: g.complexity, kind: 'shield', locks: {}, base: null })); },
@@ -427,6 +429,7 @@
   /* ---------- Events ---------- */
   function closeExport() { const m = $('export'); if (m.contains(document.activeElement)) m.querySelector('summary').focus(); m.open = false; }
   document.addEventListener('click', e => {
+    if (!e.target.closest('#uicolour')) $('uicolour').open = false;
     if ($('export').open && (!e.target.closest('#export') || e.target.closest('#export button'))) closeExport();
     if (e.target.closest('#preview')) return clickPreview(e.target, e);
     const g = e.target.closest('[data-field]'); if (g) return choosePart((g.closest('#closeup') ? before(part()) : '') + g.dataset.field); // the large inescutcheon
@@ -585,6 +588,7 @@
 
   document.addEventListener('toggle', e => { const s = e.target.dataset && e.target.dataset.sec; if (s) ui.open[s] = e.target.open; }, true);
   document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && $('uicolour').open) { $('uicolour').open = false; return $('uicolour').querySelector('summary').focus(); }
     if (e.key === 'Escape' && $('export').open) return closeExport();
     if (e.key === 'Escape' && drag && drag.on) return cancelDrag();
     if (e.key === 'Escape' && ui.view === 'editor' && (ui.sel !== null || ui.group.length) && !document.querySelector('dialog[open]')) { ui.sel = null; ui.group = []; draw(); return; }
@@ -594,6 +598,6 @@
     else if (k === 'a' && (e.target === document.body || pv.contains(e.target)) && !document.querySelector('dialog[open]')) { e.preventDefault(); pickAll(part(), movables(part()).filter(el => kindOf(el) === 'charges')); showPicked(); }
   });
   const first = S.isNew(); // must be read before the first redraw saves a draft
-  drawDisplay(); show('editor'); if (first) $('welcome').showModal();
+  drawDisplay(); drawTheme(); show('editor'); if (first) $('welcome').showModal();
   H.folder.init().then(r => { if (r) folderDone(r); else if (ui.view === 'library') drawLib(); }).catch(() => {});
 })();

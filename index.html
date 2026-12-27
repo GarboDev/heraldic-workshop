@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title data-da="Heraldisk Værksted">Heraldic Workshop</title>
+<script src="js/theme.js"></script>
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
 <header class="top">
-  <h1 data-da="Heraldisk Værksted">Heraldic Workshop</h1>
+  <div class="brand"><svg viewBox="0 0 24 28" aria-hidden="true"><path d="M2 2h20v10c0 7-4 11.5-10 14.5C6 23.5 2 19 2 12Z" fill="#f2c230"/><path d="M12 7.5 22 16.5c-.6 2.2-1.6 4-2.9 5.5L12 15l-7.1 7C3.6 20.5 2.6 18.7 2 16.5Z" class="chev"/><path d="M2 2h20v10c0 7-4 11.5-10 14.5C6 23.5 2 19 2 12Z" fill="none" stroke="#fff" stroke-width="1.6"/></svg><h1 data-da="Heraldisk Værksted">Heraldic Workshop</h1></div>
   <nav aria-label="Views" data-da-aria-label="Visninger" id="nav">
     <button data-view="editor" data-da="Værksted">Workshop</button>
     <button data-view="generator">Generator</button>
@@ -16,14 +17,27 @@
     <button data-view="examples" data-da="Historiske eksempler">Historical examples</button>
     <button data-view="sources" data-da="Kilder">Sources</button>
   </nav>
+  <div class="tools">
   <div class="display" role="group" aria-label="Display" data-da-aria-label="Visning">
-    <label><span data-da="Farvepalet">Palette</span> <select id="palette" data-display="palette"></select></label>
+    <label title="Palette" data-da-title="Farvepalet"><span data-da="Farvepalet">Palette</span> <select id="palette" data-display="palette"></select></label>
     <label title="Show pole on flags" data-da-title="Vis stang ved flag"><input type="checkbox" id="pole" data-display="pole"> <span data-da="Flagstang">Flagpole</span></label>
     <label title="Light shading on shields and flags" data-da-title="Let skygge på skjold og flag"><input type="checkbox" id="shade" data-display="shade"> <span data-da="Skygge">Shading</span></label>
   </div>
+  <details id="uicolour" class="menu">
+    <summary class="icon-only" aria-label="Interface colours" data-da-aria-label="Programmets farver" title="Interface colours" data-da-title="Programmets farver"><i></i></summary>
+    <div role="group" aria-label="Interface colours" data-da-aria-label="Programmets farver">
+      <p data-da="Programmets farver">Interface colours</p>
+      <button data-act="theme" data-theme="red"><i></i><span data-da="Rød">Red</span></button>
+      <button data-act="theme" data-theme="blue"><i></i><span data-da="Blå">Blue</span></button>
+      <button data-act="theme" data-theme="green"><i></i><span data-da="Grøn">Green</span></button>
+      <button data-act="theme" data-theme="purple"><i></i><span data-da="Lilla">Purple</span></button>
+      <button data-act="theme" data-theme="black"><i></i><span data-da="Sort">Black</span></button>
+    </div>
+  </details>
   <div class="seg lang" role="group" aria-label="Language" data-da-aria-label="Sprog">
     <button data-act="lang" data-lang="da" lang="da" aria-pressed="false">Dansk</button>
     <button data-act="lang" data-lang="en" lang="en" aria-pressed="true">English</button>
+  </div>
   </div>
 </header>
 
@@ -31,8 +45,10 @@
   <section class="panel" id="left" aria-label="Edit" data-da-aria-label="Redigér"></section>
   <section class="stage" aria-label="Preview" data-da-aria-label="Forhåndsvisning">
     <div class="bar">
-      <button data-act="undo" id="undo" data-da="Fortryd">Undo</button>
-      <button data-act="redo" id="redo" data-da="Gentag">Redo</button>
+      <div class="pair">
+        <button data-act="undo" id="undo" class="icon-only" aria-label="Undo" data-da-aria-label="Fortryd" title="Undo (Ctrl+Z)" data-da-title="Fortryd (Ctrl+Z)"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4 3 8l4 4M3 8h8.5a4.5 4.5 0 0 1 0 9H8"/></svg></button>
+        <button data-act="redo" id="redo" class="icon-only" aria-label="Redo" data-da-aria-label="Gentag" title="Redo (Ctrl+Y)" data-da-title="Gentag (Ctrl+Y)"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="m13 4 4 4-4 4M17 8H8.5a4.5 4.5 0 0 0 0 9H12"/></svg></button>
+      </div>
       <button data-act="new" data-da="Nyt">New</button>
       <button data-act="grid" id="grid" aria-pressed="false" data-da="Gitter">Grid</button>
       <button data-act="multi" id="multi" aria-pressed="false" title="Click several charges to move them together" data-da-title="Klik på flere figurer for at flytte dem sammen" data-da="Vælg flere">Select several</button>
@@ -40,14 +56,15 @@
       <span class="grow"></span>
       <button data-act="save" class="primary" data-da="Gem i bibliotek">Save to library</button>
     </div>
+    <div id="preview" class="preview"></div>
     <p id="movehint" class="hint" data-da="Klik på noget i skjoldet for at redigere det, eller træk for at flytte det. Shift-klik på flere, eller træk en ramme om dem, for at flytte dem sammen.">Click something on the shield to edit it, or drag it to move it. Shift-click several, or drag a box around them, to move them together.</p>
     <p id="grouphint" class="hint" role="status" hidden></p>
     <p id="gridhint" class="hint" hidden data-da="Figurer klikker på plads på gitterets linjer, diagonalerne og midten af andre figurer. Hold Alt nede for at flytte frit.">Charges snap to the grid lines, the diagonals and the centres of other charges. Hold Alt to move freely.</p>
-    <div id="preview" class="preview"></div>
     <div class="caption">
-      <label class="name"><span data-da="Navn">Name</span> <input id="name" maxlength="80" placeholder="Give the arms a name" data-da-placeholder="Giv våbnet et navn"></label>
-      <div class="blazon"><p id="blazon1"></p><p id="blazon2"></p></div>
-      <div class="bar export">
+      <div class="capbar">
+        <label class="name"><span class="vh" data-da="Navn">Name</span><input id="name" maxlength="80" placeholder="Give the arms a name" data-da-placeholder="Giv våbnet et navn"></label>
+        <span id="seed" class="muted"></span>
+        <button data-act="copy" data-da="Kopiér til udklipsholder">Copy to clipboard</button>
         <details id="export" class="menu">
           <summary data-da="Eksportér">Export</summary>
           <div>
@@ -61,10 +78,9 @@
             <button data-act="json"><strong>JSON</strong><span data-da="Kan åbnes igen i programmet">Can be opened again in the program</span></button>
           </div>
         </details>
-        <button data-act="copy" data-da="Kopiér til udklipsholder">Copy to clipboard</button>
-        <span id="seed" class="muted"></span>
-        <p id="credit" class="muted"></p>
       </div>
+      <div class="blazon"><p id="blazon1"></p><p id="blazon2"></p></div>
+      <p id="credit" class="muted"></p>
     </div>
   </section>
   <section class="panel" id="right" aria-label="Rules and suggestions" data-da-aria-label="Regler og forslag"></section>
