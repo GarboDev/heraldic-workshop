@@ -184,7 +184,7 @@
     const ords = () => c.ords.map((o, i) => { const O = H.ordinaries[o.id], p = `@.ords.${i}.`;
       return item(i, mini(x => x.ords.push(Object.assign({}, o, { inner: null, free: false }))), cap(H.noun(O, 1)), o.n > 1 ? '× ' + o.n : '', () => `<div class="bar"><button class="small" data-act="delord" data-i="${i}">${T('Fjern', 'Remove')}</button></div>${o.inner ? '' : swatches(T('Tinktur', 'Tincture'), p + 't', o.t)}` +
         (O.two ? `<div class="row"><span></span><label><input type="checkbox" data-act="compony" data-i="${i}"${o.t2 ? ' checked' : ''}> ${T('Stykket i to tinkturer', 'Compony in two tinctures')}</label></div>` + (o.t2 ? swatches(T('Anden tinktur', 'Second tincture'), p + 't2', o.t2) : '') : '') +
-        (O.lines ? row(T('Kant', 'Edge'), p + 'line', select(p + 'line', H.lines, o.line, lineLabel)) : '') + (O.max > 1 ? range(T('Antal', 'Number'), p + 'n', o.n, 1, O.max, 1) : '') + (O.central && o.id !== 'pile' ? range(T('Bredde', 'Width'), p + 'w', o.w || 1, 0.4, 2, 0.05) : o.id === 'escutcheon' ? range(T('Størrelse', 'Size'), p + 'w', o.w || 1, 0.4, 2, 0.05) : '') + (R.movable(o) ? freeRows(o, i, p, 200, O.central || o.id === 'escutcheon') : '') + shieldRows(o, i)); }).join('');
+        (O.lines ? row(T('Kant', 'Edge'), p + 'line', select(p + 'line', H.lines, o.line, lineLabel)) : '') + (O.max > 1 ? range(T('Antal', 'Number'), p + 'n', o.n, 1, O.max, 1) : '') + (O.central && o.id !== 'pile' || ['bordure', 'orle', 'tressure'].includes(o.id) ? range(T('Tykkelse', 'Thickness'), p + 'w', o.w || 1, 0.4, 2, 0.05) : o.id === 'escutcheon' ? range(T('Størrelse', 'Size'), p + 'w', o.w || 1, 0.4, 2, 0.05) : '') + (R.movable(o) ? freeRows(o, i, p, 200, O.central || o.id === 'escutcheon') : '') + shieldRows(o, i)); }).join('');
     const charges = () => c.charges.map((x, i) => { const p = `@.charges.${i}.`, D2 = H.charges[x.id], nm = D2 ? tr(D2.lab) : H.ownLabel(x);
       const icon = D2 ? R.chargeIcon(x.id, x.t, d.palette) : R.svg(Object.assign(M.design({ shape: 'badge', palette: d.palette }), { coat: Object.assign(M.coat(), { charges: [Object.assign({}, x, { n: 1, scale: 1, dx: 0, dy: 0, arr: 'auto' })] }) }));
       const semy = x.arr === 'semy' && x.place !== 'mark';
@@ -229,11 +229,11 @@
       (r.fixes.length ? `<div class="bar">${r.fixes.map(x => `<button class="small" data-act="fix" data-i="${ui.fixes.push(x.design) - 1}">${esc(x.label)}</button>`).join('')}</div>` : '') + '</div>').join('');
     ui.sugg = [];
     const groups = H.suggest(d, { theme: ui.theme, part: part() }).map(g => `<h3>${g.title}</h3>` + (g.items.length ? `<div class="sugg">${g.items.map(x =>
-      `<button data-act="sugg" data-i="${ui.sugg.push(x.design) - 1}">${later(() => R.svg(Object.assign({}, x.design, { pole: false })))}<strong>${esc(cap(x.title))}</strong><span>${esc(x.hist)}</span>${x.tolk ? `<span class="tolk">${esc(x.tolk)}</span>` : ''}</button>`).join('')}</div>` : `<p class="muted">${T('Ingen forslag passer til tema og periode.', 'No suggestions match the theme and period.')}</p>`)).join('');
-    const P = H.periods[d.period], place = `<h2>${T('Tid og sted', 'Time and place')}</h2><p class="muted">${T('Regler og forslag tilpasses denne periode og region.', 'Rules and suggestions are adapted to this period and region.')}</p>` +
-      row(T('Periode', 'Period'), 'period', select('period', H.periods, d.period)) + row('Region', 'region', select('region', H.regions, d.region)) + (P.pre ? '' : `<p class="muted">${tr(P.note)}</p>`); // the rules show the note themselves for prehistory
+      `<button data-act="sugg" data-i="${ui.sugg.push(x.design) - 1}">${later(() => R.svg(Object.assign({}, x.design, { pole: false })))}<strong>${esc(cap(x.title))}</strong><span>${esc(x.hist)}</span></button>`).join('')}</div>` : `<p class="muted">${T('Ingen forslag passer til tema og periode.', 'No suggestions match the theme and period.')}</p>`)).join('');
+    const place = `<h2>${T('Tid og sted', 'Time and place')}</h2><p class="muted">${T('Regler og forslag tilpasses denne periode og region.', 'Rules and suggestions are adapted to this period and region.')}</p>` +
+      row(T('Periode', 'Period'), 'period', select('period', H.periods, d.period)) + row('Region', 'region', select('region', H.regions, d.region));
     fill('right', place + `<h2 style="margin-top:22px">${T('Regler', 'Rules')}</h2>${bad ? '' : `<p id="verdict">${T('Våbnet følger reglerne for perioden.', 'The arms follow the rules of the period.')}</p>`}${list}` +
-      `<h2 style="margin-top:22px">${T('Forslag', 'Suggestions')}</h2><div class="row"><label for="theme">${T('Tema', 'Theme')}</label><select id="theme">${options(H.themes, ui.theme)}</select></div><p class="muted">${T('Kursiv tekst er senere symboltolkning. I middelalderen havde farver og figurer sjældent faste betydninger.', 'Text in italics is later symbolic interpretation. In the Middle Ages, colours and charges rarely had fixed meanings.')}</p>${groups}`, $('right'));
+      `<h2 style="margin-top:22px">${T('Forslag', 'Suggestions')}</h2><div class="row"><label for="theme">${T('Tema', 'Theme')}</label><select id="theme">${options(H.themes, ui.theme)}</select></div>${groups}`, $('right'));
   }
   // Keep focus and scroll position when the panels are redrawn
   function keepFocus(fn) {
@@ -259,7 +259,7 @@
 
   // One line of help at a time, so the shield does not change size when something is selected
   function drawHint() {
-    const n = ui.group.length, many = n > 0 || ui.multi; $('multi').setAttribute('aria-pressed', ui.multi); $('grouphint').hidden = !many; $('gridhint').hidden = many || !ui.grid; $('movehint').hidden = many || ui.grid;
+    const n = ui.group.length, many = n > 0 || ui.multi; $('multi').setAttribute('aria-pressed', ui.multi); $('grouphint').hidden = !many; $('gridhint').hidden = many || !ui.grid;
     $('grouphint').textContent = n ? T(`${n} valgt. Træk i en af dem, eller brug piletasterne, så flytter de sammen. Klik på en figur med Shift for at tage den til eller fra.`, `${n} selected. Drag one of them or use the arrow keys, and they move together. Shift-click a charge to add or remove it.`)
       : many ? T('Klik på de figurer, der skal flyttes sammen.', 'Click the charges that should move together.') : '';
   }
@@ -495,7 +495,7 @@
   /* ---------- Events ---------- */
   function closeExport() { const m = $('export'); if (m.contains(document.activeElement)) m.querySelector('summary').focus(); m.open = false; }
   document.addEventListener('click', e => {
-    if (!e.target.closest('#uicolour')) $('uicolour').open = false;
+    ['uicolour', 'controls'].forEach(id => { if (!e.target.closest('#' + id)) $(id).open = false; });
     if ($('export').open && (!e.target.closest('#export') || e.target.closest('#export button'))) closeExport();
     if (e.target.closest('#preview')) return clickPreview(e.target, e);
     const g = e.target.closest('[data-field]'); if (g) return choosePart((g.closest('#closeup') ? before(part()) : '') + g.dataset.field); // the large inescutcheon
@@ -657,7 +657,7 @@
 
   document.addEventListener('toggle', e => { const s = e.target.dataset && e.target.dataset.sec; if (s) ui.open[s] = e.target.open; }, true);
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && $('uicolour').open) { $('uicolour').open = false; return $('uicolour').querySelector('summary').focus(); }
+    const menu = e.key === 'Escape' && ['uicolour', 'controls'].map($).find(m => m.open); if (menu) { menu.open = false; return menu.querySelector('summary').focus(); }
     if (e.key === 'Escape' && $('export').open) return closeExport();
     if (e.key === 'Escape' && drag && drag.on) return cancelDrag();
     if (e.key === 'Escape' && ui.view === 'editor' && (ui.sel !== null || ui.group.length) && !document.querySelector('dialog[open]')) { ui.sel = null; ui.group = []; draw(); return; }

@@ -20,7 +20,7 @@
 <meta property="og:image:alt" content="Five coats of arms drawn with Heraldic Workshop">
 <meta name="twitter:card" content="summary_large_image">
 <script src="js/theme.js?v=b8ca851b"></script>
-<link rel="stylesheet" href="css/app.css?v=43f7d7d9">
+<link rel="stylesheet" href="css/app.css?v=549ea77a">
 </head>
 <body>
 <header class="top">
@@ -73,9 +73,19 @@
       <button data-act="save" class="primary"><span class="wide" data-da="Gem i bibliotek">Save to library</span><span class="narrow" data-da="Gem">Save</span></button>
     </div>
     <div id="preview" class="preview"></div>
-    <p id="movehint" class="hint" data-da="Klik på noget i skjoldet for at redigere det, eller træk for at flytte det. Piletasterne flytter det valgte lidt ad gangen, med Shift i større skridt. Shift-klik på flere, eller træk en ramme om dem, for at flytte dem sammen.">Click something on the shield to edit it, or drag it to move it. The arrow keys move the selection a little at a time, or in larger steps with Shift. Shift-click several, or drag a box around them, to move them together.</p>
-    <p id="grouphint" class="hint" role="status" hidden></p>
-    <p id="gridhint" class="hint" hidden data-da="Figurer klikker på plads på gitterets linjer, diagonalerne og midten af andre figurer. Hold Ctrl nede for at flytte frit, eller brug piletasterne.">Charges snap to the grid lines, the diagonals and the centres of other charges. Hold Ctrl to move freely, or use the arrow keys.</p>
+    <div class="help">
+      <p id="grouphint" class="hint" role="status" hidden></p>
+      <p id="gridhint" class="hint" hidden data-da="Figurer klikker på plads på gitterets linjer, diagonalerne og midten af andre figurer. Hold Ctrl nede for at flytte frit, eller brug piletasterne.">Charges snap to the grid lines, the diagonals and the centres of other charges. Hold Ctrl to move freely, or use the arrow keys.</p>
+      <details id="controls" class="menu">
+        <summary><i aria-hidden="true">i</i><span data-da="Styring">Controls</span></summary>
+        <ul>
+          <li data-da="Klik på noget i skjoldet for at redigere det.">Click something on the shield to edit it.</li>
+          <li data-da="Træk i det for at flytte det.">Drag it to move it.</li>
+          <li data-da="Piletasterne flytter det valgte lidt ad gangen, med Shift i større skridt.">The arrow keys move the selection a little at a time, or in larger steps with Shift.</li>
+          <li data-da="Shift-klik på flere, eller træk en ramme om dem, for at flytte dem sammen.">Shift-click several, or drag a box around them, to move them together.</li>
+        </ul>
+      </details>
+    </div>
     <div class="caption">
       <div class="capbar">
         <label class="name"><span class="vh" data-da="Navn">Name</span><input id="name" maxlength="80" placeholder="Give the arms a name" data-da-placeholder="Giv våbnet et navn"></label>
@@ -151,12 +161,12 @@
 <script src="js/data/charges-parts.js?v=f0c38195"></script>
 <script src="js/data/charges.js?v=02ebb85c"></script>
 <script src="js/model.js?v=1ba1ecf0"></script>
-<script src="js/render.js?v=853036ef"></script>
+<script src="js/render.js?v=38c03b6e"></script>
 <script src="js/data/examples.js?v=ea23f33d"></script>
 <script src="js/data/english.js?v=5bb909ad"></script>
 <script src="js/data/guide.js?v=035471aa"></script>
 <script src="js/rules.js?v=dbd38803"></script>
-<script src="js/suggest.js?v=5600af61"></script>
+<script src="js/suggest.js?v=34ba3f28"></script>
 <script src="js/generate.js?v=1f6d3520"></script>
 <script src="js/family.js?v=30200aa1"></script>
 <script src="js/blazon.js?v=c568c4e6"></script>
@@ -164,7 +174,7 @@
 <script src="js/folder.js?v=9b13f1fa"></script>
 <script src="js/data/ck3-emblems.js?v=1ef28112"></script>
 <script src="js/data/ck3-emblems-ps.js?v=940892c7"></script>
-<script src="js/ck3.js?v=254db31a"></script>
-<script src="js/ui.js?v=88371e46"></script>
+<script src="js/ck3.js?v=d7ab502d"></script>
+<script src="js/ui.js?v=028904b9"></script>
 </body>
 </html>

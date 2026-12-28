@@ -180,6 +180,14 @@ H.render = (function () {
   const thick = (fr, n) => fr.u * (n === 1 ? 0.24 : n === 2 ? 0.13 : 0.095);
   function bandSet(n, th) { const r = []; for (let i = 0; i < n; i++) r.push((i - (n - 1) / 2) * th * 1.9); return r; }
 
+  // The pieces along the edge grow inwards, so their outer edge stays put. Everything is measured in fr.u from the edge of the field.
+  // rings: [middle, width] of each line. grown: how much further in the piece reaches than at its normal width
+  const rings = (id, w) => id === 'orle' ? [[0.0775 + 0.0275 * w, 0.055 * w]] : [[0.059 + 0.011 * w, 0.022 * w], [0.059 + 0.033 * w + 0.018 * Math.max(1, w), 0.022 * w]];
+  function grown(coat, id) {
+    const o = coat.ords.find(x => x.id === id), w = o && o.w || 1, end = w => { const r = rings(id, w).pop(); return r[0] + r[1] / 2; };
+    return w === 1 ? 0 : id === 'bordure' ? 0.1 * (w - 1) : id === 'orle' || id === 'tressure' ? end(w) - end(1) : 0;
+  }
+
   // Only used by plan(). shifted: what fn logs lies at x, y in the current frame, scaled by k
   function shifted(P, x, y, k, fn) { const was = P.at; if (was) P.at = { x: was.x + x * was.k, y: was.y + y * was.k, k: was.k * k }; const r = fn(); P.at = was; return r; }
   function logOrd(o, fr, P, at) {
@@ -367,15 +375,14 @@ H.render = (function () {
       case 'chief': return p([[-z, -z], [X, -z], [X, h * 0.28], [-z, h * 0.28]], [2]);
       case 'base': return p([[-z, h * 0.78], [X, h * 0.78], [X, Y], [-z, Y]], [0]);
       case 'bordure': {
-        const b = u * 0.2;
+        const b = u * 0.2 * (o.w || 1); // half of it lies outside the edge
         const band = `<path d="${rim}" fill="none" stroke="${INK}" stroke-width="${f(b + 2 * sw)}"/><path d="${rim}" fill="none" stroke="${fl}" stroke-width="${f(b)}"/>` +
           (o.t2 ? `<path d="${componyPath(rim, b / 2, u * 0.14)}" fill="${P.fill(o.t2)}" stroke="${P.fill(o.t2)}" stroke-width="${f(sw * 0.4)}" stroke-linejoin="round"/>` : '');
         if (!fr.ring) return band;
         const id = P.clip(); // above the tails the bordure has an edge of its own, so its outer half must be cut away here
         return `<clipPath id="${id}"><path d="${rim}"/></clipPath><g clip-path="url(#${id})">${band}</g><path d="${rim}" fill="none" stroke="${INK}" stroke-width="${sw}"/>`;
       }
-      case 'orle': return ring(0.105, u * 0.055, fl);
-      case 'tressure': return ring(0.07, u * 0.022, fl) + ring(0.11, u * 0.022, fl);
+      case 'orle': case 'tressure': return rings(o.id, o.w || 1).map(r => ring(r[0], u * r[1], fl)).join('');
       case 'tressureflory': { // the lilies alternately point outwards and inwards
         const q = f(u * 0.0016 * 100) / 100;
         return along(inward(rim, u * 0.09, room), 16).map((a, i) => `<path d="${FLEUR}" fill="${fl}" stroke="${INK}" stroke-width="${f(sw / q)}" transform="translate(${f(a[0])} ${f(a[1])}) rotate(${f(a[2] + (i % 2 ? 180 : 0))}) scale(${q})"/>`).join('') + ring(0.07, u * 0.022, fl) + ring(0.11, u * 0.022, fl);
@@ -464,7 +471,7 @@ H.render = (function () {
   function hem(coat, fr) {
     const has = id => coat.ords.some(o => o.id === id), G = H.shapes.gonfanon, rim = fr.ring || (fr.d === G.d ? cutout(G.d, 0, 0, G.w, G.tails) : fr.d);
     const y = has('label') ? fr.labelY + fr.u * 0.16 : has('chief') ? fr.h * 0.28 : 0, low = has('base') ? fr.h * 0.78 : fr.h;
-    return { d: y || low < fr.h ? cutout(rim, 0, y, fr.w, low - y) : rim, y, k: fr.u * (has('bordure') ? 0.1 : has('tressureflory') ? 0.17 : has('orle') || has('tressure') ? 0.135 : 0) };
+    return { d: y || low < fr.h ? cutout(rim, 0, y, fr.w, low - y) : rim, y, k: fr.u * (has('bordure') ? 0.1 + grown(coat, 'bordure') : has('tressureflory') ? 0.17 : has('orle') || has('tressure') ? 0.135 + Math.max(...['orle', 'tressure'].filter(has).map(id => grown(coat, id))) : 0) };
   }
   const nearest = pts => { let m = Infinity; pts.forEach((p, i) => { for (let j = 0; j < i; j++) m = Math.min(m, Math.hypot(p[0] - pts[j][0], p[1] - pts[j][1])); }); return m; };
   // The distance from x, y to the central ordinary; negative on the ordinary itself
@@ -698,12 +705,13 @@ H.render = (function () {
     const fr = Object.assign({}, fr0, { area: fr0.area.slice() }), has = id => coat.ords.some(o => o.id === id);
     const shrink = (l, t, b) => { fr.area = [fr.area[0] + l, fr.area[1] + t, fr.area[2] - 2 * l, fr.area[3] - t - b]; };
     fr.labelY = (has('chief') ? fr.h * 0.28 : fr.area[1] * 0.7) + fr.u * 0.03;
-    if (has('bordure')) { shrink(fr.u * 0.05, fr.u * 0.07, fr.u * 0.05); fr.labelY += fr.u * 0.06; } else if (has('orle') || has('tressure') || has('tressureflory')) shrink(fr.u * 0.1, fr.u * 0.13, fr.u * 0.1);
+    const line = ['bordure', 'orle', 'tressure', 'tressureflory'].filter(has), more = !line.length ? 0 : has('bordure') ? grown(coat, 'bordure') : Math.max(...line.map(id => grown(coat, id))), take = v => fr.u * Math.max(0, v + more);
+    if (has('bordure')) { shrink(take(0.05), take(0.07), take(0.05)); fr.labelY += take(0.06); } else if (line.length) shrink(take(0.1), take(0.13), take(0.1));
     if (has('chief')) { const top = fr.h * 0.28 + fr.u * 0.03; shrink(0, Math.max(0, top - fr.area[1]), 0); }
     if (has('base')) shrink(0, 0, Math.max(0, fr.area[1] + fr.area[3] - fr.h * 0.77));
     if (has('label') && !H.model.centralOrd(coat)) shrink(0, Math.max(0, fr.labelY + fr.u * 0.16 - fr.area[1]), 0);
-    if (fr.split && ['bordure', 'orle', 'tressure', 'tressureflory'].some(has)) { // in halves and quarters: clear of the bordure, also in notches and points
-      const gap = fr.u * (has('bordure') ? 0.13 : 0.16), rim = fr.ring || fr.d;
+    if (fr.split && line.length) { // in halves and quarters: clear of the bordure, also in notches and points
+      const gap = take(has('bordure') ? 0.13 : 0.16), rim = fr.ring || fr.d;
       if (Math.min(fr.area[2], fr.area[3]) < fr.u * 0.12) fr.area = roomIn(rim, fr.w, fr.h, fr0.area, 1, gap * 0.8); else if (!H.model.centralOrd(coat)) fr.area = roomIn(rim, fr.w, fr.h, fr.area, 1, gap);
     }
     fr.cy = fr.area[1] + fr.area[3] / 2; fr.cx = fr.area[0] + fr.area[2] / 2; return fr;

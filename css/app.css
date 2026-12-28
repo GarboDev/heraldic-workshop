@@ -105,7 +105,11 @@ nav button[aria-current=page], nav button[aria-current=page]:hover:not(:disabled
 .stage > .bar button[aria-pressed=true], .stage > .bar button[aria-pressed=true]:hover { background: var(--ink); color: var(--panel); }
 .preview { flex: 1; min-height: 220px; display: flex; justify-content: center; align-items: center; padding: 14px 28px 10px; user-select: none; }
 .preview svg { width: 100%; height: 100%; }
-.hint { margin: 0 auto; padding: 0 20px 8px; max-width: 92ch; font-size: 13px; line-height: 1.5; min-height: calc(3em + 8px); color: #434c51; text-align: center; } /* always room for two lines, so the shield stays put when the text changes */
+.help { display: grid; grid-template-columns: minmax(auto, 1fr) minmax(0, 92ch) minmax(auto, 1fr); align-items: end; min-height: calc(3em + 10px); padding: 0 16px 10px; font-size: 13px; line-height: 1.5; } /* always room for two lines, so the shield stays put when the text changes */
+.hint { grid-column: 2; margin: 0; padding: 0 12px; color: #434c51; text-align: center; }
+#controls { grid-column: 3; grid-row: 1; justify-self: end; } #controls > summary { display: flex; align-items: center; gap: 8px; background: var(--panel); box-shadow: var(--shadow); } #controls > summary:hover, #controls[open] > summary { background: var(--lift2); }
+#controls summary i { display: grid; place-items: center; width: 18px; height: 18px; border: 1.5px solid currentColor; border-radius: 50%; font: italic 700 12px/1 var(--serif); }
+#controls > ul { position: absolute; bottom: calc(100% + 8px); right: 0; z-index: 5; width: 320px; max-width: calc(100vw - 32px); margin: 0; padding: 12px 16px 12px 32px; background: var(--pop); border-radius: 10px; box-shadow: var(--float); font-size: 14px; } #controls li + li { margin-top: 6px; }
 @media (prefers-color-scheme: dark) { .hint { color: #c3cbce; } }
 .caption { background: var(--panel); border-top: 1px solid var(--line); padding: 12px 18px 14px; }
 .blazon, #credit { scrollbar-width: thin; scrollbar-color: var(--edge) transparent; }
@@ -187,7 +191,7 @@ details h3:first-child { margin-top: 4px; }
 .sev { font-size: 12px; font-weight: 600; } .s3 { background: var(--bad-bg); } .s2 { background: var(--warn-bg); } .s1 { background: var(--info-bg); } .s3 .sev { color: var(--bad); } .s2 .sev { color: var(--warn); } .s1 .sev { color: var(--info); }
 .sugg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .sugg button { text-align: left; padding: 10px; display: flex; flex-direction: column; gap: 4px; align-items: stretch; justify-content: flex-start; background: var(--soft); } .sugg button:hover:not(:disabled) { background: var(--fill2); } .sugg svg { height: 88px; width: 100%; margin-bottom: 3px; }
-.sugg strong { font-weight: 600; line-height: 1.25; } .sugg span { font-size: 12px; color: var(--muted); line-height: 1.35; } .sugg .tolk { font-style: italic; }
+.sugg strong { font-weight: 600; line-height: 1.25; } .sugg span { font-size: 12px; color: var(--muted); line-height: 1.35; }
 
 /* ---------- The other pages ---------- */
 .page { padding: 28px 24px 56px; max-width: 1288px; margin: 0 auto; } .page > h2 { font-size: 32px; line-height: 1.1; margin-bottom: 10px; } .page > p { max-width: 100ch; } .page > h3 { font: 700 20px/1.2 var(--serif); margin: 34px 0 0; }

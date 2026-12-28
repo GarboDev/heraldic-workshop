@@ -115,6 +115,7 @@ H.ck3 = (function () {
         const wide = (o.w || 1) !== 1, moved = !!(dx || dy), slanted = ['bend', 'bends', 'chevron', 'saltire', 'pall'].includes(o.id);
         if (slanted && whole && (moved || wide && line === 'straight' && !(ps && fur && o.id[0] === 'b' && o.n === 1))) return own();
         if (slanted && !nested && (moved || wide && (!whole || line !== 'straight' || o.w < 1))) say(); // the emblems have a fixed thickness and place
+        if (wide && (o.id === 'bordure' && whole || ['orle', 'tressure'].includes(o.id))) say(); // these emblems have a fixed thickness too
         if (ps && modOrd()) return;
         if (fur) rough.add(cap(H.tn(t)));
         // With its own thickness or place, the ordinary is put together from thin bends. It loses its line
@@ -180,7 +181,7 @@ H.ck3 = (function () {
           case 'canton': rect(t, 0, 0, B[0] + bw * 0.32 + dx, B[1] + u * 0.32 + dy); return;
           case 'bordure':
             if (whole) put(o.t2 ? 'border_shield_compony' : 'border_shield', o.t2 ? [o.t2, t] : [t], 0.5, 0.5, 1.1, 1.1);
-            else { const k = u * 0.1; rect(t, 0, 0, 1, B[1] + k); rect(t, 0, B[3] - k, 1, 1); rect(t, 0, 0, B[0] + k, 1); rect(t, B[2] - k, 0, 1, 1); if (o.t2) say(); } return;
+            else { const k = u * 0.1 * (o.w || 1); rect(t, 0, 0, 1, B[1] + k); rect(t, 0, B[3] - k, 1, 1); rect(t, 0, 0, B[0] + k, 1); rect(t, B[2] - k, 0, 1, 1); if (o.t2) say(); } return;
           case 'orle': all('orle', [t]); if (whole) { const q = out[out.length - 1]; q.sx = q.sy = 1.15; } return;
           case 'tressure': say(); // falls through: the game only has the one with lilies
           case 'tressureflory': all('double_tressure', [t]); if (whole) { const q = out[out.length - 1]; q.sx = q.sy = 1.1; } return;

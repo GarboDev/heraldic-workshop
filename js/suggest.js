@@ -10,7 +10,7 @@ H.suggest = function (design, opts) {
   // Each design is scored once, before sorting: there are hundreds, and the rules are far too slow to run for every comparison
   const keep = (list, n) => list.filter(x => JSON.stringify(x.design) !== own).map(x => ({ x, s: R.score(x.design) })).filter(q => q.s <= base)
     .sort((a, b) => (a.s - b.s) || b.x.w - a.x.w).slice(0, n).map(q => q.x);
-  const note = def => ({ hist: tr(def.hist || ''), tolk: def.tolk ? T('Senere tolkning: ', 'Later interpretation: ') + tr(def.tolk) + '.' : '' });
+  const note = def => ({ hist: tr(def.hist || '') });
 
   // Colours: one metal and one colour, both ways round
   const on = H.render.hosts(design, key), role = H.render.roles(design, key), colours = [], metals = ['or', 'argent'], cols = ['gules', 'azure', 'sable', 'vert'];
@@ -44,7 +44,7 @@ H.suggest = function (design, opts) {
   // Ordinaries: replaces the central one, or adds one
   const ords = Object.keys(H.ordinaries).filter(id => R.fits(H.ordinaries[id], design.period) && !cur.ords.some(o => o.id === id) && id !== 'label' && (!H.ordinaries[id].regions || H.ordinaries[id].regions.includes(design.region))).map(id => {
     const O = H.ordinaries[id];
-    return { w: H.usage('ords', id, design.region), title: H.noun(O, 1), hist: O.central ? T('Går gennem skjoldets midte og er let at kende på afstand.', 'Runs through the middle of the shield and is easy to recognise from a distance.') : T('Ligger ved kanten og ændrer kun lidt på resten af våbnet.', 'Lies along the edge and changes little in the rest of the arms.'), tolk: '',
+    return { w: H.usage('ords', id, design.region), title: H.noun(O, 1), hist: O.central ? T('Går gennem skjoldets midte og er let at kende på afstand.', 'Runs through the middle of the shield and is easy to recognise from a distance.') : T('Ligger ved kanten og ændrer kun lidt på resten af våbnet.', 'Lies along the edge and changes little in the rest of the arms.'),
       design: variant(x => {
         const i = O.central ? x.ords.findIndex(o => H.ordinaries[o.id].central) : -1, two = x.charges.find(c => c.place === 'field');
         const t = i >= 0 ? x.ords[i].t : (two && two.t) || R.COMMON.slice().sort((a, b) => (reg.t[b] || 0) - (reg.t[a] || 0)).find(q => !R.clash(q, R.fieldT(x))) || 'argent';
