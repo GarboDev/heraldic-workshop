@@ -933,7 +933,7 @@ Richard III's vildsvin|Richard III's boar|The king's personal badge, worn by his
 Tudorrosen|Tudor rose|The red rose of Lancaster with the white rose of York in the middle, after the houses were united in 1486. The stamens in the middle are gold.
 Frankrig, ældre|France, ancient|The fleurs-de-lis strewn over the field, before their number was set at three in the late 14th century.
 Frankrig, yngre|France, modern|Three fleurs-de-lis, common from the late 14th century.
-Geoffroy af Anjou|Geoffrey of Anjou|One of the first known coats of arms, from the second quarter of the 12th century. The tomb plaque in Le Mans shows only half of the shield; six lions is the usual interpretation.
+Geoffroy af Anjou|Geoffrey of Anjou|One of the first known coats of arms. The picture on the tomb plaque in Le Mans dates from about 1160. It shows only half of the shield; six lions is the usual interpretation.
 Bretagne|Brittany|Plain ermine from 1316.
 Bourgogne, ældre|Burgundy, ancient|The older dukes of Burgundy.
 Toulouse|Toulouse|The counts' cross with twelve balls, known from seals from the second half of the 12th century.

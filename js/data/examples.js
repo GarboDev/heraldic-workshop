@@ -67,7 +67,7 @@ H.examples = (function () {
   group = 'Frankrig og Nederlandene';
   mk('Frankrig, ældre', 'Liljerne strøet over feltet, før antallet blev sat til tre i slutningen af 1300-tallet.', 'Azure, semy of fleurs-de-lis Or.', { period: 'p3', region: 'fra' }, field('azure', [], [ch('lily', 'or', { arr: 'semy', scale: 1.2 })]));
   mk('Frankrig, yngre', 'Tre liljer, almindeligt fra slutningen af 1300-tallet.', 'Azure, three fleurs-de-lis Or.', { period: 'p4', region: 'fra' }, france());
-  mk('Geoffroy af Anjou', 'Et af de første kendte våben, fra anden fjerdedel af 1100-tallet. På gravpladen i Le Mans ses kun den halve skjoldflade; antallet på seks er den almindelige tydning.', 'Azure, six lions rampant Or.', { period: 'p2', region: 'fra', shape: 'almond' },
+  mk('Geoffroy af Anjou', 'Et af de første kendte våben. Billedet på gravpladen i Le Mans er fra omkring 1160. Dér ses kun den halve skjoldflade; antallet på seks er den almindelige tydning.', 'Azure, six lions rampant Or.', { period: 'p2', region: 'fra', shape: 'almond' },
     field('azure', [], [ch('lionplain', 'or', { n: 6, size: 56, at: [[-55, -34], [-3, -34], [49, -34], [-33, 20], [28, 20], [-2, 76]] })]));
   mk('Bretagne', 'Rent hermelin fra 1316.', 'Ermine.', { period: 'p3', region: 'fra' }, field('ermine'));
   mk('Bourgogne, ældre', 'De ældre hertuger af Bourgogne.', 'Bendy of six Or and Azure, a bordure Gules.', { period: 'p3', region: 'fra' }, field(['or', 'azure'], [od('bordure', 'gules')], [], { div: 'bendy', n: 6, free: true, dx: -28, dy: 0 }));
