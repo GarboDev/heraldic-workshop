@@ -39,10 +39,6 @@
   const range = (label, path, v, a, b, step) => slider(label, path, `data-set="${path}" data-num`, v, a, b, step);
   // Which copy of the charge the sliders move; null = all together
   function copyOf(i, n) { const c = ui.copy[part() + '.' + i]; return n > 1 && c < n ? c : null; }
-  function layerRow(c, i) {
-    const n = c.charges.length, at = R.layers(c).indexOf(i), name = k => `${T('Lag', 'Layer')} ${k + 1}${n < 2 ? '' : k === 0 ? T(' (nederst)', ' (bottom)') : k === n - 1 ? T(' (øverst)', ' (top)') : ''}`;
-    return `<div class="row"><label for="lag-${i}">${T('Lag', 'Layer')}</label><select id="lag-${i}" data-layer="${i}">${c.charges.map((_, k) => `<option value="${k}"${k === at ? ' selected' : ''}>${name(k)}</option>`).join('')}</select></div>`;
-  }
   function posRows(d, i) {
     const n = R.spots(d, part(), i).length, c = copyOf(i, n), at = R.position(d, part(), i, c).map(Math.round);
     return (n > 1 ? `<div class="row"><label for="copy-${i}">${T('Flyt', 'Move')}</label><select id="copy-${i}" data-copy="${i}"><option value="">${T(`Alle ${n} samlet`, `All ${n} together`)}</option>${Array.from({ length: n }, (_, k) => `<option value="${k}"${k === c ? ' selected' : ''}>${T('Kun nr.', 'Only no.')} ${k + 1}</option>`).join('')}</select></div>` : '') +
@@ -107,9 +103,10 @@
     });
   }
   // An item in the list of ordinaries or charges. Only the selected one is expanded
-  function item(i, icon, name, note, body) {
+  // sorts: the item can be dragged to another place in the list
+  function item(i, icon, name, note, body, sorts) {
     const on = ui.sel === i;
-    return `<div class="item${on ? ' open' : ''}"><button class="ihead" id="valg-${i}" data-act="pickitem" data-i="${i}" aria-expanded="${on}"><span class="icon">${icon}</span><strong>${name}</strong>${note ? `<span class="muted">${note}</span>` : ''}</button>${on ? `<div class="ibody">${body()}</div>` : ''}</div>`;
+    return `<div class="item${on ? ' open' : ''}"><button class="ihead" id="valg-${i}" data-act="pickitem" data-i="${i}" aria-expanded="${on}"${sorts ? ` title="${T('Træk for at skifte lag. Den øverste ligger øverst.', 'Drag to change the layer. The first one is on top.')}"` : ''}>${sorts ? '<span class="grip" aria-hidden="true"></span>' : ''}<span class="icon">${icon}</span><strong>${name}</strong>${note ? `<span class="muted">${note}</span>` : ''}</button>${on ? `<div class="ibody">${body()}</div>` : ''}</div>`;
   }
 
   /* ---------- Division into several arms, and inescutcheon with its own arms ---------- */
@@ -181,11 +178,13 @@
       `<button data-pick="shape" data-val="${k}" aria-pressed="${d.shape === k}">${k === 'badge' ? R.chargeIcon('lion', 'or', d.palette) : mini(() => {}, k)}${tr(H.shapes[k].da)}</button>`).join('') + '</div>').join('');
     const divs = () => '<div class="tiles">' + Object.keys(H.divisions).map(k => `<button data-pick="@.field.div" data-val="${k}" aria-pressed="${F.div === k}">${mini(x => { x.field.div = k; })}${tr(H.divisions[k].da)}</button>`).join('') + '</div>';
     const lineLabel = l => tr(l.da), PL = { field: 'I feltet', ord: 'På heroldsbilledet', chief: 'På skjoldhovedet', over: 'Over det hele', mark: 'Lille mærke øverst' }, AR = { auto: 'Automatisk', row: 'På række', col: 'Over hinanden', bend: 'På skrå', bends: 'På skrå (modsat)', chevron: 'Som en sparre', cross: 'I kors', saltire: 'I andreaskors', circle: 'I kreds', orle: 'Langs kanten', orleout: 'Langs kanten, toppen udad', semy: 'Strøet over feltet' };
-    const ords = () => c.ords.map((o, i) => { const O = H.ordinaries[o.id], p = `@.ords.${i}.`;
+    // The top layer comes first in both lists
+    const list = (kind, html) => `<div${c[kind].length > 1 ? ' class="sorts"' : ''}>${html}</div>`;
+    const ords = () => R.layers(c, 'ords').reverse().map(i => { const o = c.ords[i], O = H.ordinaries[o.id], p = `@.ords.${i}.`;
       return item(i, mini(x => x.ords.push(Object.assign({}, o, { inner: null, free: false }))), cap(H.noun(O, 1)), o.n > 1 ? '× ' + o.n : '', () => `<div class="bar"><button class="small" data-act="delord" data-i="${i}">${T('Fjern', 'Remove')}</button></div>${o.inner ? '' : swatches(T('Tinktur', 'Tincture'), p + 't', o.t)}` +
         (O.two ? `<div class="row"><span></span><label><input type="checkbox" data-act="compony" data-i="${i}"${o.t2 ? ' checked' : ''}> ${T('Stykket i to tinkturer', 'Compony in two tinctures')}</label></div>` + (o.t2 ? swatches(T('Anden tinktur', 'Second tincture'), p + 't2', o.t2) : '') : '') +
-        (O.lines ? row(T('Kant', 'Edge'), p + 'line', select(p + 'line', H.lines, o.line, lineLabel)) : '') + (O.max > 1 ? range(T('Antal', 'Number'), p + 'n', o.n, 1, O.max, 1) : '') + (O.central && o.id !== 'pile' || ['bordure', 'orle', 'tressure'].includes(o.id) ? range(T('Tykkelse', 'Thickness'), p + 'w', o.w || 1, 0.4, 2, 0.05) : o.id === 'escutcheon' ? range(T('Størrelse', 'Size'), p + 'w', o.w || 1, 0.4, 2, 0.05) : '') + (R.movable(o) ? freeRows(o, i, p, 200, O.central || o.id === 'escutcheon') : '') + shieldRows(o, i)); }).join('');
-    const charges = () => c.charges.map((x, i) => { const p = `@.charges.${i}.`, D2 = H.charges[x.id], nm = D2 ? tr(D2.lab) : H.ownLabel(x);
+        (O.lines ? row(T('Kant', 'Edge'), p + 'line', select(p + 'line', H.lines, o.line, lineLabel)) : '') + (O.max > 1 ? range(T('Antal', 'Number'), p + 'n', o.n, 1, O.max, 1) : '') + (O.central && o.id !== 'pile' || ['bordure', 'orle', 'tressure'].includes(o.id) ? range(T('Tykkelse', 'Thickness'), p + 'w', o.w || 1, 0.4, 2, 0.05) : o.id === 'escutcheon' ? range(T('Størrelse', 'Size'), p + 'w', o.w || 1, 0.4, 2, 0.05) : '') + (R.movable(o) ? freeRows(o, i, p, 200, O.central || o.id === 'escutcheon') : '') + shieldRows(o, i), c.ords.length > 1); }).join('');
+    const charges = () => R.layers(c).reverse().map(i => { const x = c.charges[i], p =`@.charges.${i}.`, D2 = H.charges[x.id], nm = D2 ? tr(D2.lab) : H.ownLabel(x);
       const icon = D2 ? R.chargeIcon(x.id, x.t, d.palette) : R.svg(Object.assign(M.design({ shape: 'badge', palette: d.palette }), { coat: Object.assign(M.coat(), { charges: [Object.assign({}, x, { n: 1, scale: 1, dx: 0, dy: 0, arr: 'auto' })] }) }));
       const semy = x.arr === 'semy' && x.place !== 'mark';
       return item(i, icon, esc(cap(nm)), semy ? T('strøet', 'semy') : x.n > 1 && x.place !== 'mark' ? '× ' + x.n : '', () => `<div class="bar"><button class="small" data-act="swapcharge" data-i="${i}">${T('Skift figur', 'Change charge')}</button><button class="small" id="dup-${i}" data-act="dupcharge" data-i="${i}"${c.charges.length >= 6 ? ` disabled title="${T('Der kan højst være seks slags figurer.', 'There can be at most six kinds of charges.')}"` : ''}>${T('Duplikér', 'Duplicate')}</button><button class="small" data-act="delcharge" data-i="${i}">${T('Fjern', 'Remove')}</button></div>` +
@@ -193,7 +192,7 @@
         (x.id === 'custom' ? `<div class="row"><span></span><label><input type="checkbox" data-set="${p}keep"${x.keep ? ' checked' : ''}> ${T('Behold filens egne farver', "Keep the file's own colours")}</label></div>` : '') +
         (x.arr !== 'semy' && x.place !== 'mark' ? range(T('Antal', 'Number'), p + 'n', x.n, 1, 12, 1) : '') + range(T('Størrelse', 'Size'), p + 'scale', Math.round(x.scale * 100) / 100, 0.1, 5, 0.05) + row(T('Placering', 'Position'), p + 'place', select(p + 'place', PL, x.place)) + row(T('Opstilling', 'Arrangement'), p + 'arr', select(p + 'arr', AR, x.arr)) +
         `<div class="row"><span></span><label><input type="checkbox" data-set="${p}flip"${x.flip ? ' checked' : ''}> ${T('Vend mod venstre side af skjoldet', 'Turn to the left side of the shield (contourné)')}</label></div>` +
-        sec('mere', T('Flere indstillinger', 'More settings'), (D2 ? partRows(c, x, i, p) : '') + range('Rotation (°)', p + 'rot', x.rot || 0, -180, 180, 1) + posRows(d, i) + layerRow(c, i))); }).join('');
+        sec('mere', T('Flere indstillinger', 'More settings'), (D2 ? partRows(c, x, i, p) : '') + range('Rotation (°)', p + 'rot', x.rot || 0, -180, 180, 1) + posRows(d, i)), c.charges.length > 1); }).join('');
     const divide = () => H.shapes[d.shape].bare ? '' : sec('opdel', inShield() ? T('Opdeling af hjerteskjoldet', 'Division of the inescutcheon') : T('Opdeling i flere våben', 'Division into several arms'), layoutTiles(hold) + partTools(d));
     // Helm and crest belong to the whole design and only suit shields. The most typical crests of the region come first
     const crest = () => { if (H.shapes[d.shape].cat !== 'shield' || inShield()) return ''; const x = d.crest, own = H.regions[d.region].crests, W = k => own[k] || 0;
@@ -208,8 +207,8 @@
       crest() + sec('form', T('Form: ', 'Shape: ') + tr(H.shapes[d.shape].da), shapes()),
       field: () => swatches(D.two ? T('Første del', 'First part') : T('Tinktur', 'Tincture'), '@.field.t.0', F.t[0]) + (D.two ? swatches(T('Anden del', 'Second part'), '@.field.t.1', F.t[1]) : '') + (D.three ? swatches(T('Tredje del', 'Third part'), '@.field.t.2', F.t[2]) : '') +
         (D.lines ? row(T('Delelinje', 'Line'), '@.field.line', select('@.field.line', H.lines, F.line, lineLabel)) : '') + (D.n ? range(T('Antal', 'Number'), '@.field.n', F.n, D.n[0], D.n[1], 1) : '') + (F.div === 'plain' ? '' : freeRows(F, 'felt', '@.field.', 100, true)) + `<h3>${T('Inddeling', 'Division')}</h3>` + divs(),
-      ords: () => (ords() || none(T('Heroldsbilleder er store, enkle former som bjælker, kors og sparrer. Vælg en herunder.', 'Ordinaries are large, simple shapes such as fesses, crosses and chevrons. Choose one below.'))) + (c.ords.length < 4 ? `<h3>${T('Tilføj', 'Add')}</h3><div class="tiles">` + Object.keys(H.ordinaries).filter(k => !c.ords.some(o => o.id === k)).map(k => `<button data-act="addord" data-id="${k}">${mini(x => x.ords.push(M.ord(k, 'or')))}${cap(H.noun(H.ordinaries[k], 1))}</button>`).join('') + '</div>' : ''),
-      charges: () => (charges() || none(T('Der er ingen figurer endnu.', 'There are no charges yet.'))) + `<div class="bar"><button class="primary" data-act="addcharge"${full}>${T('Tilføj figur', 'Add charge')}</button><button data-act="importsvg"${full}>${T('Importér egen SVG', 'Import your own SVG')}</button></div>${full ? none(T('Der kan højst være seks slags figurer.', 'There can be at most six kinds of charges.')) : ''}`
+      ords: () => (c.ords.length ? list('ords', ords()) : none(T('Heroldsbilleder er store, enkle former som bjælker, kors og sparrer. Vælg en herunder.', 'Ordinaries are large, simple shapes such as fesses, crosses and chevrons. Choose one below.'))) + (c.ords.length < 4 ? `<h3>${T('Tilføj', 'Add')}</h3><div class="tiles">` + Object.keys(H.ordinaries).filter(k => !c.ords.some(o => o.id === k)).map(k => `<button data-act="addord" data-id="${k}">${mini(x => x.ords.push(M.ord(k, 'or')))}${cap(H.noun(H.ordinaries[k], 1))}</button>`).join('') + '</div>' : ''),
+      charges: () => (c.charges.length ? list('charges', charges()) : none(T('Der er ingen figurer endnu.', 'There are no charges yet.'))) + `<div class="bar"><button class="primary" data-act="addcharge"${full}>${T('Tilføj figur', 'Add charge')}</button><button data-act="importsvg"${full}>${T('Importér egen SVG', 'Import your own SVG')}</button></div>${full ? none(T('Der kan højst være seks slags figurer.', 'There can be at most six kinds of charges.')) : ''}`
     };
     $('left').innerHTML = `<div id="lhead">${tabs}${partBar(d)}</div>${inShield() ? `<div id="closeup" class="closeup">${closeUp(d)}</div>` : ''}<div class="tabpage">${pages[ui.tab]()}</div>`;
   }
@@ -494,6 +493,7 @@
   /* ---------- Events ---------- */
   function closeExport() { const m = $('export'); if (m.contains(document.activeElement)) m.querySelector('summary').focus(); m.open = false; }
   document.addEventListener('click', e => {
+    if (sorted) return; // the click that ends a drag in the list of ordinaries or charges
     ['uicolour', 'controls'].forEach(id => { if (!e.target.closest('#' + id)) $(id).open = false; });
     if ($('export').open && (!e.target.closest('#export') || e.target.closest('#export button'))) closeExport();
     if (e.target.closest('#preview')) return clickPreview(e.target, e);
@@ -519,7 +519,6 @@
     const t = e.target, s = t.dataset;
     if (isSlider(t)) { if (t.value === '') draw(); else { edit(d => applySlider(d, t)); } }
     else if (s.color) edit(d => setPath(d, s.color, t.value.toLowerCase()));
-    else if (s.layer) edit((d, c) => R.moveLayer(c, +s.layer, +t.value - R.layers(c).indexOf(+s.layer)));
     else if (s.copy) { ui.copy[part() + '.' + s.copy] = t.value === '' ? null : +t.value; keepFocus(drawLeft); }
     else if (s.display) { display = S.display(Object.assign({}, display, { [s.display]: valueOf(t) }), display); S.saveDisplay(display); views[ui.view](); }
     else if (s.set) edit(d => setPath(d, s.set, valueOf(t)));
@@ -654,8 +653,40 @@
     e.preventDefault(); const k = e.shiftKey ? 10 : 1; nudge(grab(g.dataset.el), v[0] * k, v[1] * k);
   });
 
+  /* ---------- Drag the ordinaries or charges in the list to change their layers ---------- */
+  // While dragging, all items are folded so they are equally tall, and the others make room for the one being moved
+  let sort = null, sorted = false; const left = $('left');
+  function startSort() {
+    const s = sort, box = s.list.getBoundingClientRect(); s.on = true; s.grab = Math.min(s.y - s.item.getBoundingClientRect().top, s.item.firstElementChild.offsetHeight); s.scroll = left.scrollTop;
+    s.list.classList.add('sorting'); s.item.classList.add('lifted'); s.items = [...s.list.children]; s.from = s.to = s.items.indexOf(s.item);
+    const top = s.list.getBoundingClientRect().top; s.tops = s.items.map(x => x.getBoundingClientRect().top - top); s.step = s.tops[1] - s.tops[0];
+    s.list.style.minHeight = box.height + 'px'; // otherwise the panel would scroll when an open item is folded
+    s.list.setPointerCapture(s.id);
+  }
+  function moveSort(y) {
+    const s = sort, last = s.items.length - 1, at = Math.max(s.tops[0], Math.min(s.tops[last], y - s.grab - s.list.getBoundingClientRect().top)); s.to = Math.round((at - s.tops[0]) / s.step);
+    s.items.forEach((x, k) => { const by = k === s.from ? at - s.tops[k] : k > s.from && k <= s.to ? -s.step : k < s.from && k >= s.to ? s.step : 0; x.style.transform = by ? `translateY(${by}px)` : ''; });
+  }
+  function endSort(keep) {
+    const s = sort; sort = null; if (!s || !s.on) return; sorted = true; setTimeout(() => { sorted = false; });
+    if (keep && s.to !== s.from && s.list.isConnected) edit((d, c) => R.moveLayer(c, s.i, s.from - s.to, ui.tab)); else draw(); // the list runs from top to bottom, the layers from bottom to top
+    left.scrollTop = s.scroll; const b = $('valg-' + s.i); if (b) { b.focus({ preventScroll: true }); if (keep) b.scrollIntoView({ block: 'nearest' }); }
+  }
+  left.addEventListener('pointerdown', e => {
+    const b = e.target.closest('.sorts .ihead'); if (!b || e.button !== 0 || sort) return;
+    if (e.pointerType === 'touch' && !e.target.closest('.grip')) return; // the rest of the bar still scrolls the page
+    sort = { id: e.pointerId, y: e.clientY, i: +b.dataset.i, item: b.parentElement, list: b.closest('.sorts'), on: false };
+  });
+  document.addEventListener('pointermove', e => {
+    if (!sort || e.pointerId !== sort.id) return; if (!(e.buttons & 1) || !sort.list.isConnected) return endSort(false);
+    if (!sort.on) { if (Math.abs(e.clientY - sort.y) < 5) return; startSort(); } moveSort(e.clientY);
+  });
+  document.addEventListener('pointerup', e => { if (sort && e.pointerId === sort.id) endSort(true); });
+  document.addEventListener('pointercancel', e => { if (sort && e.pointerId === sort.id) endSort(false); });
+
   document.addEventListener('toggle', e => { const s = e.target.dataset && e.target.dataset.sec; if (s) ui.open[s] = e.target.open; }, true);
   document.addEventListener('keydown', e => {
+    if (sort && sort.on) { e.preventDefault(); if (e.key === 'Escape') endSort(false); return; } // nothing else may change the list meanwhile
     const menu = e.key === 'Escape' && ['uicolour', 'controls'].map($).find(m => m.open); if (menu) { menu.open = false; return menu.querySelector('summary').focus(); }
     if (e.key === 'Escape' && $('export').open) return closeExport();
     if (e.key === 'Escape' && drag && drag.on) return cancelDrag();

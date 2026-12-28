@@ -665,13 +665,16 @@ H.render = (function () {
   /* ---------- Layers ---------- */
   // The charges from bottom to top. Without chosen layers (z) they follow the placement and then the list.
   const PLACE = ['field', 'ord', 'chief', 'over', 'mark'], isSemy = c => c.arr === 'semy' && c.place !== 'mark';
-  function layers(coat) {
+  // The ordinaries (kind 'ords') have layers of their own: normally the central ones, then those along the edges, then the label.
+  const ordStage = o => H.ordinaries[o.id].central ? 0 : o.id === 'label' ? 2 : 1;
+  function layers(coat, kind) {
+    if (kind === 'ords') { const own = coat.ords.some(o => Number.isFinite(o.z)), z = o => !own ? 0 : Number.isFinite(o.z) ? o.z : 1000; return coat.ords.map((o, i) => i).sort((a, b) => { const p = coat.ords[a], q = coat.ords[b]; return z(p) - z(q) || ordStage(p) - ordStage(q) || a - b; }); }
     const set = coat.charges.some(c => c.z !== null && c.z !== undefined), rank = c => isSemy(c) ? -1 : PLACE.indexOf(c.place), z = c => !set ? 0 : c.z === null || c.z === undefined ? 1000 : c.z;
     return coat.charges.map((c, i) => i).sort((a, b) => { const p = coat.charges[a], q = coat.charges[b]; return z(p) - z(q) || rank(p) - rank(q) || a - b; });
   }
-  function moveLayer(coat, i, by) {
-    const o = layers(coat), at = o.indexOf(i), to = Math.max(0, Math.min(o.length - 1, at + by)); o.splice(at, 1); o.splice(to, 0, i);
-    o.forEach((k, z) => { coat.charges[k].z = z; });
+  function moveLayer(coat, i, by, kind) {
+    const o = layers(coat, kind), at = o.indexOf(i), to = Math.max(0, Math.min(o.length - 1, at + by)); o.splice(at, 1); o.splice(to, 0, i);
+    o.forEach((k, z) => { coat[kind || 'charges'][k].z = z; });
   }
 
   /* ---------- Grid ---------- */
@@ -726,12 +729,11 @@ H.render = (function () {
       if (P.log) { const D = ch.id === 'custom' ? { w: 100, h: 100 } : H.charges[ch.id], q = fr.k || 1; cs.forEach((c, i) => { const p = !semy && ch.pos && ch.pos[i] || [0, 0], k = Math.min(c.w / D.w, c.h / D.h) * 0.94 * (D.fit || 1) * ch.scale;
         P.log.push({ kind: 'charge', charge: ch, coat, at: P.at, fr, x: c.x + (ch.dx + p[0]) / 200 * fr.w * q, y: c.y + (ch.dy + p[1]) / 200 * fr.h * q, w: D.w * k, h: D.h * k, rot: (c.rot || 0) + (ch.rot || 0) }); }); return ''; }
       const all = cs.map((c, i) => { const p = !semy && ch.pos && ch.pos[i] || [0, 0], s = stamp(ch, coat, P, c, fr); return semy ? s : handle(P, fr, `charges.${at}.${i}`, name + (ch.n > 1 ? ' ' + (i + 1) : ''), p[0], p[1], s); }).join(''); return semy ? pickable(P, fr, 'charges.' + at, all) : all; };
-    const ords = test => coat.ords.filter(o => test(o) && (!P.homes || o.inner)).map( // when measuring, only the arms inside an inescutcheon matter
+    const ords = os => os.filter(o => !P.homes || o.inner).map( // when measuring, only the arms inside an inescutcheon matter
 o => !o.free || !movable(o) ? pickable(P, fr, 'ords.' + coat.ords.indexOf(o), drawOrd(o, fr, P, `${fr.key}/${coat.ords.indexOf(o)}/`)) : handle(P, fr, 'ords.' + coat.ords.indexOf(o), H.noun(H.ordinaries[o.id], 1), o.dx || 0, o.dy || 0, drawOrd(o, fr, P, `${fr.key}/${coat.ords.indexOf(o)}/`))).join('');
-    const central = o => H.ordinaries[o.id].central;
-    // Ordinaries are drawn just before the first charge that must lie on top of them
-    const todo = [central, o => !central(o) && o.id !== 'label', o => o.id === 'label'], STAGE = { field: 1, ord: 1, chief: 2, over: 2, mark: 3 }; let out = '', done = 0;
-    const upTo = n => { while (done < n) out += ords(todo[done++]); };
+    // Ordinaries are drawn just before the first charge that must lie on top of them, together with any layers below them
+    const todo = layers(coat, 'ords').map(i => coat.ords[i]), STAGE = { field: 1, ord: 1, chief: 2, over: 2, mark: 3 }; let out = '', done = 0;
+    const upTo = n => { let end = todo.length; while (end > done && ordStage(todo[end - 1]) >= n) end--; out += ords(todo.slice(done, end)); done = end; };
     layers(coat).forEach(i => { const c = coat.charges[i]; upTo(isSemy(c) ? 0 : STAGE[c.place]); out += put(c); });
     upTo(3); return out + (P.grid && isActive(P, fr0.key) ? gridSvg(fr0) : '');
   }

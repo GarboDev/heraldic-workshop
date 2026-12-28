@@ -21,6 +21,7 @@ The program starts in English. Danish can be selected at the top right.
 - **Move charges** with the mouse or arrow keys, with snap-to-grid and undo/redo
 - **Duplicate a charge** with its colours and settings
 - **Move several at once:** Shift-click them, drag a box around them, double-click for all copies of a charge, or press Ctrl+A
+- **Change the layers** by dragging the ordinaries or charges in their lists; the first one is on top
 - **Remove what is selected** with the Delete key
 
 ### Heraldic guidance
