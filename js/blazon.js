@@ -59,6 +59,13 @@ H.blazon = (function () {
   }
   function list(xs, l) { return xs.length < 2 ? xs.join('') : xs.slice(0, -1).join(', ') + (l === 'da' ? ' og ' : ' and ') + xs[xs.length - 1]; }
 
+  // Single charges that are alike are counted together: four furisons turned each their own way are still "four furisons"
+  function together(xs) {
+    const like = x => JSON.stringify([x.id, x.t, x.accent, x.parts, x.flip]), one = x => x.n === 1 && x.id !== 'custom' && !onto.has(x), r = [];
+    xs.forEach(x => { const i = one(x) ? r.findIndex(y => y.one && y.n < 12 && like(y) === like(x)) : -1; if (i < 0) r.push(one(x) ? Object.assign({}, x, { one: true }) : x); else r[i] = Object.assign({}, r[i], { n: r[i].n + 1, arr: 'auto' }); });
+    return r;
+  }
+
   function coatText(c, l, key) {
     const F = c.field, D = H.divisions[F.div], da = l === 'da', parts = [];
     let head, striped = null;
@@ -75,7 +82,7 @@ H.blazon = (function () {
     const semy = c.charges.filter(x => x.arr === 'semy' && x.place !== 'mark'), rest = c.charges.filter(x => !semy.includes(x)), main = M.centralOrd(c), chief = c.ords.find(o => o.id === 'chief');
     if (semy.length) head += (da ? ' overstrøet med ' : ', semy of ') + list(semy.map(x => chargeText(x, l, c)), l);
     if (striped) parts.push(striped);
-    const at = p => rest.filter(x => x.place === p), T = xs => list(xs.map(x => chargeText(x, l, c)), l);
+    const at = p => rest.filter(x => x.place === p), T = xs => list(together(xs).map(x => chargeText(x, l, c)), l);
     let field = at('field'), onOrd = at('ord'), onChief = at('chief'), over = at('over');
     if (!main) { field = field.concat(onOrd); onOrd = []; }
     if (!chief) { field = field.concat(onChief); onChief = []; }

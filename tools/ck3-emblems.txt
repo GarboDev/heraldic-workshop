@@ -3,7 +3,7 @@
 # "@90" after a charge: the emblem must be turned 90 degrees clockwise to stand like ours.
 # "!" after the emblem: its first and second colours are swapped, because the main part of the drawing has the second colour.
 
-lion_rampant: lion lionplain lionshaggy lionslender lionplumed ~lion17 ~lionsalient ~lionsejanterect ~lionnowed
+lion_rampant: lion lionplain lionshaggy lionslender lionplumed ~lion17 ~lionsalient ~lionsejanterect ~lionnowed ~lionholding
 lion_rampant_forked: lionqueue
 lion_rampant_crown: lionrampc
 lion_rampant_crown_forked: lionbohemia lionbohemiac
@@ -19,7 +19,7 @@ bear_passant: bear
 bear_rampant: bearramp
 bear_head: bearhead
 wolf_passant: wolf ~fox
-wolf: wolframp ~tyger
+wolf: wolframp ~tyger ~wolfdemi
 wolf_head: wolfhead ~doghead ~foxmask
 boar_passant: boar
 boar_passant_02: ~boarramp
@@ -51,7 +51,7 @@ frog: frog
 panther: panther panthermodern panthersteyr pantherlandhaus
 tiger: ~leopardstat
 religion_custom_faith_9: ~cat
-eagle: eagle eagle17 eagle19 eagle21 eagle13 eagle14 eagle23 ~eaglespread ~eagleslim ~eaglewide ~eagletirol ~eaglezurich ~eagleswept ~eaglefleur ~eaglestat ~eaglejohn ~eaglechild ~frauenadler
+eagle: eagle eagle17 eagle19 eagle21 eagle13 eagle14 eagle23 ~eaglespread ~eagleslim ~eaglewide ~eagletirol ~eaglezurich ~eagleswept ~eaglefleur ~eaglestat ~eaglejohn ~eaglechild ~frauenadler ~eagledemi
 eagle_crown: eaglepolandc eaglec
 eagle_small: eagle_k
 eagle_double: eagle2 eagleimperial eagle2_k eagle2rays eagle2berry ~eagle3
@@ -59,7 +59,7 @@ byzantine_eagle: ~eaglerising ~eaglerisingj ~harpy
 eagle_head: eaglehead eagleheadc eagleheadt
 eagle_claw: eagleleg eaglelegfish
 falcon: falcon ~poppinjay ~chough
-norse_raven: ~raven
+norse_raven: ~raven ~ravenring
 owl: owl
 martlet: martlet martlet_s ~swallow
 cockerel: cock ~cockhead
@@ -92,7 +92,7 @@ demi_vol: wing
 bear_claw: ~lionjambe
 manx_triskele: triskelion
 
-fleur: lily lily_s ~lilynavarre ~lilybergs ~lilybeyeren ~lilytudor ~lilyscheibler ~lilygorrevod ~lilyscroll ~lilybara ~gardenlily
+fleur: lily lily_s lilynavarre ~lilybergs ~lilybeyeren ~lilytudor ~lilyscheibler ~lilygorrevod ~lilyscroll ~lilybara ~gardenlily
 fleur_florence: lilyflorence lilymilan
 flower: rose rose_s ~roseslip ~marigold ~gillyflower ~poppy
 kamon_chrysanthemum: ~columbine
@@ -135,7 +135,7 @@ tower_and_wall: ~gate
 column: column
 portcullis: portcullis
 rook: rook
-crown: crown crownpearl crownrose crownoak crownroyal ~crownmural ~crownvallary ~crownlow
+crown: crown crownflat crownpearl crownrose crownoak crownroyal ~crownmural ~crownvallary ~crownlow
 crown_small: crownantique crownrays
 key: key
 ship_lymphad: ship ship_s
@@ -183,7 +183,7 @@ ermine_spot: erminespot
 caltrop: caltrop
 fret_01: fret
 endless_knot_square: ~knotstafford ~knotbourchier ~knotbowen
-mount: sixmount
+mount: sixmount ~trimount
 lozenge: lozenge
 mascle: mascle
 circle: roundel

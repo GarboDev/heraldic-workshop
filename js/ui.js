@@ -318,9 +318,23 @@
       ${only ? `<p class="remind">${only === 1 ? T('1 design findes kun i denne browser.', '1 design exists only in this browser.') : T(`${only} designs findes kun i denne browser.`, `${only} designs exist only in this browser.`)} ${T('Biblioteket kan forsvinde, hvis browserens data ryddes, og Safari kan selv slette det, hvis du ikke bruger siden i en uge. Vælg "Eksportér alle (JSON)" for at tage en kopi.', 'The library can be lost if the browser data is cleared, and Safari may delete it by itself if you do not use the page for a week. Choose "Export all (JSON)" to make a copy.')}</p>` : ''}${folderHtml()}<div class="bar"><button data-act="importjson">${T('Importér JSON', 'Import JSON')}</button>${any ? `<button data-act="libjson"${only ? ' class="primary"' : ''}>${T('Eksportér alle (JSON)', 'Export all (JSON)')}</button>` : ''}${xs.length ? `<button data-act="sheet" data-src="lib">${T('Eksportér ark (PNG)', 'Export sheet (PNG)')}</button><button data-act="sheetsvg">${T('Eksportér ark (SVG)', 'Export sheet (SVG)')}</button>` : ''}</div>` +
       (xs.length ? `<div class="cards">${xs.map(x => card(x.design, `<button class="small primary" data-act="open" data-src="lib" data-id="${esc(x.id)}">${T('Åbn', 'Open')}</button><button class="small" data-act="dellib" data-id="${esc(x.id)}">${T('Slet', 'Delete')}</button>`)).join('')}</div>` : any || st.broken ? '' : `<p class="muted" style="margin-top:20px">${T('Biblioteket er tomt. Vælg "Gem i bibliotek" i værkstedet for at lægge et design her.', 'The library is empty. Choose "Save to library" in the workshop to put a design here.')}</p>`), null);
   }
+  // The groups are listed on the left (in a dropdown on small screens), and the one being read is marked
   function drawEx() {
-    fill('examples', `<h2>${T('Historiske eksempler', 'Historical examples')}</h2><p>${T('Kendte våben, tegnet så tæt på forlægget som programmets figurer tillader. Teksten nævner, hvad der afviger. Åbn et for at bruge det som udgangspunkt eller se, hvad reglerne siger om det.', "Well-known arms, drawn as close to the original as the program's charges allow. The text mentions what differs. Open one to use it as a starting point or to see what the rules say about it.")}</p>${[...new Set(H.examples.map(e => e.group))].map(g => `<h3>${esc(tr(g))}</h3><div class="cards">${H.examples.map((e, i) => e.group !== g ? '' : card(example(i), `<button class="small primary" data-act="open" data-src="ex" data-i="${i}">${T('Åbn', 'Open')}</button>`, `${esc(tr(e.note))}<br><span class="muted">${esc(H.periods[e.design.period].short)}</span>`)).join('')}</div>`).join('')}`, null);
+    const groups = [...new Set(H.examples.map(e => e.group))], label = T('Spring til', 'Jump to'), count = g => H.examples.filter(e => e.group === g).length;
+    fill('examples', `<h2>${T('Historiske eksempler', 'Historical examples')}</h2><p>${T('Kendte våben, tegnet så tæt på forlægget som programmets figurer tillader. Teksten nævner, hvad der afviger. Åbn et for at bruge det som udgangspunkt eller se, hvad reglerne siger om det.', "Well-known arms, drawn as close to the original as the program's charges allow. The text mentions what differs. Open one to use it as a starting point or to see what the rules say about it.")}</p>
+      <select class="narrow" data-exgroup aria-label="${label}">${groups.map((g, k) => `<option value="${k}">${esc(tr(g))} (${count(g)})</option>`).join('')}</select>
+      <div class="reader"><div class="toc wide" role="navigation" aria-label="${label}"><h3>${label}</h3>${groups.map((g, k) => `<button data-act="exgroup" data-i="${k}"><span>${esc(tr(g))}</span><span class="muted">${count(g)}</span></button>`).join('')}</div>
+      <div class="groups">${groups.map((g, k) => `<h3 id="exg-${k}" tabindex="-1">${esc(tr(g))}</h3><div class="cards">${H.examples.map((e, i) => e.group !== g ? '' : card(example(i), `<button class="small primary" data-act="open" data-src="ex" data-i="${i}">${T('Åbn', 'Open')}</button>`, `${esc(tr(e.note))}<br><span class="muted">${esc(H.periods[e.design.period].short)}</span>`)).join('')}</div>`).join('')}</div></div>`, null);
+    markGroup();
   }
+  function markGroup() {
+    const hs = [...document.querySelectorAll('#examples .groups > h3')], end = innerHeight + scrollY >= document.documentElement.scrollHeight - 2 && scrollY > 0;
+    const at = end ? hs.length - 1 : Math.max(0, hs.filter(h => h.getBoundingClientRect().top < 120).length - 1);
+    document.querySelectorAll('#examples .toc button').forEach((b, k) => { if (k === at) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+    document.querySelector('#examples [data-exgroup]').value = at;
+  }
+  function goGroup(k) { const h = $('exg-' + k); h.scrollIntoView(); h.focus({ preventScroll: true }); markGroup(); }
+  window.addEventListener('scroll', () => { if (ui.view === 'examples' && $('exg-0')) markGroup(); }, { passive: true });
   /* ---------- About heraldry: a list of articles and the one being read. The texts are in js/data/guide.js ---------- */
   const guideName = a => a.region ? tr(H.regions[a.id].da) : T(...a.name);
   function guideBlock([kind, ...x]) {
@@ -451,7 +465,7 @@
     newinner(b) { const i = +b.dataset.i, key = part(); edit((d, c) => { c.ords[i].inner = { coat: M.coat(c.ords[i].t), quarter: null, join: 'pale' }; }); openInner(i, key); draw(); toParts(); },
     editinner(b) { openInner(+b.dataset.i, part()); draw(); toParts(); },
     delinner(b) { ui.stash = {}; edit((d, c) => { delete c.ords[+b.dataset.i].inner; }); },
-    guide(b) { readGuide(b.dataset.id); },
+    guide(b) { readGuide(b.dataset.id); }, exgroup(b) { goGroup(b.dataset.i); },
     genregion(b) { ui.gen.region = b.dataset.id; ui.gen.locks = {}; show('generator'); runGen(true); },
     gen() { runGen(true); }, regen() { runGen(false); },
     family() { const base = cur(), seed = Math.random().toString(36).slice(2, 8), g = ui.gen; g.fill = false; g.make = () => { const f = H.family(base, 8, seed); g.results = f.map(x => x.design); g.notes = f.map(x => x.how); }; g.make(); drawGen(); },
@@ -511,7 +525,7 @@
     else if (s.display) { display = S.display(Object.assign({}, display, { [s.display]: valueOf(t) }), display); S.saveDisplay(display); views[ui.view](); }
     else if (s.set) edit(d => setPath(d, s.set, valueOf(t)));
     else if (s.act === 'compony') acts.compony(t); else if (s.act === 'crest') acts.crest(t);
-    else if ('guide' in s) readGuide(t.value);
+    else if ('guide' in s) readGuide(t.value); else if ('exgroup' in s) goGroup(t.value);
     else if (s.gen) ui.gen[s.gen] = t.value; else if (s.lock) ui.gen.locks[s.lock] = t.checked;
     else if (t.id === 'theme') { ui.theme = t.value; keepFocus(drawRight); }
     else if (t.id === 'name') { const d = M.clone(cur()); d.name = t.value.trim(); hist.set(d); draw(); }

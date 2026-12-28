@@ -67,7 +67,7 @@ H.credits = [
   { id: "tower", name: "Tower (1)", page: "https://heraldicart.org/tower/#tower", source: "A Complete Guide to Heraldry", artist: "Graham Johnston", license: "CC BY-SA 4.0" },
   { id: "castle", name: "Castle (14)", page: "https://heraldicart.org/castle/#castle-14", source: "Book of Traceable Heraldic Art", artist: "Mathghamhain Ua Ruadháin", license: "CC BY-SA 4.0" },
   { id: "key", name: "Key (11)", page: "https://heraldicart.org/key/#key-11", source: "Book of Traceable Heraldic Art", artist: "Mathghamhain Ua Ruadháin", license: "CC BY-SA 4.0" },
-  { id: "crown", name: "Crown Flory (4)", page: "https://heraldicart.org/crown/#crown-flory-4", source: "Encyclopedia Britannica", artist: "Ukendt", license: "CC BY-SA 4.0" },
+  { id: "crown", name: "Open crown or", page: "https://commons.wikimedia.org/wiki/File:Open_crown_or_-_heraldic.svg", source: "Wikimedia Commons", artist: "Asqueladd og Hogweard", license: "Public domain" },
   { id: "ship", name: "Lymphad with Oars Shipped (1)", page: "https://heraldicart.org/lymphad/#lymphad-with-oars-shipped", source: "A Complete Guide to Heraldry", artist: "Graham Johnston", license: "CC BY-SA 4.0" },
   { id: "drakkar", name: "Drakkar (3)", page: "https://heraldicart.org/drakkar/#drakkar-3", source: "Book of Traceable Heraldic Art", artist: "Mathghamhain Ua Ruadháin", license: "CC BY-SA 4.0" },
   { id: "escallop", name: "Escallop (1)", page: "https://heraldicart.org/escallop/#escallop", source: "A Complete Guide to Heraldry", artist: "Graham Johnston", license: "CC BY-SA 4.0" },
@@ -447,7 +447,14 @@ H.credits = [
   { id: "lionplong", name: "Heraldique meuble lion passant", page: "https://commons.wikimedia.org/wiki/File:Heraldique_meuble_lion_passant.svg", source: "Wikimedia Commons", artist: "S@m og Rinaldum", license: "CC BY-SA 3.0" },
   { id: "panthermodern", name: "CoA Styria Duchy", page: "https://commons.wikimedia.org/wiki/File:CoA_Styria_Duchy.svg", source: "Wikimedia Commons", artist: "Nomadic1", license: "CC BY-SA 4.0" },
   { id: "panthersteyr", name: "AUT Steyr COA", page: "https://commons.wikimedia.org/wiki/File:AUT_Steyr_COA.svg", source: "Wikimedia Commons", artist: "Ukendt", license: "Public domain" },
-  { id: "pantherlandhaus", name: "Steiermark CoA Landhaushof Portal", page: "https://commons.wikimedia.org/wiki/File:Steiermark-CoA-Landhaushof-Portal-vectorization-plain.svg", source: "Wikimedia Commons", artist: "Andro124", license: "Public domain" }
+  { id: "pantherlandhaus", name: "Steiermark CoA Landhaushof Portal", page: "https://commons.wikimedia.org/wiki/File:Steiermark-CoA-Landhaushof-Portal-vectorization-plain.svg", source: "Wikimedia Commons", artist: "Andro124", license: "Public domain" },
+  { id: "ravenring", name: "Flag of Hunyadi János (raven)", page: "https://commons.wikimedia.org/wiki/File:Flag_of_Hunyadi_J%C3%A1nos.svg", source: "Wikimedia Commons", artist: "Madboy74, Oppashi", license: "CC BY-SA 4.0" },
+  { id: "lionholding", name: "Flag of Hunyadi János (lion)", page: "https://commons.wikimedia.org/wiki/File:Flag_of_Hunyadi_J%C3%A1nos.svg", source: "Wikimedia Commons", artist: "Madboy74, Oppashi", license: "CC BY-SA 4.0" },
+  { id: "wolfdemi", name: "Coa Hungary Family Szapolyai", page: "https://commons.wikimedia.org/wiki/File:Coa_Hungary_Family_Szapolyai.svg", source: "Wikimedia Commons", artist: "Madboy74", license: "Public domain" },
+  { id: "eagledemi", name: "Coat of arms of Transylvania", page: "https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Transylvania.svg", source: "Wikimedia Commons", artist: "Alex:D", license: "Public domain" },
+  { id: "wolfteeth", name: "Wolf's Teeth (6)", page: "https://heraldicart.org/wolfs-teeth/#wolfs-teeth-6", source: "Seal of Christophorus Báthory", artist: "Mathghamhain Ua Ruadháin", license: "CC BY-SA 4.0" },
+  { id: "trimount", name: "Trimount Couped (1)", page: "https://heraldicart.org/mount/#trimount-couped", source: "Book of Traceable Heraldic Art", artist: "Mathghamhain Ua Ruadháin", license: "CC BY-SA 4.0" },
+  { id: "crownflat", name: "Korona heraldyczna", page: "https://commons.wikimedia.org/wiki/File:Korona_heraldyczna.svg", source: "Wikimedia Commons", artist: "爪丹了", license: "CC0" }
 ];
 H.licenseUrl = 'https://creativecommons.org/licenses/by-sa/4.0/';
 // Link to a CC licence from its name, e.g. CC BY 4.0

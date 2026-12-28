@@ -187,7 +187,7 @@ H.licenseUrl = 'https://creativecommons.org/licenses/by-sa/4.0/';
 H.licenseLink = l => { const m = /^CC (BY(?:-SA)?) ([\d.]+)$/.exec(l); return m ? 'https://creativecommons.org/licenses/' + m[1].toLowerCase() + '/' + m[2] + '/' : ''; };
 // Credits for the charges used in a design. Empty if there are none.
 H.creditText = function (d) {
-  const ids = [...new Set(H.model.keys(d).flatMap(k => H.model.at(d, k).charges.map(x => x.id)))], cs = H.credits.filter(c => ids.includes(c.id));
+  const crest = H.model.crestOf(d), ids = [...new Set(H.model.keys(d).flatMap(k => H.model.at(d, k).charges.map(x => x.id)).concat(crest ? ['helm', crest.id] : []))], cs = H.credits.filter(c => ids.includes(c.id));
   if (!cs.length) return '';
   const uniq = f => [...new Set(cs.map(f).filter(Boolean))], urls = uniq(c => H.licenseLink(c.license));
   return H.T('Figurer: ', 'Charges: ') + cs.map(c => c.name + H.T(' af ', ' by ') + H.trCredit(c.artist) + ' (' + H.trCredit(c.source) + ', ' + c.license + ')').join('; ') + '. Via ' + uniq(c => c.page.includes('wikimedia.org') ? 'Wikimedia Commons' : c.page.includes('openclipart.org') ? 'Openclipart' : c.page.includes('freesvg.org') ? 'Free SVG' : 'heraldicart.org').join(H.T(' og ', ' and ')) + H.T(', ændret.', ', modified.') + (urls.length ? H.T(' Licens: ', ' Licence: ') + urls.join(H.T(' og ', ' and ')) : '');

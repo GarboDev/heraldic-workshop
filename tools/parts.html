@@ -5,7 +5,7 @@
 <script src="../js/data/tinctures.js"></script><script src="../js/data/charges-art.js"></script><script src="../js/data/charges.js"></script><script src="parts-data.js"></script><script src="parts-trace.js"></script>
 <script>
 (async () => {
-  const q = new URLSearchParams(location.search), COL = { eye: '#fff', teeth: '#9ff', tongue: '#e00', beak: '#f0f', legs: '#0a4', claws: '#04f', horn: '#f60', hoof: '#a0f', comb: '#e06', collar: '#0cc', crown: '#f0f', axe: '#0cc' };
+  const q = new URLSearchParams(location.search), COL = { eye: '#fff', teeth: '#9ff', tongue: '#e00', beak: '#f0f', legs: '#0a4', claws: '#04f', horn: '#f60', hoof: '#a0f', comb: '#e06', collar: '#0cc', crown: '#f0f', axe: '#0cc', ring: '#f0f' };
   if (q.get('build')) {
     const L = [], E = [];
     for (const id in H.partSpec) { const b = await Parts.build(id, H.partSpec[id]); L.push(`${id}:${JSON.stringify(Object.assign(b.parts, b.own.length ? { a: b.own } : {}, b.rest !== null && b.rest < 0.02 ? { all: 1 } : {}))}`); E.push(...b.err); }

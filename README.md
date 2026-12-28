@@ -10,7 +10,7 @@ The program starts in English. Danish can be selected at the top right.
 
 ### Design
 - **20 shapes:** shields, flags, banners and emblems
-- **469 charges:** searchable, from lions and eagles to crosses and geometric shapes
+- **476 charges:** searchable, from lions and eagles to crosses and geometric shapes
 - **18 field divisions, 18 ordinaries and 13 line styles**
 - **Helm and crest** above the shield, with torse and mantling
 - **Classic tinctures and free colours**, with three palettes
@@ -32,7 +32,7 @@ The program starts in English. Danish can be selected at the top right.
 ### Inspiration
 - **Random generator** with themes, complexity levels, locked parts and repeatable seeds
 - **Family series:** create variations of your arms for sons, daughters and distant branches, following the customs of the region
-- **87 historical examples** to open and build on
+- **95 historical examples** to open and build on
 - **About heraldry:** illustrated articles on heraldry in general and the customs of each region, with sources
 
 ### Save and export
@@ -63,7 +63,7 @@ Your designs are stored in the browser you use and are not uploaded anywhere. Th
 
 The program code is released under the [MIT License](LICENSE).
 
-The charges are **not** covered by the MIT License. They come from the [Book of Traceable Heraldic Art](https://heraldicart.org/), [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:SVG_coat_of_arms_elements), [Openclipart](https://openclipart.org/) and [Free SVG](https://freesvg.org/), and have been modified here: the colours can be changed, and the lines are simplified. Each charge keeps its own licence: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) or public domain. The artist, source and licence of each charge are listed under "Sources" in the program and in [js/data/credits.js](js/data/credits.js).
+The charges are **not** covered by the MIT License. They come from the [Book of Traceable Heraldic Art](https://heraldicart.org/), [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:SVG_coat_of_arms_elements), [Openclipart](https://openclipart.org/) and [Free SVG](https://freesvg.org/), and have been modified here: the colours can be changed, and the lines are simplified. Each charge keeps its own licence: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), [CC0](https://creativecommons.org/publicdomain/zero/1.0/) or public domain. The artist, source and licence of each charge are listed under "Sources" in the program and in [js/data/credits.js](js/data/credits.js).
 
 If you share arms with a CC BY-SA charge, you must credit the source and share the image under the same licence. With CC BY you only need to give credit. The credit text is shown below your arms in the workshop.
 

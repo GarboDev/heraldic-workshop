@@ -107,7 +107,8 @@ H.rules = (function () {
       c.charges.forEach((x, i) => {
         const u = under(x, c, c.charges[on[i]]), k = clash(x.t, u.t);
         if (x.keep && x.id === 'custom' || role[i]) return;
-        verdict('charge', x.place === 'mark' && k !== 'same' ? null : k, x.t, u.t, chName(x), u.name, x.place === 'mark', (n, t) => { n.charges[i].t = t; });
+        const mount = x.t === 'vert' && ['trimount', 'sixmount'].includes(x.id); // a green mount is the ground, and is judged as mildly as a base
+        verdict('charge', x.place === 'mark' && k !== 'same' ? null : k, x.t, u.t, chName(x), u.name, x.place === 'mark' || mount, (n, t) => { n.charges[i].t = t; });
         if (x.place === 'ord' && main && main.n > 1) add('ord-room', 2, name + T('Ingen plads til figurerne', 'No room for the charges'), T(`Figurer kan kun stå på en enkelt ${ordName(main)}, ikke på flere smalle.`, `Charges can only be placed on a single ${ordName(main)}, not on several narrow ones.`), () => [{ label: T('Brug kun én', 'Use only one'), design: change(d, n => { M.centralOrd(M.at(n, key)).n = 1; }) }], T('Kun plads på en enkelt, bred', 'Only fits on a single, wide one'));
         if (x.n > 9 && x.arr !== 'semy') add('many', 1, name + T('Mange små figurer', 'Many small charges'), x.n + T(' figurer bliver små og svære at tælle på afstand.', ' charges become small and hard to count from a distance.'), () => [{ label: T('Strø dem over feltet', 'Strew them over the field'), design: change(d, n => { M.at(n, key).charges[i].arr = 'semy'; }) }], T('Svære at se på afstand', 'Hard to see from a distance'));
       });

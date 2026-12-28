@@ -2,7 +2,7 @@
 # Same format as ck3-emblems.txt, but the names are without ps_ and .dds. Charges that are not listed here use the game's own emblem from ck3-emblems.txt.
 # "+name" after a charge: a second emblem laid exactly on top of the first, in the colour of the details.
 
-lion_ramp: lion lionplain lionshaggy lionslender lionplumed ~lion17 ~lionsejanterect ~lionnowed
+lion_ramp: lion lionplain lionshaggy lionslender lionplumed ~lion17 ~lionsejanterect ~lionnowed ~lionholding
 lion_salient: lionsalient
 lion_ramp_qf: lionqueue
 lion_ramp_cr: lionrampc
@@ -23,7 +23,7 @@ bestiary_bear_passant: bear
 bestiary_bear_ramp: bearramp
 bestiary_bear_head: bearhead
 bestiary_wolf_passant: wolf ~fox
-bestiary_wolf_ramp: wolframp
+bestiary_wolf_ramp: wolframp ~wolfdemi
 bestiary_wolf_head: wolfhead ~foxmask ~doghead
 bestiary_fox_rampant: ~enfield
 bestiary_tiger: tyger
@@ -64,7 +64,7 @@ bestiary_lynx: ~lynx
 bestiary_cat: ~cat
 bestiary_panther: panther panthermodern panthersteyr pantherlandhaus
 small_charge_marten: ~otter
-eagle: eagle eagle17+special_eagle_crescent eagle19 eagle21 eagle13 eagle14 eagle23 eagle_k ~eaglespread ~eagleslim ~eaglewide ~eagletirol ~eaglezurich ~eagleswept ~eaglefleur
+eagle: eagle eagle17+special_eagle_crescent eagle19 eagle21 eagle13 eagle14 eagle23 eagle_k ~eaglespread ~eagleslim ~eaglewide ~eagletirol ~eaglezurich ~eagleswept ~eaglefleur ~eagledemi
 eagle_cr: eaglepolandc eaglec
 eagle_double: eagle2 eagleimperial eagle2_k eagle2rays eagle2berry ~eagle3
 eagle_rising: eaglerising eaglerisingj ~eaglestat ~eaglejohn ~eaglechild
@@ -73,7 +73,7 @@ bestiary_harpy_simple: harpy
 bestiary_eagle_head: eaglehead eagleheadc eagleheadt
 bestiary_falcon: falcon
 bestiary_bird_popinjay: poppinjay
-bestiary_raven: raven
+bestiary_raven: raven ~ravenring
 small_charge_bird_crow: chough
 small_charge_martlet: martlet martlet_s ~swallow
 bestiary_owl: owl
@@ -116,7 +116,7 @@ charge_wing_demi_vol: wing
 charge_gamb_bear_bend: ~lionjambe
 charge_triskele: triskelion
 
-charge_fleur_de_lis: lily lily_s ~lilynavarre ~lilybergs ~lilytudor ~lilygorrevod ~lilybara
+charge_fleur_de_lis: lily lily_s lilynavarre ~lilybergs ~lilytudor ~lilygorrevod ~lilybara
 charge_fleur_de_lis_florence: lilyflorence lilymilan
 charge_fleur_lis_ornate_german: ~lilybeyeren ~lilyscheibler ~lilyscroll
 charge_flower_stemmed: ~gardenlily
@@ -161,7 +161,7 @@ charge_architecture_bridge: ~bridge
 charge_architecture_church: church
 charge_column: column
 small_charge_chessrook: rook
-small_charge_crown_flory: crown crownrose crownoak ~crownlow
+small_charge_crown_flory: crown crownflat crownrose crownoak ~crownlow
 small_charge_crown_munster: crownantique crownrays ~crownvallary
 small_charge_crown_trefly: crownpearl
 charge_crown_toledo: crownroyal

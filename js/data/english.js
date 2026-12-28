@@ -363,6 +363,7 @@ Guds sendebud|messenger of God
 kamplyst|eagerness for battle
 mod til søs|courage at sea
 kampmod|fighting spirit
+troskab mod kronen|loyalty to the crown
 sandhed|truth
 sejr og berømmelse|victory and fame
 Holsten|Holstein
@@ -520,7 +521,7 @@ dragonseg||The four-legged dragon is distinguished from the wyvern in later Engl
 unicorn||Scotland's supporter in the late Middle Ages.
 cockatrice||A mythical creature with a cock's head and a serpent's tail.
 mermaid||Often shown with a mirror and comb.
-lily||The sign of the French king, but also used by many others.
+lily|fleur-de-lis with shading|A richly hatched drawing by Graham Johnston for A. C. Fox-Davies' treatise of 1909. Does not belong to any particular arms.
 rose||A five-petalled wild rose; famous from Lancaster and York.
 roseslip|rose with stalk|A naturalistic variant of the rose, mostly in later arms.
 seablatt|seeblatt (water-lily leaf)|A water-lily leaf; known from the arms of Denmark, among others, where it was later taken for a heart.
@@ -643,6 +644,12 @@ panther|heraldic panther (Styria)|A mythical creature of the German lands with f
 panthermodern|heraldic panther, modern style (Styria)|The panther as it is drawn in the arms of the state of Styria today.
 panthersteyr|heraldic panther (city of Steyr)|After the arms of the city of Steyr in Upper Austria. The panther is seen on the city's seal from 1304, and Styria is named after the city.
 pantherlandhaus|heraldic panther, angular style (Graz)|After a painting on the gate of the Landhaus in Graz, where the parliament of Styria meets.
+ravenring|raven with a ring in its beak|The sign of the Hunyadi family, after the arms of John Hunyadi from 1453. His son Matthias was given the byname Corvinus after the raven.
+lionholding|lion rampant holding up a crown|From the arms of John Hunyadi. The lion with the crown was added in 1453, because he had guarded the crown of Hungary.
+wolfdemi|demi-wolf|Only the upper half of the animal is seen. After the arms of the Zápolya family, where the wolf rises from a mount.
+eagledemi|demi-eagle|Only the upper half of the bird is seen. After the arms of Transylvania, where the eagle rises from a fess.
+wolfteeth|wolf's teeth|The sign of the Báthory family. The teeth issue from the edge of the shield. After the seal of Kristóf Báthory from 1578.
+trimount||A mount with three tops, usually green and at the foot of the shield. Common in Hungary, Italy and Germany.
 columbine||After a banner of the Care family.
 holly||Used especially in Scotland, by the Irvine family among others.
 laurel||The victor's wreath of antiquity; mostly in later arms.
@@ -743,6 +750,7 @@ eaglec||A common crowned eagle after A. C. Fox-Davies' treatise of 1909.
 serpentc|serpent glissant with mural crown|A serpent on the ground. The mural crown looks like a city wall with battlements.
 crownmural||A crown shaped like a city wall. For the Romans, an honour for the first man over the wall; later placed above the arms of towns.
 crownlow|low crown with flowers, German style|After a German armorial in the state library in Munich (Cgm 8030).
+crownflat|crown with flat base|An open crown with trefoils and a straight lower edge. Does not belong to any particular arms.
 crownpearl||A coronet of rank with balls on its points. The number of balls later showed the rank of nobility.
 crownantique||A crown with pointed rays, also called an Eastern crown.
 crownrose|crown with large and small flowers|An open crown whose points end in flowers. Does not belong to any particular arms.
@@ -750,7 +758,7 @@ crownoak||The oak leaves recall the Roman civic crown, awarded for saving a fell
 crownrays|antique crown with shading|After Jérôme de Bara's French treatise from the 16th century.
 crownvallary|crown vallary (palisade crown)|A crown of pointed stakes. For the Romans, an honour for the first man over the enemy's palisade.
 crownroyal|royal crown with arches|A crown with arches, used by European kings from the 16th century. Drawn in a later style.
-lilynavarre|fleur-de-lis, early French style|After the Armorial de Navarre, a French armorial from the 14th century.
+lilynavarre|fleur-de-lis, early French style|The sign of the French king, but also used by many others. After the Armorial de Navarre, a French armorial from the 14th century.
 lilybergs|fleur-de-lis, Flemish style|After the Bergshammar Armorial, a Flemish book from the 15th century that is now in Sweden.
 lilybeyeren|fleur-de-lis with triangular foot|After the Beyeren Armorial, made in Holland around 1400.
 lilytudor|fleur-de-lis, English style|After an English armorial of the Tudor period.
@@ -981,6 +989,14 @@ Colonna|Colonna|A Roman noble family with canting arms: colonna means column. Th
 Della Rovere|Della Rovere|The family of Popes Sixtus IV and Julius II. Rovere means oak. In their arms the branches are interlaced in a saltire; here the tree is drawn freely.
 Chigi|Chigi|A banking family from Siena, to which Pope Alexander VII belonged. The star has six or eight points in the sources.
 Ungarn, dobbeltkorset|Hungary, the double cross|The double cross is seen on coins of Béla III around 1190 and in a shield on Béla IV's seal before 1241. The green mount below the cross was added later.
+Karl Robert af Anjou|Charles Robert of Anjou|King of Hungary 1308-1342. He combined the stripes of the Árpád kings with the French fleurs-de-lis of his own family, showing his descent from both.
+Ungarn, rigsvåbnet|Hungary, arms of the kingdom|The stripes and the double cross side by side, known from coins of Vladislaus I in the 1440s. The cross stands on a crown and a green mount with three tops.
+János Hunyadi|John Hunyadi|The commander who defeated the Ottomans at Belgrade in 1456. The raven with the gold ring is the family's old arms. In 1453 King Ladislaus V added the red lion with the crown, because Hunyadi had guarded the crown while the king was a child. The black raven on blue breaks the rule of tincture.
+Matthias Corvinus|Matthias Corvinus|John Hunyadi's son, king of Hungary 1458-1490 and from 1469 also elected king of Bohemia. The double cross, the Árpád stripes and the lion of Bohemia stand with the family's raven, corvus in Latin, which gave him his byname. He used several versions; in some the raven is in an inescutcheon.
+Szapolyai|Zápolya|The magnate family of King John I, who was elected after the defeat by the Ottomans at Mohács in 1526. The wolf rises from a green mount with three tops.
+Báthory|Báthory|The family of the princes of Transylvania and of Stephen Báthory, king of Poland 1576-1586. The three wolf's teeth issue from the edge of the shield. A family legend says that they are the teeth of a dragon killed by an ancestor.
+Transsylvanien|Transylvania|The arms of the principality, adopted by the Diet in 1659. The eagle stands for the Hungarian nobility, the sun and moon for the Székelys and the seven towers for the towns of the Saxons. The red fess was added later. The eagle rises from the fess.
+Székelyerne|The Székelys|The people of eastern Transylvania who guarded the border. The sun and moon became their sign in the arms of the principality in 1659. Older arms showed an armoured arm with a sword on red.
 Kroatien|Croatia|The red and white chequers are known from the late 15th century, for example from a painting in Innsbruck from 1495. The number of chequers and the colour of the first one vary.
 Dalmatien|Dalmatia|Three crowned leopards' faces. They stood for the whole Kingdom of Croatia and Dalmatia in the Gelre Armorial from the late 14th century.
 Serbien|Serbia|The white double-headed eagle is associated with the Nemanjić dynasty and Despot Stefan Lazarević. Richental's chronicle of the Council of Constance shows it in gold.

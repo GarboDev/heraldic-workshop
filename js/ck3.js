@@ -11,7 +11,7 @@ H.ck3 = (function () {
   // The game's own names, so the arms match the rest of the game and the colours are marked in its palette
   const NAMES = { or: 'yellow', argent: 'white', gules: 'red', azure: 'blue', sable: 'black', vert: 'green', purpure: 'purple', sanguine: 'red_dark', tenne: 'orange', brown: 'rgb { 138 90 52 }' };
   const colour = t => { const d = H.tin(t); return d.kind === 'free' ? `rgb { ${[1, 3, 5].map(i => parseInt(t.slice(i, i + 2), 16)).join(' ')} }` : NAMES[d.base || t]; };
-  const PARTS = { eye: 'eyes', teeth: 'teeth', horn: 'horns', claws: 'claws', beak: 'beak', tongue: 'tongue', legs: 'legs', hoof: 'hooves', comb: 'comb', collar: 'collar', crown: 'crown', axe: 'axe' };
+  const PARTS = { eye: 'eyes', teeth: 'teeth', horn: 'horns', claws: 'claws', beak: 'beak', tongue: 'tongue', legs: 'legs', hoof: 'hooves', comb: 'comb', collar: 'collar', crown: 'crown', axe: 'axe', ring: 'ring' };
   // The game has ermine and vair. Counter-vair and potent become vair, and Kürsch plain brown; write() reports it
   const isFur = t => H.tin(t).kind === 'fur' && t !== 'kursch', isVair = t => isFur(t) && H.tin(t).spot === 'azure';
 
@@ -195,7 +195,7 @@ H.ck3 = (function () {
         if (c.arr === 'semy' && (whole ? x + r < 0 || y + r < 0 || x - r > 1 || y - r > 1 : x - r < B[0] || y - r < B[1] || x + r > B[2] || y + r > B[3])) return;
         if (hit[0] === '~') rough.add(name(c)); if (isFur(c.t)) rough.add(cap(H.tn(c.t)));
         // The second colour is usually claws and tongue, and the third eyes and tusks. If the parts have several colours, the most used one gets the place
-        const inks = ['claws', 'beak', 'legs', 'tongue', 'crown', 'axe', 'horn', 'hoof', 'comb'].filter(k => D.parts[k]).map(k => [k, H.render.partOf(c, e.coat, k)]), used = t => t === c.t ? 0 : inks.filter(x => x[1] === t).length;
+        const inks = ['claws', 'beak', 'legs', 'tongue', 'crown', 'axe', 'ring', 'horn', 'hoof', 'comb'].filter(k => D.parts[k]).map(k => [k, H.render.partOf(c, e.coat, k)]), used = t => t === c.t ? 0 : inks.filter(x => x[1] === t).length;
         const has = inks.length && inks.reduce((m, x) => used(x[1]) > used(m[1]) ? x : m)[0], detail = has ? H.render.partOf(c, e.coat, has) : D.details ? H.render.accentOf(c, e.coat) : c.t;
         const light = ['eye', 'teeth'].find(k => D.parts[k]), cols = n < 2 ? [c.t] : [c.t, detail, light ? H.render.partOf(c, e.coat, light) : mod ? detail : c.t]; if (swap) cols.splice(0, 2, detail, c.t);
         if (tex === 'star_05_pierced') cols[1] = e.coat.field.t[0]; // the hole

@@ -866,14 +866,14 @@ o => !o.free || !movable(o) ? pickable(P, fr, 'ords.' + coat.ords.indexOf(o), dr
   // For each charge: the number of the charge it lies entirely on, otherwise -1. Colours do not matter, so the answer can be reused.
   const known = new Map();
   const hosts = (design, key) => related(design, key).map(x => x.host);
-  // What a charge is to the one it belongs to: 'crown' (crown on an animal's head), 'hold' (weapon in an animal's paws) or null (simply lies on it)
+  // What a charge is to the one it belongs to: 'crown' (crown on an animal's head), 'hold' (weapon, ring or crown in an animal's paws or beak) or null (simply lies on it)
   const roles = (design, key) => related(design, key).map(x => x.role);
   const beast = c => c.id !== 'custom' && ['dyr', 'fabel'].includes(H.charges[c.id].cat);
   function roleOf(c, h, A, B) { // A and B: the positions of the copies as [x, y, width, height]
     if (!beast(h) || c.id === 'custom' || h.n > 1 && c.n !== h.n) return null;
     const all = t => A.length > 0 && A.every(a => B.some(b => t(a, b)));
-    if (/^crown/.test(c.id)) return all((a, b) => Math.abs(a[0] - b[0]) <= b[2] / 2 && a[1] + a[3] / 2 < b[1] && a[1] + a[3] / 2 > b[1] - b[3] / 2) ? 'crown' : null;
-    return H.charges[c.id].cat === 'vaaben' && all((a, b) => { const x = Math.abs(a[0] - b[0]); return x > b[2] * 0.15 && x < (a[2] + b[2]) * 0.45 && Math.abs(a[1] - b[1]) < (a[3] + b[3]) * 0.3; }) ? 'hold' : null;
+    const crown = /^crown/.test(c.id); if (crown && all((a, b) => Math.abs(a[0] - b[0]) <= b[2] / 2 && a[1] + a[3] / 2 < b[1] && a[1] + a[3] / 2 > b[1] - b[3] / 2)) return 'crown';
+    return (crown || ['ring', 'annulet'].includes(c.id) || H.charges[c.id].cat === 'vaaben') && all((a, b) => { const x = Math.abs(a[0] - b[0]); return x > b[2] * 0.15 && x < (a[2] + b[2]) * 0.45 && Math.abs(a[1] - b[1]) < (a[3] + b[3]) * 0.3; }) ? 'hold' : null;
   }
   function related(design, key) {
     const hold = H.model.holder(design, key), coat = H.model.at(design, key), cs = coat.charges;

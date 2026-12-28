@@ -1,5 +1,6 @@
-﻿# Downloads the originals that are listed in charges.tsv but missing from sources/. Afterwards run simplify-imperial-eagle.ps1 for the imperial eagle, simplify-asturias.ps1 for the Cross of Asturias, simplify-lorraine.ps1 for the crosses of Lorraine and simplify-wikimedia.ps1 for two walking lions and three panthers.
+﻿# Downloads the originals that are listed in charges.tsv but missing from sources/. Afterwards run simplify-imperial-eagle.ps1 for the imperial eagle, simplify-asturias.ps1 for the Cross of Asturias, simplify-lorraine.ps1 for the crosses of Lorraine and simplify-wikimedia.ps1 for two walking lions and three panthers, and simplify-hungary.ps1 for the figures from Hungarian arms (the raven comes from the same original as the lion).
 # Then run build-charges.ps1. Always check the licence on the page of the charge before adding a new row.
+# The crowns 'crown' and 'crownflat' in sources/ are already simplified from their originals on Wikimedia Commons: shading and veins are left out, and an edge is added.
 # Wikimedia rejects scripts without contact information: -Contact 'your e-mail'. The address is only sent to Wikimedia and is not stored.
 param([string]$Contact)
 $ErrorActionPreference = 'Stop'
@@ -9,7 +10,8 @@ New-Item -ItemType Directory -Force $dir | Out-Null
 $wc = New-Object Net.WebClient; $n = 0
 foreach ($r in (Import-Csv (Join-Path $PSScriptRoot 'charges.tsv') -Delimiter "`t" -Encoding UTF8)) {
   $f = Join-Path $dir "$($r.id).svg"; $url = "https://heraldicart.org/$($r.file)"; $wiki = $r.file -like 'https://*wikimedia.org/*'; $agent = 'HeraldryCharges/1.0 (personal offline tool)'
-  if ($r.id -in 'eagleimperial', 'liondenmark', 'lionnorway', 'lionengland', 'lionbohemiac', 'lionrampc', 'eaglepolandc', 'eaglec', 'serpentc', 'crownantique', 'eaglestat', 'eaglejohn', 'crossasturias', 'crosslorraine_b', 'crosslorraine_s', 'crosslorraine_f', 'lionpfrench', 'lionplong', 'panthermodern', 'panthersteyr', 'pantherlandhaus') { $f = Join-Path $dir "original\$($r.id).svg"; New-Item -ItemType Directory -Force (Split-Path $f) | Out-Null }
+  if ($r.id -in 'eagleimperial', 'liondenmark', 'lionnorway', 'lionengland', 'lionbohemiac', 'lionrampc', 'eaglepolandc', 'eaglec', 'serpentc', 'crownantique', 'eaglestat', 'eaglejohn', 'crossasturias', 'crosslorraine_b', 'crosslorraine_s', 'crosslorraine_f', 'lionpfrench', 'lionplong', 'panthermodern', 'panthersteyr', 'pantherlandhaus', 'ravenring', 'lionholding', 'wolfdemi', 'eagledemi', 'wolfteeth') { $f = Join-Path $dir "original\$($r.id).svg"; New-Item -ItemType Directory -Force (Split-Path $f) | Out-Null }
+  if ($r.id -eq 'ravenring') { continue }   # same original as lionholding
   if (Test-Path $f) { continue }
   if ($r.file -like 'https://*') { $url = $r.file }
   if ($wiki) { if (!$Contact) { "$($r.id) skipped: Wikimedia requires -Contact"; continue }; $agent = "HeraldryCharges/1.0 (personal offline tool; $Contact)" }
