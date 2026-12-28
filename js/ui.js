@@ -49,7 +49,7 @@
       [T('Vandret', 'Horizontal'), T('Lodret', 'Vertical')].map((l, a) => slider(l, `pos-${i}-${a}`, `data-pos="${a}" data-i="${i}"`, at[a], -200, 200, 1)).join('');
   }
   // Free colours already used in the design, so they can be reused with one click
-  function usedFree() { return [...new Set(JSON.stringify(M.fields(cur()).map(k => cur()[k])).match(/"#[0-9a-f]{6}"/g) || [])].map(s => s.slice(1, -1)).slice(0, 8); }
+  function usedFree() { return [...new Set(JSON.stringify(M.fields(cur()).map(k => cur()[k]).concat(cur().crest)).match(/"#[0-9a-f]{6}"/g) || [])].map(s => s.slice(1, -1)).slice(0, 8); }
   function swatches(label, path, sel, auto) {
     const pal = cur().palette, free = usedFree(), own = H.isFree(sel);
     const button = t => { const n = H.isFree(t) ? H.tn(t) : tr(H.tin(t).da); return `<button data-pick="${path}" data-val="${t}" title="${n}" aria-label="${n}" aria-pressed="${sel === t}">${R.swatch(t, pal)}</button>`; };
@@ -71,6 +71,7 @@
   // "@" in a path is the arms being edited (the main arms, the second when quartered, or one in the inescutcheon)
   function setPath(d, path, v) { const k = path.split('.'), last = k.pop(), own = k[0] === '@' && k.shift() ? M.at(d, part()) : d; let o = own; k.forEach(x => { o = o[x]; });
     if (last === 'arr') { R.arrange(d, part(), +k[1], v); return; }
+    if (last === 'div') { const t = o.t; if (!H.divisions[v].three) t.length = 2; else if (!t[2]) t[2] = ['argent', 'or', 'gules', 'azure'].find(x => !t.includes(x)); } // the third tincture only exists when the field has three parts
     if (k[k.length - 1] !== 'parts') { o[last] = v; return; }
     const ch = own.charges[+k[1]], D = H.charges[ch.id], ks = last === '*' ? Object.keys(D.parts).filter(q => q !== 'eye' && q !== 'teeth') : [last];
     ks.forEach(q => { if (v === 'auto') delete o[q]; else o[q] = v; }); if (last === '*' && D.details) ch.accent = v;
@@ -194,13 +195,18 @@
         `<div class="row"><span></span><label><input type="checkbox" data-set="${p}flip"${x.flip ? ' checked' : ''}> ${T('Vend mod venstre side af skjoldet', 'Turn to the left side of the shield (contourné)')}</label></div>` +
         sec('mere', T('Flere indstillinger', 'More settings'), (D2 ? partRows(c, x, i, p) : '') + range('Rotation (°)', p + 'rot', x.rot || 0, -180, 180, 1) + posRows(d, i) + layerRow(c, i))); }).join('');
     const divide = () => H.shapes[d.shape].bare ? '' : sec('opdel', inShield() ? T('Opdeling af hjerteskjoldet', 'Division of the inescutcheon') : T('Opdeling i flere våben', 'Division into several arms'), layoutTiles(hold) + partTools(d));
+    // Helm and crest belong to the whole design and only suit shields. The most typical crests of the region come first
+    const crest = () => { if (H.shapes[d.shape].cat !== 'shield' || inShield()) return ''; const x = d.crest, own = H.regions[d.region].crests, W = k => own[k] || 0;
+      const ids = [...new Set(Object.values(H.regions).flatMap(r => Object.keys(r.crests)).concat(x ? x.id : []))].sort((a, b) => W(b) - W(a) || tr(H.charges[a].lab).localeCompare(tr(H.charges[b].lab))), table = Object.fromEntries(ids.map(k => [k, { da: H.charges[k].lab }]));
+      return sec('hjelm', T('Hjelm og hjelmtegn', 'Helm and crest'), `<div class="row"><span></span><label><input type="checkbox" id="crest-on" data-act="crest"${x ? ' checked' : ''}> ${T('Vis hjelm over skjoldet', 'Show a helm above the shield')}</label></div>` +
+        (x ? row(T('Hjelmtegn', 'Crest'), 'crest.id', select('crest.id', table, x.id, l => cap(tr(l.da)))) + swatches(T('Tinktur', 'Tincture'), 'crest.t', x.t) + swatches(T('Hjelmklæde', 'Mantling'), 'crest.m.0', x.m[0]) + swatches(T('Foer', 'Lining'), 'crest.m.1', x.m[1]) : '')); };
     const count = { ords: c.ords.length, charges: c.charges.length };
     const tabs = `<div class="tabs" role="group" aria-label="${T('Hvad vil du redigere?', 'What do you want to edit?')}">${Object.keys(TABS).map(k => `<button id="fane-${k}" data-act="tab" data-tab="${k}" aria-pressed="${ui.tab === k}">${T(...TABS[k])}${count[k] ? ` <span>${count[k]}</span>` : ''}</button>`).join('')}</div>`;
     const none = t => `<p class="muted">${t}</p>`, full = c.charges.length >= 6 ? ' disabled' : '';
     const pages = {
       shield: () => divide() +
-      sec('form', T('Form: ', 'Shape: ') + tr(H.shapes[d.shape].da), shapes()),
-      field: () => swatches(D.two ? T('Første del', 'First part') : T('Tinktur', 'Tincture'), '@.field.t.0', F.t[0]) + (D.two ? swatches(T('Anden del', 'Second part'), '@.field.t.1', F.t[1]) : '') +
+      crest() + sec('form', T('Form: ', 'Shape: ') + tr(H.shapes[d.shape].da), shapes()),
+      field: () => swatches(D.two ? T('Første del', 'First part') : T('Tinktur', 'Tincture'), '@.field.t.0', F.t[0]) + (D.two ? swatches(T('Anden del', 'Second part'), '@.field.t.1', F.t[1]) : '') + (D.three ? swatches(T('Tredje del', 'Third part'), '@.field.t.2', F.t[2]) : '') +
         (D.lines ? row(T('Delelinje', 'Line'), '@.field.line', select('@.field.line', H.lines, F.line, lineLabel)) : '') + (D.n ? range(T('Antal', 'Number'), '@.field.n', F.n, D.n[0], D.n[1], 1) : '') + (F.div === 'plain' ? '' : freeRows(F, 'felt', '@.field.', 100, true)) + `<h3>${T('Inddeling', 'Division')}</h3>` + divs(),
       ords: () => (ords() || none(T('Heroldsbilleder er store, enkle former som bjælker, kors og sparrer. Vælg en herunder.', 'Ordinaries are large, simple shapes such as fesses, crosses and chevrons. Choose one below.'))) + (c.ords.length < 4 ? `<h3>${T('Tilføj', 'Add')}</h3><div class="tiles">` + Object.keys(H.ordinaries).filter(k => !c.ords.some(o => o.id === k)).map(k => `<button data-act="addord" data-id="${k}">${mini(x => x.ords.push(M.ord(k, 'or')))}${cap(H.noun(H.ordinaries[k], 1))}</button>`).join('') + '</div>' : ''),
       charges: () => (charges() || none(T('Der er ingen figurer endnu.', 'There are no charges yet.'))) + `<div class="bar"><button class="primary" data-act="addcharge"${full}>${T('Tilføj figur', 'Add charge')}</button><button data-act="importsvg"${full}>${T('Importér egen SVG', 'Import your own SVG')}</button></div>${full ? none(T('Der kan højst være seks slags figurer.', 'There can be at most six kinds of charges.')) : ''}`
@@ -315,19 +321,47 @@
   function drawEx() {
     fill('examples', `<h2>${T('Historiske eksempler', 'Historical examples')}</h2><p>${T('Kendte våben, tegnet så tæt på forlægget som programmets figurer tillader. Teksten nævner, hvad der afviger. Åbn et for at bruge det som udgangspunkt eller se, hvad reglerne siger om det.', "Well-known arms, drawn as close to the original as the program's charges allow. The text mentions what differs. Open one to use it as a starting point or to see what the rules say about it.")}</p>${[...new Set(H.examples.map(e => e.group))].map(g => `<h3>${esc(tr(g))}</h3><div class="cards">${H.examples.map((e, i) => e.group !== g ? '' : card(example(i), `<button class="small primary" data-act="open" data-src="ex" data-i="${i}">${T('Åbn', 'Open')}</button>`, `${esc(tr(e.note))}<br><span class="muted">${esc(H.periods[e.design.period].short)}</span>`)).join('')}</div>`).join('')}`, null);
   }
+  /* ---------- About heraldry: a list of articles and the one being read. The texts are in js/data/guide.js ---------- */
+  const guideName = a => a.region ? tr(H.regions[a.id].da) : T(...a.name);
+  function guideBlock([kind, ...x]) {
+    const t = p => esc(T(p[0], p[1])), regions = H.guide.filter(a => a.region);
+    if (kind === 'h') return `<h3>${t(x)}</h3>`;
+    if (kind === 'p') return `<p>${t(x)}</p>`;
+    if (kind === 'ul') return `<ul>${x.map(p => `<li>${t(p)}</li>`).join('')}</ul>`;
+    if (kind === 'figs') return `<div class="figs">${x[0]().map(([label, d]) => `<figure>${later(() => R.svg(Object.assign({}, d, { palette: display.palette, shade: display.shade })))}<figcaption>${esc(label)}</figcaption></figure>`).join('')}</div>`;
+    if (kind === 'terms') return `<dl>${x.slice().sort((a, b) => T(a[0], a[1]).localeCompare(T(b[0], b[1]))).map(w => `<dt>${esc(T(w[0], w[1]))} <span class="muted" lang="${T('en', 'da')}">${esc(T(w[1], w[0]))}</span></dt><dd>${esc(T(w[2], w[3]))}</dd>`).join('')}</dl>`;
+    return `<div class="scroll"><table><thead><tr><th>Region</th><th>${T('Farver', 'Colours')}</th><th>${T('Figurer', 'Charges')}</th><th>${T('Slægtens grene', 'Family branches')}</th></tr></thead><tbody>${regions.map(a => `<tr><td><button class="link" data-act="guide" data-id="${a.id}">${esc(guideName(a))}</button></td>${[0, 1, 3].map(i => `<td>${t(a.facts[i])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  }
+  function drawGuide() {
+    const all = H.guide, i = Math.max(0, all.findIndex(a => a.id === ui.guide)), a = all[i], groups = [['general', T('Heraldik', 'Heraldry')], ['regions', T('Regioner', 'Regions')]], of = g => all.filter(b => b.group === g);
+    const F = [T('Farver', 'Colours'), T('Figurer', 'Charges'), T('Inddeling', 'Divisions'), T('Slægtens grene', 'Family branches'), T('Hjelm', 'Helm')], step = (b, label) => b ? `<button data-act="guide" data-id="${b.id}">${label(esc(guideName(b)))}</button>` : '<span></span>';
+    const cards = a.show.map(n => H.examples.findIndex(e => e.design.name === n)).filter(k => k >= 0);
+    fill('guide', `<h2>${T('Om heraldik', 'About heraldry')}</h2><p>${T('Læs om heraldikken som helhed, og se, hvordan skikkene var forskellige rundt om i Europa.', 'Read about heraldry as a whole and see how customs differed around Europe.')}</p>
+      <select class="narrow" data-guide aria-label="${T('Vælg emne', 'Choose topic')}">${groups.map(([g, l]) => `<optgroup label="${l}">${of(g).map(b => `<option value="${b.id}"${b === a ? ' selected' : ''}>${esc(guideName(b))}</option>`).join('')}</optgroup>`).join('')}</select>
+      <div class="reader"><div class="toc wide" role="navigation" aria-label="${T('Emner', 'Topics')}">${groups.map(([g, l]) => `<h3>${l}</h3>${of(g).map(b => `<button data-act="guide" data-id="${b.id}"${b === a ? ' aria-current="page"' : ''}>${esc(guideName(b))}</button>`).join('')}`).join('')}</div>
+      <article class="text"><h2 tabindex="-1" id="gtitle">${esc(guideName(a))}</h2><p class="lead">${esc(T(...a.lead))}</p>
+        ${a.facts ? `<dl class="facts">${a.facts.map((f, k) => `<dt>${F[k]}</dt><dd>${esc(T(...f))}</dd>`).join('')}</dl><button class="primary" data-act="genregion" data-id="${a.id}">${T('Lav våbener fra regionen', 'Create arms from this region')}</button>` : ''}
+        ${a.body.map(guideBlock).join('')}
+        ${cards.length ? `<h3>${T('Historiske eksempler', 'Historical examples')}</h3><div class="cards">${cards.map(k => card(example(k), `<button class="small primary" data-act="open" data-src="ex" data-i="${k}">${T('Åbn', 'Open')}</button>`, esc(tr(H.examples[k].note)))).join('')}</div>` : ''}
+        <h3>${T('Kilder', 'Sources')}</h3><ul class="src">${a.src.map(k => { const s = H.guideSources[k]; return `<li><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.name)}</a></li>`; }).join('')}</ul>
+        <div class="bar steps">${step(all[i - 1], n => '← ' + n)}<span class="grow"></span>${step(all[i + 1], n => n + ' →')}</div></article></div>`, null);
+  }
+  function readGuide(id) { ui.guide = id; show('guide'); $('gtitle').focus({ preventScroll: true }); }
   function drawSources() {
     const link = (u, s) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(s)}</a>`;
     const count = s => H.credits.filter(c => c.page.includes(s)).length, book = link('https://heraldicart.org/', 'Book of Traceable Heraldic Art'), sa = link(H.licenseUrl, 'CC BY-SA 4.0'), wiki = link('https://commons.wikimedia.org/wiki/Category:SVG_coat_of_arms_elements', 'Wikimedia Commons'), clip = link('https://openclipart.org/', 'Openclipart'), free = link('https://freesvg.org/', 'Free SVG');
-    $('sources').innerHTML = `<h2>${T('Kilder til figurerne', 'Sources of the charges')}</h2><p>${T(`${count('heraldicart.org')} af figurerne er hentet fra ${book}, som udgives under ${sa}, og ${count('wikimedia.org')} er fra ${wiki}. ${count('openclipart.org')} er fra ${clip}, og ${count('freesvg.org')} er fra ${free}. Nogle figurer er frigivet til public domain; licensen for hver figur står i listen. Figurerne er ændret her: farverne kan skiftes, og stregerne er forenklet. ${H.ownArt.length} geometriske former og stjerner er tegnet til programmet og står ikke i listen, fordi de ikke skal krediteres.`, `${count('heraldicart.org')} of the charges are from the ${book}, published under ${sa}, and ${count('wikimedia.org')} are from ${wiki}. ${count('openclipart.org')} are from ${clip}, and ${count('freesvg.org')} are from ${free}. Some charges have been released into the public domain; the licence of each charge is given in the list. The charges have been modified here: the colours can be changed, and the lines are simplified. ${H.ownArt.length} geometric shapes and stars were drawn for the program and are not in the list because they need no credit.`)}</p>
+    $('sources').innerHTML = `<h2>${T('Kilder', 'Sources')}</h2><p>${T(`${count('heraldicart.org')} af figurerne er hentet fra ${book}, som udgives under ${sa}, og ${count('wikimedia.org')} er fra ${wiki}. ${count('openclipart.org')} er fra ${clip}, og ${count('freesvg.org')} er fra ${free}. Nogle figurer er frigivet til public domain; licensen for hver figur står i listen. Figurerne er ændret her: farverne kan skiftes, og stregerne er forenklet. ${H.ownArt.length} geometriske former og stjerner er tegnet til programmet og står ikke i listen, fordi de ikke skal krediteres.`, `${count('heraldicart.org')} of the charges are from the ${book}, published under ${sa}, and ${count('wikimedia.org')} are from ${wiki}. ${count('openclipart.org')} are from ${clip}, and ${count('freesvg.org')} are from ${free}. Some charges have been released into the public domain; the licence of each charge is given in the list. The charges have been modified here: the colours can be changed, and the lines are simplified. ${H.ownArt.length} geometric shapes and stars were drawn for the program and are not in the list because they need no credit.`)}</p>
       <p>${T('Hvis du deler et våben med en CC BY-SA-figur, skal du kreditere kilden og dele billedet under samme licens. Ved CC BY skal du kun kreditere. Teksten til krediteringen står under dit våben i værkstedet og følger med i SVG-filer. Til PNG-filer skal du selv skrive den.', 'If you share arms with a CC BY-SA charge, you must credit the source and share the image under the same licence. With CC BY you only need to give credit. The credit text is shown below your arms in the workshop and is included in SVG files. For PNG files you must add it yourself.')}</p>
+      <p>${T('Teksterne under "Om heraldik" er skrevet ud fra kilderne herunder. Tallene kommer fra de samme kilder, og flere af Wikipedia-artiklerne mangler selv henvisninger, så brug dem som et overblik.', 'The texts under "About heraldry" are based on the sources below. Figures come from the same sources, and several of the Wikipedia articles lack references themselves, so treat them as an overview.')}</p>
+      <ul class="src">${Object.values(H.guideSources).map(s => `<li>${link(s.url, s.name)}</li>`).join('')}</ul>
       <p>${T(`Programmet er gratis, og koden ligger på ${link('https://github.com/GarboDev/heraldic-workshop', 'GitHub')}. Der kan du også ${link('https://github.com/GarboDev/heraldic-workshop/issues', 'melde fejl og foreslå forbedringer')}.`, `The program is free, and the code is on ${link('https://github.com/GarboDev/heraldic-workshop', 'GitHub')}. You can also ${link('https://github.com/GarboDev/heraldic-workshop/issues', 'report errors and suggest improvements')} there.`)}</p>
       <div class="scroll"><table><thead><tr><th>${T('Figur', 'Charge')}</th><th>Original</th><th>${T('Tegner', 'Artist')}</th><th>${T('Kilde', 'Source')}</th><th>${T('Licens', 'Licence')}</th></tr></thead><tbody>${H.credits.map(c => `<tr><td>${esc(cap(tr(H.charges[c.id].lab)))}</td><td>${link(c.page, c.name)}</td><td>${esc(H.trCredit(c.artist))}</td><td>${esc(H.trCredit(c.source))}</td><td>${H.licenseLink(c.license) ? link(H.licenseLink(c.license), c.license) : esc(c.license)}</td></tr>`).join('')}</tbody></table></div>`;
   }
-  const views = { editor: () => draw(!onRight), generator: drawGen, library: drawLib, examples: drawEx, sources: drawSources };
+  const views = { editor: () => draw(!onRight), generator: drawGen, library: drawLib, examples: drawEx, guide: drawGuide, sources: drawSources };
   function drawDisplay() { $('palette').innerHTML = options(H.palettes, display.palette); ['pole', 'shade'].forEach(k => { $(k).checked = display[k]; }); }
   function drawTheme() { document.querySelectorAll('[data-theme]').forEach(b => b.setAttribute('aria-pressed', b.dataset.theme === H.theme.get())); }
   function show(v) {
-    ui.view = v; ['editor', 'generator', 'library', 'examples', 'sources'].forEach(k => { $(k).hidden = k !== v; });
+    ui.view = v; Object.keys(views).forEach(k => { $(k).hidden = k !== v; });
     document.querySelectorAll('#nav button').forEach(b => b.dataset.view === v ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
     window.scrollTo(0, 0); views[v]();
   }
@@ -351,6 +385,14 @@
     try { const w = Math.min(4, Math.ceil(Math.sqrt(designs.length))) * 520; S.download(await S.png(S.sheet(designs.map(shown)), w), S.fileName(name, 'png')); toast(T('Arket er eksporteret.', 'The sheet has been exported.')); } catch (e) { toast(e.message); }
   }
 
+  // Text for the coat of arms designer in Crusader Kings III. ps: with the emblems from the mod Patrum Scuta. The message says what the game cannot show in the same way
+  async function copyCk3(ps) {
+    // Kept short, because the message is shown for less than 3 seconds. A charge that also changes colour is only named once
+    const r = H.ck3.write(cur(), ps), off = r.rough.filter(x => !r.colours.some(c => c.startsWith(x + ' ('))).concat(r.colours, r.game);
+    const more = (r.missing.length ? ' ' + T('Mangler: ', 'Missing: ') + r.missing.join('; ') + '.' : '') + (off.length ? ' ' + T('Afviger: ', 'Different: ') + off.join('; ') + '.' : '');
+    try { await navigator.clipboard.writeText(r.text); toast(T('Kopieret. Brug "Paste from Clipboard" i spillet.', 'Copied. Use "Paste from Clipboard" in the game.') + more); }
+    catch (e) { S.download(r.text, S.fileName(cur().name, 'txt'), 'text/plain'); toast(T('Kunne ikke kopiere. Teksten er hentet som fil.', 'Could not copy. The text was downloaded as a file.') + more); }
+  }
   async function exportImage(kind, ext) {
     try { const w = +$('pngw').value; S.download(await S[kind](R.svg(cur(), { width: w }), w), S.fileName(cur().name, ext)); } catch (e) { toast(e.message); }
   }
@@ -371,6 +413,7 @@
       try { const w = +$('pngw').value; await navigator.clipboard.write([new ClipboardItem({ 'image/png': S.png(R.svg(cur(), { width: w }), w) })]); toast(T('Billedet er kopieret.', 'The image has been copied.')); }
       catch (e) { toast(T('Billedet kunne ikke kopieres. Brug PNG i stedet.', 'The image could not be copied. Use PNG instead.')); }
     },
+    ck3() { return copyCk3(false); }, ck3ps() { return copyCk3(true); },
     // The browser's own print dialog makes the PDF, so the lines stay sharp. The page title becomes the suggested file name
     pdf() {
       const p = $('printout'), title = document.title; p.innerHTML = R.svg(cur(), { title: cur().name || H.blazon.now(cur()) }); p.hidden = false; document.body.classList.add('printing'); document.title = S.fileName(cur().name, 'pdf').slice(0, -4);
@@ -383,6 +426,7 @@
     setfree(b) { const on = !!b.dataset.on, i = b.dataset.i; 
       edit((d, c) => { const o = i === 'felt' ? c.field : c.ords[+i]; o.free = on; o.dx = o.dx || 0; o.dy = o.dy || 0; }); },
     compony(b) { edit((d, c) => { const o = c.ords[+b.dataset.i]; o.t2 = b.checked ? (o.t === 'argent' ? 'gules' : 'argent') : null; }); },
+    crest(b) { edit(d => { if (!b.checked) { ui.stash.crest = d.crest; d.crest = null; } else d.crest = ui.stash.crest || M.crestFor(d); }); },
     addcharge() { openPicker(-1); }, swapcharge(b) { openPicker(+b.dataset.i); }, dupcharge(b) { const i = +b.dataset.i, n = M.at(cur(), part()).charges.length; if (n >= 6) return; ui.sel = n; edit(d => R.duplicate(d, part(), i)); reveal(); }, delcharge(b) { ui.sel = null; ui.copy = {}; ui.dele = {}; edit(d => R.remove(d, part(), [+b.dataset.i])); }, closepicker() { $('picker').close(); },
     pickpart(b) { ui.dele[part() + '.' + b.dataset.i] = b.dataset.del; keepFocus(drawLeft); },
     pickstyle(b) { ui.style = b.dataset.style; $('picker').scrollTop = 0; drawPicker(); const n = document.querySelector(`#pstyle [data-style="${ui.style}"]`); if (n) n.focus({ preventScroll: true }); },
@@ -407,6 +451,8 @@
     newinner(b) { const i = +b.dataset.i, key = part(); edit((d, c) => { c.ords[i].inner = { coat: M.coat(c.ords[i].t), quarter: null, join: 'pale' }; }); openInner(i, key); draw(); toParts(); },
     editinner(b) { openInner(+b.dataset.i, part()); draw(); toParts(); },
     delinner(b) { ui.stash = {}; edit((d, c) => { delete c.ords[+b.dataset.i].inner; }); },
+    guide(b) { readGuide(b.dataset.id); },
+    genregion(b) { ui.gen.region = b.dataset.id; ui.gen.locks = {}; show('generator'); runGen(true); },
     gen() { runGen(true); }, regen() { runGen(false); },
     family() { const base = cur(), seed = Math.random().toString(36).slice(2, 8), g = ui.gen; g.fill = false; g.make = () => { const f = H.family(base, 8, seed); g.results = f.map(x => x.design); g.notes = f.map(x => x.how); }; g.make(); drawGen(); },
     saveall() { toast(S.add(ui.gen.results) ? `${ui.gen.results.length} ${T('designs gemt i biblioteket.', 'designs saved to the library.')}` : T('Browseren kunne ikke gemme.', 'The browser could not save.')); toFolder(); },
@@ -464,7 +510,8 @@
     else if (s.copy) { ui.copy[part() + '.' + s.copy] = t.value === '' ? null : +t.value; keepFocus(drawLeft); }
     else if (s.display) { display = S.display(Object.assign({}, display, { [s.display]: valueOf(t) }), display); S.saveDisplay(display); views[ui.view](); }
     else if (s.set) edit(d => setPath(d, s.set, valueOf(t)));
-    else if (s.act === 'compony') acts.compony(t);
+    else if (s.act === 'compony') acts.compony(t); else if (s.act === 'crest') acts.crest(t);
+    else if ('guide' in s) readGuide(t.value);
     else if (s.gen) ui.gen[s.gen] = t.value; else if (s.lock) ui.gen.locks[s.lock] = t.checked;
     else if (t.id === 'theme') { ui.theme = t.value; keepFocus(drawRight); }
     else if (t.id === 'name') { const d = M.clone(cur()); d.name = t.value.trim(); hist.set(d); draw(); }
@@ -528,6 +575,7 @@
     const g = t.closest('[data-el], [data-sel], [data-field]'), s = g && g.dataset;
     if (adding(e)) { if (g && s.el && kindOf(s.el) !== 'field') toggle(s.el); else if (ui.multi) { pickAll(part(), []); draw(); } return; }
     if (e.detail > 1 && g && s.el && kindOf(s.el) === 'charges') { choose(s.el.split('.').slice(0, 3).join('.')); return showPicked(); } // double-click: all copies
+    if (t.closest('[data-crest]')) { ui.open.hjelm = true; return go('shield', null); }
     if (g && !s.field) { const moved = choose(s.el || s.sel); draw(); if (moved) reveal(); }
     else if (g && s.field !== part()) choosePart(s.field);
     else if (t.closest('svg') && t.nodeName !== 'svg') go('field', null); // the field itself
@@ -549,7 +597,8 @@
     drag.grid.querySelector('.snap').innerHTML = d ? `<path vector-effect="non-scaling-stroke" d="${d}"/>` : '';
   }
   pv.addEventListener('pointerdown', e => {
-    dragged = false; if (e.button !== 0 || drag) return; const add = adding(e), m = e.target.closest('.movable'), g = m && !(add && kindOf(m.dataset.el) === 'field') ? m : null;
+    // Ctrl moves freely, so when something is dragged only Shift adds it to the selection. Ctrl-click and a box drawn with Ctrl still add
+    dragged = false; if (e.button !== 0 || drag) return; const more = e.shiftKey || ui.multi, m = e.target.closest('.movable'), g = m && !(more && kindOf(m.dataset.el) === 'field') ? m : null, add = g ? more : adding(e);
     if (e.pointerType === 'touch' && !(g && g.classList.contains('picked'))) return; // on touch screens a tap selects first, so the page can still be scrolled
     drag = { g, add, id: e.pointerId, x: e.clientX, y: e.clientY, k: g ? g.parentNode.getScreenCTM().a : 1, dx: 0, dy: 0, on: false, from: e.target };
   });
@@ -581,7 +630,7 @@
     pv.setPointerCapture(drag.id); drag.gs.forEach(q => q.classList.add('drag')); g.focus({ preventScroll: true });
   }
   pv.addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.id) return; if (!drag.on) { if (!(e.buttons & 1)) { drag = null; return; } if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 4) return; if (drag.g) startDrag(); else startBox(); } if (drag.box) return moveBox(e);
-    drag.dx = (e.clientX - drag.x) / drag.k; drag.dy = (e.clientY - drag.y) / drag.k; if (drag.grid) snapDrag(e.altKey); drag.gs.forEach(q => q.setAttribute('transform', `translate(${drag.dx} ${drag.dy})`));
+    drag.dx = (e.clientX - drag.x) / drag.k; drag.dy = (e.clientY - drag.y) / drag.k; if (drag.grid) snapDrag(e.ctrlKey || e.metaKey); drag.gs.forEach(q => q.setAttribute('transform', `translate(${drag.dx} ${drag.dy})`));
     if (drag.at) { const s = drag.g.dataset, v = [drag.at[0] + drag.dx / s.fw * 200, drag.at[1] + drag.dy / s.fh * 200]; document.querySelectorAll(`#left [data-pos][data-i="${drag.i}"]`).forEach(x => { x.value = Math.round(v[+x.dataset.pos]); }); } });
   pv.addEventListener('pointerup', e => { if (!drag || e.pointerId !== drag.id) return; const q = drag; drag = null; if (!q.on) return; dragged = true; if (q.box) { q.box.remove(); return showPicked(); } const s = q.g.dataset; q.gs.forEach(x => x.classList.remove('drag')); if (q.grid) q.grid.querySelector('.snap').innerHTML = ''; if (q.dx || q.dy) nudge(q.els, q.dx / s.fw * 200, q.dy / s.fh * 200); else draw(); });
   pv.addEventListener('pointercancel', cancelDrag);

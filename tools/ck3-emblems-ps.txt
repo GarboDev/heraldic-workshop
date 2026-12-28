@@ -1,0 +1,301 @@
+# Which emblem in the mod "Patrum Scuta - Emblem overhaul" stands in for which of our charges. Read by tools/build-ck3.ps1.
+# Same format as ck3-emblems.txt, but the names are without ps_ and .dds. Charges that are not listed here use the game's own emblem from ck3-emblems.txt.
+# "+name" after a charge: a second emblem laid exactly on top of the first, in the colour of the details.
+
+lion_ramp: lion lionplain lionshaggy lionslender lionplumed ~lion17 ~lionsejanterect ~lionnowed
+lion_salient: lionsalient
+lion_ramp_qf: lionqueue
+lion_ramp_cr: lionrampc
+lion_ramp_qf_cr: lionbohemia lionbohemiac
+lion_ramp_holding_axe: lionnorway
+lion_regardant: lionregardant
+lion_ramp_guard: lionguardant
+lion_psst: lionp lionpplain lionpshaggy lionpfrench ~lionsejant
+small_charge_lion_psst_long: lionplong ~liondenmark ~lioncouchant
+lion_statant: lionstatant
+small_charge_lion_pg_long: leopard
+lion_pg: leopard_k lionengland
+small_charge_head_leopard: leophead
+small_charge_head_lion: lionhead
+small_charge_leopard_face_jesst_fleur: jessant
+lion_san_marco: lionwinged ~lionwingedsej
+bestiary_bear_passant: bear
+bestiary_bear_ramp: bearramp
+bestiary_bear_head: bearhead
+bestiary_wolf_passant: wolf ~fox
+bestiary_wolf_ramp: wolframp
+bestiary_wolf_head: wolfhead ~foxmask ~doghead
+bestiary_fox_rampant: ~enfield
+bestiary_tiger: tyger
+bestiary_boar: boar
+bestiary_boar_salient: boarramp
+bestiary_boar_head: boarhead
+bestiary_stag: stag stagtrip
+bestiary_doe: hind
+bestiary_stag_head_cabossed: staghead
+bestiary_stag_head_erased: stagheadcouped
+bestiary_ibex_statant: ibex
+bestiary_ibex: ~antelope ~yale ~goatramp
+bestiary_goat_passant: goat
+bestiary_goat_head_erased: goathead
+bestiary_goat_head: ramhead
+bestiary_ram_passant: ram
+bestiary_bull_passant: bull
+bestiary_bull_head: bullhead
+bestiary_bison_head: bisonhead
+charge_bull_horns_addorsed: buffalohorns
+charge_deer_antler_pale: attire@270
+bestiary_talbot_psst: talbot
+bestiary_hare: rabbit ~rabbitcouch
+bestiary_elephant: elephant
+bestiary_agnus_dei: lamb
+bestiary_lamb: ewe
+bestiary_horse_psst: horse
+bestiary_horse_salient: horseramp
+bestiary_horse_psst_winged: pegasuspass ~pegasus
+small_charge_head_horse: horsehead ~unicornhead
+bestiary_camel: camel
+bestiary_porcupine: hedgehog
+small_charge_toad: frog
+bestiary_snail: snail
+bestiary_badger: badger
+bestiary_beaver: beaver
+bestiary_lynx: ~lynx
+bestiary_cat: ~cat
+bestiary_panther: panther panthermodern panthersteyr pantherlandhaus
+small_charge_marten: ~otter
+eagle: eagle eagle17+special_eagle_crescent eagle19 eagle21 eagle13 eagle14 eagle23 eagle_k ~eaglespread ~eagleslim ~eaglewide ~eagletirol ~eaglezurich ~eagleswept ~eaglefleur
+eagle_cr: eaglepolandc eaglec
+eagle_double: eagle2 eagleimperial eagle2_k eagle2rays eagle2berry ~eagle3
+eagle_rising: eaglerising eaglerisingj ~eaglestat ~eaglejohn ~eaglechild
+bestiary_harpy: frauenadler
+bestiary_harpy_simple: harpy
+bestiary_eagle_head: eaglehead eagleheadc eagleheadt
+bestiary_falcon: falcon
+bestiary_bird_popinjay: poppinjay
+bestiary_raven: raven
+small_charge_bird_crow: chough
+small_charge_martlet: martlet martlet_s ~swallow
+bestiary_owl: owl
+bestiary_cock: cock
+bestiary_swan: swan
+charge_pelican_in_her_piety: pelican
+bestiary_bird_heron_statant: heron ~stork ~crane ~ostrich
+bestiary_bird_dove: dove
+small_charge_bird_dove_displayed_simple: ~dovevolant
+small_charge_bee: bee
+bestiary_scorpion: scorpion
+small_charge_butterfly: butterfly
+bestiary_crab: crab
+bestiary_lobster: crayfish
+small_charge_long_fish_naiant: fish fish_k lucy ~eel ~whale
+small_charge_fish_bullhead: chabot
+bestiary_dolphin: dolphin dolphinup
+bestiary_serpent: serpenterect
+bestiary_griffin: griffin ~keythong
+bestiary_griffin_psst: griffinp
+bestiary_griffin_head: griffinhead
+bestiary_dragon_ramp: dragon dragonramp
+bestiary_dragon_passant: dragonseg ~salamander
+bestiary_wyvern: wyvernramp
+bestiary_wyvern_hydra: ~hydra
+bestiary_cockatrice: cockatrice cockatricesej
+bestiary_unicorn: unicorn unicorn_s
+bestiary_mermaid: mermaid ~merman
+bestiary_centaur_simple: centaur
+bestiary_phoenix: phoenix
+charge_angel: angel
+charge_moor_head_turbaned: moorhead
+small_charge_head_king: ~savagehead
+charge_wildman: savage
+charge_dextrochere_sword: ~armembowed ~armarmour
+small_charge_hand: hand
+small_charge_gauntlet: gauntlet
+charge_wings: vol
+charge_wing_demi_vol: wing
+charge_gamb_bear_bend: ~lionjambe
+charge_triskele: triskelion
+
+charge_fleur_de_lis: lily lily_s ~lilynavarre ~lilybergs ~lilytudor ~lilygorrevod ~lilybara
+charge_fleur_de_lis_florence: lilyflorence lilymilan
+charge_fleur_lis_ornate_german: ~lilybeyeren ~lilyscheibler ~lilyscroll
+charge_flower_stemmed: ~gardenlily
+small_charge_rose: rose rose_s ~roseslip ~marigold ~gillyflower ~poppy
+small_charge_waterlily: seablatt
+charge_tree_oak: oak
+charge_tree_akershus: linden
+small_charge_leaf_oak: oakleaf
+small_charge_leaf_holly: holly
+small_charge_leaf_linden: lindenleaf
+small_charge_leaf_fig: ~vineleaf
+small_charge_acorn_slipped: acorn
+small_charge_garb: garb ~broom
+small_charge_wheat_ear: wheatear
+small_charge_grape_variant: grapes
+small_charge_fruit_apple: apple
+small_charge_fruit_pear: pear
+charge_turnip: turnip
+charge_thistle: thistle
+charge_laurel_wreath: laurel ~chaplet
+small_charge_chicot: raggedstaff
+small_charge_feather: feather ~feathers
+
+charge_sword_pale: sword sword_k ~dagger
+small_charge_sword_scimitar: scimitar@315 ~falchion@270 ~seax@315
+charge_axe_pale: axe axeolav ~halberd
+charge_axe_double!: axedouble
+small_charge_mace: mace ~club
+charge_bow_pale: bow
+charge_arrow: arrow@180 ~spear ~lance
+small_charge_crossbow_in_pale: crossbow
+small_charge_horn_bugle: horn
+small_charge_trumpet: trumpet
+charge_hammer_in_pale: hammer
+small_charge_pick: ~martel
+charge_helmet: helm
+small_charge_sickle!: sickle ~scythe
+small_charge_tower_variant: tower tower_s
+charge_architecture_castle_two_towers: castle
+charge_architecture_castle_three_towers: castle3 castle3_s
+charge_architecture_bridge: ~bridge
+charge_architecture_church: church
+charge_column: column
+small_charge_chessrook: rook
+small_charge_crown_flory: crown crownrose crownoak ~crownlow
+small_charge_crown_munster: crownantique crownrays ~crownvallary
+small_charge_crown_trefly: crownpearl
+charge_crown_toledo: crownroyal
+charge_key_pale: key
+charge_ship: ship ship_s
+charge_ship_longship: drakkar
+charge_wheel_variant_6: wheel wheel_k
+charge_mill_wheel_variant_02: ~catherine
+charge_anchor: anchor anchor_s
+charge_horseshoe: horseshoe
+charge_stirrup: stirrup
+charge_buckle_round: buckle
+small_charge_bell: bell bell_s
+small_charge_grillet: hawkbell
+small_charge_chalice: chalice
+charge_chalice: cupcovered
+charge_globus_cruciger: orb
+charge_harp: harp
+charge_crozier: crozier ~scepter
+charge_crozier_variant_basel: baselstaff
+small_charge_bucket: bucket
+small_charge_barrel: barrel@90
+small_charge_pitcher: pitcher
+charge_bottle: ~flask
+small_charge_pot: fleshpot
+small_charge_cauldron_simple: cauldron
+charge_scales: balance
+small_charge_shears: shears
+small_charge_comb: comb
+small_charge_brays: ~barnacles
+small_charge_cushion: cushion
+small_charge_book_open: book
+charge_maunch: maunch maunch_s
+small_charge_beehive: beehive
+charge_gonfanon: gonfalon
+charge_banner: banner
+small_charge_woolpack: woolpack
+small_charge_scallop: escallop escallop_s
+small_charge_water_bouget: waterbouget
+small_charge_hawks_lure: hawklure
+small_charge_fire_striker: furison@270
+small_charge_escutcheon_quinas: ~quina
+charge_mill_stone: millstone
+charge_ladder: ladder
+
+small_charge_star_5pt: mullet ~pentagram
+small_charge_star_mullet_5pt: mulletpierced ~spur
+small_charge_star_6pt: estoile
+small_charge_star_8pt: mullet8
+small_charge_star_solomon_seal_plain: hexagram
+charge_star_comet: ~comet
+charge_star_16pt: sun_s
+small_charge_sun_splendor: sun
+charge_crescent: crescent
+small_charge_ermine: erminespot
+charge_mount_of_6: sixmount
+small_charge_lozenge: lozenge ~fusil
+small_charge_mascle: mascle
+small_charge_roundel: roundel
+small_charge_annulet: annulet
+small_charge_gem_ring: ring
+small_charge_billet: billet billetfess@90
+charge_escarboucle: escarbuncle
+special_block: delf
+
+charge_cross_couped: crossplain ~crosspointed
+charge_cross_patty: crosspattee
+charge_cross_patty_forked: crossfourchy ~crossswallow
+charge_cross_potent: crosspotent
+charge_cross_potent_jerusalem_bold: jerusalem
+charge_cross_flory: crossflory crossflory_s
+small_charge_mill_rind: millrind
+charge_cross_bottony: crossbottony crossbottony_s
+charge_cross_alcantara: crosscalatrava_s
+small_charge_cross_greek_clechee: crossclechy
+small_charge_cross_crosslet: crosscrosslet
+small_charge_cross_patty_fitchy: crosspatteefitchy
+small_charge_cross_crosslet_fitchy: crossfitchy crossfitchy_s
+charge_cross_pommee: crosspomelly crosspomelly_s
+charge_cross_santiago: crosssantiago
+charge_cross_malta: crossmalta
+charge_cross_patonce: crosspatonce crosspatonce_s
+charge_cross_tau: crosstau
+
+# Used by the export itself for divisions, ordinaries and furs
+special_eagle_crescent: -
+ord_pile: ~triangle
+ord_pile_inverted: ~triangleinv
+ord_chevron: -
+ord_chevrons_two: -
+ord_chevrons_three: -
+ord_saltire: -
+ord_saltire_engrailed: -
+ord_fess_undy: -
+ord_fess_engrailed: -
+ord_fess_dancetty: -
+ord_fess_embattled_counter: -
+ord_bars_two_undy: -
+ord_bars_two_dancetty: -
+ord_bars_two_embattled: -
+ord_bars_three_undy: -
+ord_bars_three_dancetty: -
+ord_bars_three_crenelated: -
+ord_bars_three_nebuly: -
+ord_bars_four_undy: -
+ord_bars_four_dancetty: -
+ord_bend_undy: -
+ord_bend_engrailed: -
+ord_bend_dancetty: -
+ord_bend_embattled_counter: -
+ord_bends_two_undy: -
+ord_bends_three_nebuly: -
+ord_bends_three_embattled_counter: -
+ord_cross_embattled: -
+ord_cross_engrailed: -
+ord_cross_indented: -
+ord_chief_embattled: -
+ord_chief_indented: -
+ord_bordure_vair: -
+special_fur_fess_ermine: -
+special_fur_fess_vair: -
+special_fur_bars_two_ermine: -
+special_fur_bars_two_vair: -
+special_fur_bars_three_ermine: -
+special_fur_chief_ermine: -
+special_fur_chief_vair: -
+special_fur_bend_vair: -
+special_canvas_quarterly_undy: -
+special_canvas_quarterly_indented: -
+special_canvas_per_saltire_indented: -
+pattern_per_fess_undy: -
+pattern_per_fess_embattled: -
+pattern_per_fess_indented: -
+pattern_per_pale_indented: -
+pattern_per_bend_indented: -
+pattern_barry_nebuly: -
+pattern_barry_dancetty: -

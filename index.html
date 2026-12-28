@@ -20,7 +20,7 @@
 <meta property="og:image:alt" content="Five coats of arms drawn with Heraldic Workshop">
 <meta name="twitter:card" content="summary_large_image">
 <script src="js/theme.js?v=b8ca851b"></script>
-<link rel="stylesheet" href="css/app.css?v=a105083c">
+<link rel="stylesheet" href="css/app.css?v=8d26c3bb">
 </head>
 <body>
 <header class="top">
@@ -30,6 +30,7 @@
     <button data-view="generator">Generator</button>
     <button data-view="library" data-da="Bibliotek">Library</button>
     <button data-view="examples"><span class="wide" data-da="Historiske eksempler">Historical examples</span><span class="narrow" data-da="Eksempler">Examples</span></button>
+    <button data-view="guide"><span class="wide" data-da="Om heraldik">About heraldry</span><span class="narrow" data-da="Heraldik">Heraldry</span></button>
     <button data-view="sources" data-da="Kilder">Sources</button>
   </nav>
   <div class="tools">
@@ -72,9 +73,9 @@
       <button data-act="save" class="primary"><span class="wide" data-da="Gem i bibliotek">Save to library</span><span class="narrow" data-da="Gem">Save</span></button>
     </div>
     <div id="preview" class="preview"></div>
-    <p id="movehint" class="hint" data-da="Klik på noget i skjoldet for at redigere det, eller træk for at flytte det. Shift-klik på flere, eller træk en ramme om dem, for at flytte dem sammen.">Click something on the shield to edit it, or drag it to move it. Shift-click several, or drag a box around them, to move them together.</p>
+    <p id="movehint" class="hint" data-da="Klik på noget i skjoldet for at redigere det, eller træk for at flytte det. Piletasterne flytter det valgte lidt ad gangen, med Shift i større skridt. Shift-klik på flere, eller træk en ramme om dem, for at flytte dem sammen.">Click something on the shield to edit it, or drag it to move it. The arrow keys move the selection a little at a time, or in larger steps with Shift. Shift-click several, or drag a box around them, to move them together.</p>
     <p id="grouphint" class="hint" role="status" hidden></p>
-    <p id="gridhint" class="hint" hidden data-da="Figurer klikker på plads på gitterets linjer, diagonalerne og midten af andre figurer. Hold Alt nede for at flytte frit.">Charges snap to the grid lines, the diagonals and the centres of other charges. Hold Alt to move freely.</p>
+    <p id="gridhint" class="hint" hidden data-da="Figurer klikker på plads på gitterets linjer, diagonalerne og midten af andre figurer. Hold Ctrl nede for at flytte frit, eller brug piletasterne.">Charges snap to the grid lines, the diagonals and the centres of other charges. Hold Ctrl to move freely, or use the arrow keys.</p>
     <div class="caption">
       <div class="capbar">
         <label class="name"><span class="vh" data-da="Navn">Name</span><input id="name" maxlength="80" placeholder="Give the arms a name" data-da-placeholder="Giv våbnet et navn"></label>
@@ -91,6 +92,8 @@
             <button data-act="svg" class="split"><strong>SVG</strong><span data-da="Skarp i alle størrelser">Sharp at any size</span></button>
             <button data-act="pdf"><strong>PDF</strong><span data-da="Udskriv, eller gem som PDF">Print, or save as PDF</span></button>
             <button data-act="json"><strong>JSON</strong><span data-da="Kan åbnes igen i programmet">Can be opened again in the program</span></button>
+            <button data-act="ck3" class="split"><strong>CK3</strong><span data-da="Kopiér tekst til Crusader Kings III (test)">Copy text for Crusader Kings III (test)</span></button>
+            <button data-act="ck3ps"><strong>CK3+</strong><span data-da="Med modden Patrum Scuta - Emblem overhaul (test)">With the mod Patrum Scuta - Emblem overhaul (test)</span></button>
           </div>
         </details>
       </div>
@@ -104,6 +107,7 @@
 <main id="generator" class="page" hidden></main>
 <main id="library" class="page" hidden></main>
 <main id="examples" class="page" hidden></main>
+<main id="guide" class="page" hidden></main>
 <main id="sources" class="page" hidden></main>
 
 <dialog id="picker" aria-labelledby="ptitle">
@@ -137,26 +141,30 @@
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script src="js/lang.js?v=2f596f00"></script>
-<script src="js/data/tinctures.js?v=0947731c"></script>
-<script src="js/data/shapes.js?v=63ec4ce8"></script>
-<script src="js/data/periods.js?v=4f554615"></script>
-<script src="js/data/ordinaries.js?v=4b5178cd"></script>
-<script src="js/data/charges-art.js?v=34529f71"></script>
+<script src="js/data/tinctures.js?v=55ff7472"></script>
+<script src="js/data/shapes.js?v=6d24d82f"></script>
+<script src="js/data/periods.js?v=9ac49e31"></script>
+<script src="js/data/ordinaries.js?v=33b6446b"></script>
+<script src="js/data/charges-art.js?v=3698bd52"></script>
 <script src="js/data/charges-geo.js?v=b11bc9d6"></script>
-<script src="js/data/credits.js?v=75c94b83"></script>
-<script src="js/data/charges-parts.js?v=4a37ceda"></script>
-<script src="js/data/charges.js?v=0d62e155"></script>
-<script src="js/model.js?v=a88b5837"></script>
-<script src="js/render.js?v=09b5f8de"></script>
-<script src="js/data/examples.js?v=48f92a38"></script>
-<script src="js/data/english.js?v=1dd94510"></script>
-<script src="js/rules.js?v=19ca320c"></script>
-<script src="js/suggest.js?v=c739aff9"></script>
-<script src="js/generate.js?v=dfbabd30"></script>
-<script src="js/family.js?v=5efb5137"></script>
-<script src="js/blazon.js?v=3026bd63"></script>
+<script src="js/data/credits.js?v=8d77ef53"></script>
+<script src="js/data/charges-parts.js?v=a0bbeec4"></script>
+<script src="js/data/charges.js?v=89b5b3a3"></script>
+<script src="js/model.js?v=1ba1ecf0"></script>
+<script src="js/render.js?v=68257c08"></script>
+<script src="js/data/examples.js?v=f2f6f218"></script>
+<script src="js/data/english.js?v=62090be2"></script>
+<script src="js/data/guide.js?v=b5b3e14e"></script>
+<script src="js/rules.js?v=8437cddb"></script>
+<script src="js/suggest.js?v=5600af61"></script>
+<script src="js/generate.js?v=1f6d3520"></script>
+<script src="js/family.js?v=f9e37d8b"></script>
+<script src="js/blazon.js?v=4055982a"></script>
 <script src="js/storage.js?v=011a49df"></script>
 <script src="js/folder.js?v=9b13f1fa"></script>
-<script src="js/ui.js?v=7d57fb90"></script>
+<script src="js/data/ck3-emblems.js?v=a02d85d6"></script>
+<script src="js/data/ck3-emblems-ps.js?v=1316da36"></script>
+<script src="js/ck3.js?v=0c53270d"></script>
+<script src="js/ui.js?v=a6abb6b3"></script>
 </body>
 </html>

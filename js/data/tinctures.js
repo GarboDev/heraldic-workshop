@@ -25,14 +25,20 @@ H.tinctures = {
   ermines:  { kind: 'fur', base: 'sable', spot: 'argent', da: 'kontrahermelin', en: 'Ermines', af: 'kontrahermelin', felt: 'kontrahermelinsfelt', from: 1300,
               hist: 'Sort variant af hermelin, forholdsvis sjælden.', tolk: 'værdighed' },
   vair:     { kind: 'fur', base: 'argent', spot: 'azure', da: 'gråværk (vair)', en: 'Vair', af: 'gråværk', felt: 'gråværksfelt', from: 1130,
-              hist: 'Pelsværk efter egernskind; tidligt og udbredt i Frankrig og Flandern.', tolk: 'rang' }
+              hist: 'Pelsværk efter egernskind; tidligt og udbredt i Frankrig og Flandern.', tolk: 'rang' },
+  countervair: { kind: 'fur', base: 'argent', spot: 'azure', da: 'kontragråværk', en: 'Counter-Vair', af: 'kontragråværk', felt: 'kontragråværksfelt', from: 1300,
+              hist: 'Gråværk, hvor klokker i samme farve står fod mod fod. Sjældent.', tolk: 'rang' },
+  potent:   { kind: 'fur', base: 'argent', spot: 'azure', da: 'krykkeværk (potent)', en: 'Potent', af: 'krykkeværk', felt: 'krykkeværksfelt', from: 1300,
+              hist: 'Variant af gråværk med former som krykker. Sjælden.', tolk: 'rang' },
+  kursch:   { kind: 'fur', base: 'brown', spot: 'brownDark', da: 'kürsch (brunt pelsværk)', en: 'Kürsch', af: 'kürsch', felt: 'kürschfelt', from: 1300,
+              hist: 'Tysk pelsværk, der vises som brun, lodden pels.', tolk: '' }
 };
 
 // sortFigur: black on charges has its own shade, always lighter than the fully black lines, so the lines in the drawing can still be seen.
 H.palettes = {
-  klar:      { da: 'Klar',      or: '#f4c300', argent: '#f7f7f3', gules: '#c8102e', azure: '#1b4fa0', sable: '#18181b', sortFigur: '#232327', vert: '#0b7a3b', purpure: '#6b2c7e', sanguine: '#7a1322', tenne: '#cc6a1a' },
-  daempet:   { da: 'Dæmpet',    or: '#d8a72c', argent: '#e9e7df', gules: '#a02828', azure: '#2f4f7f', sable: '#25252a', sortFigur: '#27272c', vert: '#3b6b45', purpure: '#63406f', sanguine: '#66222a', tenne: '#b0652f' },
-  pergament: { da: 'Pergament', or: '#c99c40', argent: '#efe3c6', gules: '#97382a', azure: '#48607b', sable: '#38302a', sortFigur: '#2e2722', vert: '#5d7046', purpure: '#725068', sanguine: '#6c2f2a', tenne: '#ad6c3c' }
+  klar:      { da: 'Klar',      or: '#f4c300', argent: '#f7f7f3', gules: '#c8102e', azure: '#1b4fa0', sable: '#18181b', sortFigur: '#232327', vert: '#0b7a3b', purpure: '#6b2c7e', sanguine: '#7a1322', tenne: '#cc6a1a', brown: '#8a5a34', brownDark: '#55341c' },
+  daempet:   { da: 'Dæmpet',    or: '#d8a72c', argent: '#e9e7df', gules: '#a02828', azure: '#2f4f7f', sable: '#25252a', sortFigur: '#27272c', vert: '#3b6b45', purpure: '#63406f', sanguine: '#66222a', tenne: '#b0652f', brown: '#7d583a', brownDark: '#503521' },
+  pergament: { da: 'Pergament', or: '#c99c40', argent: '#efe3c6', gules: '#97382a', azure: '#48607b', sable: '#38302a', sortFigur: '#2e2722', vert: '#5d7046', purpure: '#725068', sanguine: '#6c2f2a', tenne: '#ad6c3c', brown: '#8b6a49', brownDark: '#5b412b' }
 };
 
 /* ---------- Free colours ---------- */

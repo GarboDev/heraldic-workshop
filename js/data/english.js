@@ -33,6 +33,12 @@ Meget sjælden; optræder mest i sene kilder og livréfarver.|Very rare; found m
 Pelsværk; hele våbnet for hertugerne af Bretagne fra 1316.|A fur; the entire arms of the dukes of Brittany from 1316.
 Sort variant af hermelin, forholdsvis sjælden.|A black variant of ermine, fairly rare.
 Pelsværk efter egernskind; tidligt og udbredt i Frankrig og Flandern.|A fur based on squirrel skins; early and widespread in France and Flanders.
+kontragråværk|Counter-Vair
+krykkeværk (potent)|Potent
+kürsch (brunt pelsværk)|Kürsch (brown fur)
+Gråværk, hvor klokker i samme farve står fod mod fod. Sjældent.|Vair in which bells of the same colour stand base to base. Rare.
+Variant af gråværk med former som krykker. Sjælden.|A variant of vair with shapes like crutches. Rare.
+Tysk pelsværk, der vises som brun, lodden pels.|A German fur, shown as brown, hairy skin.
 Klar|Bright
 Dæmpet|Muted
 Pergament|Parchment
@@ -76,6 +82,17 @@ Norden|Nordic countries
 Den Iberiske Halvø|Iberian Peninsula
 Italien|Italy
 Polen|Poland
+Skotland|Scotland
+Ungarn|Hungary
+I England kunne sønnerne kendes på små mærker, f.eks. en halvmåne eller en stjerne.|In England, sons could be told apart by small marks, such as a crescent or a mullet.
+I Skotland deler et slægtsnavn ét grundvåben, og grenene kendes især på forskellige borter.|In Scotland, one surname shares one basic coat of arms, and the branches are mainly told apart by different bordures.
+I Frankrig fik yngre linjer ofte en turnerkrave eller en bort.|In France, younger lines were often given a label or a bordure.
+I de tyske lande beholdt grenene gerne skjoldet og skiftede i stedet hjelmtegn eller farver.|In the German lands, branches tended to keep the shield and change the crest or the colours instead.
+I Norden var der ingen fast skik for at skelne slægtens grene. Skjoldet var ofte uændret, mens hjelmtegn eller farver kunne skifte.|The Nordic countries had no fixed custom for telling branches apart. The shield was often unchanged, while the crest or colours could vary.
+I Spanien og Portugal ses borter ofte, og firdelte våben viser, hvilke slægter man stammer fra.|In Spain and Portugal, bordures are common, and quartered arms show which families a person descends from.
+I Italien viste et tilføjet skjoldhoved ofte, om slægten holdt med paven eller kejseren.|In Italy, an added chief often showed whether the family sided with the pope or the emperor.
+I Polen førte hele klaner samme våben, også uden at være i familie. Mærker for yngre linjer var næsten ukendte, så resten af serien viser varianter af klanens våben.|In Poland, whole clans bore the same arms, even without being related. Marks of cadency were almost unknown, so the rest of the series shows variants of the clan arms.
+I Ungarn var mærker for yngre linjer sjældne. Slægter med fælles ophav kunne føre samme våben eller en variant af det.|In Hungary, marks of cadency were rare. Families of common descent could bear the same arms or a variant of them.
 Alle temaer|All themes
 Krig|War
 Tro|Faith
@@ -92,6 +109,13 @@ stortandet|dancetty
 tinnet|embattled
 skydelt|nebuly
 grenet|raguly
+trappeformet|embattled grady
+krykkeformet|potenty
+granformet|sapiné
+lindebladsformet|of linden leaves
+To gange delt (tre vandrette dele)|Tierced per fess (three horizontal parts)
+To gange kløvet (tre lodrette dele)|Tierced per pale (three vertical parts)
+Gaffeldelt (tre dele)|Tierced per pall (three parts)
 Ensfarvet|Plain
 Kløvet (lodret delt)|Per pale (split vertically)
 Delt (vandret)|Per fess (split horizontally)
@@ -417,7 +441,14 @@ Basel|Basel`).forEach(([da, en]) => add(da, en));
 lion||The most used beast in medieval arms.
 lionqueue|lion rampant with forked tail|The drawing is from an English armorial of the Tudor period. See also the Bohemian lion.
 lionbohemia|Bohemian lion with forked tail|Drawn after the arms of Bohemia in the Portuguese Livro do Armeiro-Mor of 1509. The crown is not included.
-lion7|lion rampant, early English style|After Glover's Roll, an English roll of arms from the 13th century. Slender and simple, as in early heraldry.
+lionplain||Modern drawing with clean lines. Does not belong to any particular arms.
+lionshaggy|lion rampant with shaggy fur|Modern drawing in a late medieval style with tufts on the legs. Does not belong to any particular arms.
+lionslender|slender lion rampant|Modern drawing with a slender body and large claws. Does not belong to any particular arms.
+lionplumed|lion rampant with plumed tail|Drawn after the manuscript Lambeth MS 774. The tail is divided into long tufts like a feather.
+lionpplain||Modern drawing of a sturdy walking lion. Does not belong to any particular arms.
+lionpshaggy|lion passant with shaggy fur|Modern drawing in a late medieval style with tufts on the legs and tail. Does not belong to any particular arms.
+lionpfrench|lion passant, French style|Modern drawing from the heraldic art of the French Wikipedia. In French the walking lion is called lion léopardé.
+lionplong|long lion passant|Modern drawing with a long, low body, well suited to several lions one above the other. Does not belong to any particular arms.
 lion17|lion rampant, Catalan style|After the arms of the Camos family in a Catalan armorial.
 lionguardant||Rampant like the lion, but with its face turned towards the viewer.
 lionsalient||Both hind paws on the ground, ready to leap.
@@ -609,6 +640,9 @@ centaur|sagittarius (centaur with bow)|Half human, half horse. Later armorials a
 sealion||A lion with a fish tail and webbed feet; not like the real animal.
 melusine|melusine (two-tailed mermaid)|After an Italian armorial, the arms of the Avogara family. Melusine is a legendary figure whom several princely families regarded as their ancestress.
 panther|heraldic panther (Styria)|A mythical creature of the German lands with fire from its mouth, known as the arms of Styria. Drawn by Otto Hupp after the armorials of the Arlberg.
+panthermodern|heraldic panther, modern style (Styria)|The panther as it is drawn in the arms of the state of Styria today.
+panthersteyr|heraldic panther (city of Steyr)|After the arms of the city of Steyr in Upper Austria. The panther is seen on the city's seal from 1304, and Styria is named after the city.
+pantherlandhaus|heraldic panther, angular style (Graz)|After a painting on the gate of the Landhaus in Graz, where the parliament of Styria meets.
 columbine||After a banner of the Care family.
 holly||Used especially in Scotland, by the Irvine family among others.
 laurel||The victor's wreath of antiquity; mostly in later arms.
@@ -846,7 +880,6 @@ club||Associated with Hercules and the wild man. Modern drawing.
 lily_s||After the Dering Roll, an English roll of arms from the 13th century. Clean shape without shading.
 rose_s||A five-petalled rose with few lines.
 cinquefoil_s|cinquefoil with narrow petals|After Glover's Roll, an English roll of arms from the 13th century.
-lionp_s||After Prince Arthur's Book, an English armorial of the Tudor period.
 leopard_k||A walking lion facing the viewer, drawn after the English treatise The Elements of Armories of 1610.
 eagle_k||After Jérôme de Bara's French treatise from the 16th century. Does not belong to any particular arms.
 eagle2_k||A common double-headed eagle after an English treatise of 1572. The emperor's own has haloes.

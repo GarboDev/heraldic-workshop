@@ -9,7 +9,7 @@ H.rules = (function () {
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
   const chName = c => c.id === 'custom' ? H.ownLabel(c) : H.noun(H.charges[c.id], 1);
   const ordName = o => H.noun(H.ordinaries[o.id], 1);
-  const fieldT = c => H.divisions[c.field.div].two ? c.field.t : [c.field.t[0]];
+  const fieldT = c => H.divisions[c.field.div].three ? [c.field.t[0], c.field.t[1], c.field.t[2] || 'argent'] : H.divisions[c.field.div].two ? c.field.t.slice(0, 2) : [c.field.t[0]];
 
   // The relation between a tincture and what it lies on: null | same | vanish | metal | colour
   function clash(top, unders) {
@@ -33,6 +33,7 @@ H.rules = (function () {
     const pre = H.periods[d.period].pre, r = [];
     const put = (name, def, part, key, i) => r.push({ name, from: def.from, to: def.to || 9999, part, key, i });
     put(tr(H.shapes[d.shape].da), H.shapes[d.shape], 'shape');
+    const crest = M.crestOf(d); if (crest) { put(T('Hjelm med hjelmtegn', 'Helm and crest'), H.charges.helm, 'crest'); put(T('Hjelmtegnet ', 'The crest ') + H.noun(H.charges[crest.id], 1), H.charges[crest.id], 'crest'); }
     coatsOf(d).forEach(({ key, c }) => {
       put(tr(H.divisions[c.field.div].da), H.divisions[c.field.div], 'div', key);
       if (H.divisions[c.field.div].lines) put(T('Delelinjen', 'The line') + ' "' + tr(H.lines[c.field.line].da) + '"', H.lines[c.field.line], 'fline', key);
@@ -82,6 +83,9 @@ H.rules = (function () {
       const ft = fieldT(c), main = M.centralOrd(c);
       if (S.bare) return; // a free-standing charge has no field to conflict with
       if (ft.length === 2 && ft[0] === ft[1]) add('field-same', 3, name + T('Inddelingen kan ikke ses', 'The division cannot be seen'), T('Begge dele af feltet er', 'Both parts of the field are') + ` ${H.tn(ft[0])}.`, () => [recolour(T('Skift anden del til', 'Change the second part to'), (n, t) => { M.at(n, key).field.t[1] = t; }, ft[0])]);
+      // Three parts: only neighbours must differ. In a tierced per pall field all three touch each other
+      const same = ft.length === 3 && [[0, 1], [1, 2], ...(c.field.div === 'tierpall' ? [[0, 2]] : [])].find(([a, b]) => ft[a] === ft[b]);
+      if (same) add('field-same', 3, name + T('Inddelingen kan ikke ses', 'The division cannot be seen'), T('To dele af feltet ved siden af hinanden er', 'Two neighbouring parts of the field are') + ` ${H.tn(ft[same[0]])}.`, () => [recolour(same[1] === 1 ? T('Skift anden del til', 'Change the second part to') : T('Skift tredje del til', 'Change the third part to'), (n, t) => { M.at(n, key).field.t[same[1]] = t; }, ft[same[1]])]);
 
       const verdict = (code, k, top, unders, what, where, soft, set) => {
         const What = T(cap(what), 'The ' + what), ruleTitle = k === 'metal' ? T('Metal på metal', 'Metal on metal') : T('Farve på farve', 'Colour on colour'), base = unders.map(u => H.tn(u, 'af')).join(T(' og ', ' and '));
@@ -138,6 +142,7 @@ H.rules = (function () {
       const k = ks.find(k => (H.shapes[k].regions || []).includes(d.region)) || ks.find(k => !H.shapes[k].regions);
       return k ? { label: T('Skift til ', 'Change to ') + tr(H.shapes[k].da).toLowerCase(), design: change(d, n => { n.shape = k; }) } : null;
     }
+    if (x.part === 'crest') return { label: T('Fjern hjelm og hjelmtegn', 'Remove the helm and crest'), design: change(d, n => { n.crest = null; }) };
     if (x.part === 'div') return { label: T('Brug ensfarvet felt', 'Use a plain field'), design: change(d, n => { M.at(n, x.key).field.div = 'plain'; }) };
     if (x.part === 'fline') return { label: T('Brug lige linje', 'Use a straight line'), design: change(d, n => { M.at(n, x.key).field.line = 'straight'; }) };
     if (x.part === 'oline') return { label: T('Brug lige linje', 'Use a straight line'), design: change(d, n => { M.at(n, x.key).ords[x.i].line = 'straight'; }) };

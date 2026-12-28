@@ -9,8 +9,8 @@ H.family = (function () {
   const STREWN = ['billet', 'crosscrosslet', 'lily_s', 'mullet', 'roundel', 'goutte', 'heart', 'lozenge'];
   const RINGS = ['bordure', 'orle', 'tressure', 'tressureflory'];
 
-  // Weights: how often each move is used for close relatives, collateral lines and distant branches
-  const NEAR = { bordure: 3, compony: 2, chief: 3, mark: 2.5, canton: 1.5, base: 0.7, orle: 1, onOrd: 3, line: 2, strewn: 1.5, figureColour: 1.5, fieldColour: 1.5 };
+  // Weights: how often each move is used for close relatives, collateral lines and distant branches. They are multiplied by `kin` for the region in periods.js
+  const NEAR = { bordure: 3, compony: 2, chief: 3, mark: 2.5, canton: 1.5, base: 0.7, orle: 1, onOrd: 3, line: 2, strewn: 1.5, figureColour: 1.5, fieldColour: 1.5, crest: 1 };
   const BRANCH = { parted: 3, between: 3, strewn: 2.5, invert: 2, number: 2, onOrd: 2, chief: 1, fieldColour: 1, paternal: 2 };
   const FAR = { otherFigure: 4, otherOrd: 4, maternal: 2, number: 1, invert: 1, between: 1 };
   // [name, who is inherited from, move]. A name that cannot be made is skipped.
@@ -21,10 +21,11 @@ H.family = (function () {
   ];
 
   function family(base, count, seed) {
-    const rnd = rngFrom('slægt|' + (seed || '')), chance = p => rnd() < p, P = H.periods[base.period], reg = H.regions[base.region].t, shape = H.shapes[base.shape];
+    const rnd = rngFrom('slægt|' + (seed || '')), chance = p => rnd() < p, P = H.periods[base.period], land = H.regions[base.region], kin = P.pre ? {} : land.kin, likes = k => kin[k] === undefined ? 1 : kin[k], reg = land.t, shape = H.shapes[base.shape];
     const kind = t => H.tin(t).tone || H.tin(t).kind, beast = id => id !== 'custom' && ['dyr', 'fabel'].includes(H.charges[id].cat);
     const ok = (table, ids) => ids.filter(k => R.fits(table[k], base.period) && (!table[k].regions || table[k].regions.includes(base.region)));
-    const any = xs => xs.length ? pick(rnd, xs) : null, tone = xs => xs.length ? pick(rnd, xs, t => (reg[t] || 0) + 0.3) : null;
+    // kind: weighted by how common they are in the region
+    const any = (xs, kind) => xs.length ? pick(rnd, xs, kind && (k => H.usage(kind, k, base.region) + 0.02)) : null, tone = xs => xs.length ? pick(rnd, xs, t => (reg[t] || 0) + 0.3) : null;
     const has = (c, ...ids) => c.ords.some(o => ids.includes(o.id)), on = t => T('af ', '') + H.tn(t, 'af');
     const clear = (...unders) => tone(R.COMMON.filter(t => unders.every(u => !u.includes(t) && !R.clash(t, u))));
     // Colour for a new piece on the field, preferably one the ordinaries do not have, so they do not run together
@@ -81,7 +82,7 @@ H.family = (function () {
         c.charges.push(M.charge(id, t, { place: 'ord', n })); return `${cap(num(n))} ${many(id)} ${on(t)} ${T('lagt på heroldsbilledet.', 'placed on the ordinary.')}`;
       },
       line(d, c) {
-        const o = any(c.ords.filter(x => H.ordinaries[x.id].lines && x.line === 'straight')), D = H.divisions[c.field.div], id = any(ok(H.lines, Object.keys(H.lines)).filter(k => k !== 'straight')); if (!id) return null;
+        const o = any(c.ords.filter(x => H.ordinaries[x.id].lines && x.line === 'straight')), D = H.divisions[c.field.div], id = any(ok(H.lines, Object.keys(H.lines)).filter(k => k !== 'straight'), 'lines'); if (!id) return null;
         if (o) { o.line = id; return T(`Samme våben, men heroldsbilledets kant er nu ${H.lines[id].da}.`, `The same arms, but the edge of the ordinary is now ${tr(H.lines[id].da)}.`); }
         if (!D.lines || c.field.line !== 'straight') return null; c.field.line = id; return T(`Samme inddeling, men med ${H.lines[id].da} delelinje.`, `The same division, but with the line ${tr(H.lines[id].da)}.`);
       },
@@ -96,11 +97,11 @@ H.family = (function () {
       },
       invert(d, c) { const a = c.field.t[0], b = tints(c)[0]; if (!b || a === b || c.field.div !== 'plain') return null; retint(c, { [a]: b, [b]: a }); return T(`Farverne er byttet om, så ${H.tn(a)} og ${H.tn(b)} har skiftet plads.`, `The colours are reversed, so ${H.tn(a)} and ${H.tn(b)} have changed places.`); },
       parted(d, c) {
-        const a = c.field.t[0], t = alike(a, tints(c)), div = any(ok(H.divisions, ['perpale', 'perfess', 'perbend', 'quarterly', 'persalt', 'perchev'])); if (c.field.div !== 'plain' || !div || !t || kind(a) === 'fur') return null;
-        c.field.div = div; c.field.t = [a, t]; if (chance(0.25)) c.field.line = any(ok(H.lines, Object.keys(H.lines))); return T(`Feltet er delt i ${H.tn(a)} og ${H.tn(t)}.`, `The field is divided into ${H.tn(a)} and ${H.tn(t)}.`);
+        const a = c.field.t[0], t = alike(a, tints(c)), div = any(ok(H.divisions, ['perpale', 'perfess', 'perbend', 'quarterly', 'persalt', 'perchev']), 'divs'); if (c.field.div !== 'plain' || !div || !t || kind(a) === 'fur') return null;
+        c.field.div = div; c.field.t = [a, t]; if (chance(0.25)) c.field.line = any(ok(H.lines, Object.keys(H.lines)), 'lines'); return T(`Feltet er delt i ${H.tn(a)} og ${H.tn(t)}.`, `The field is divided into ${H.tn(a)} and ${H.tn(t)}.`);
       },
       between(d, c) {
-        const x = lone(c), t = clear(R.fieldT(c)), id = any(ok(H.ordinaries, base.shape === 'crossflag' ? ['cross', 'fess', 'saltire'] : ['fess', 'chevron', 'bend', 'pale', 'cross', 'saltire']));
+        const x = lone(c), t = clear(R.fieldT(c)), id = any(ok(H.ordinaries, base.shape === 'crossflag' ? ['cross', 'fess', 'saltire'] : ['fess', 'chevron', 'bend', 'pale', 'cross', 'saltire']), 'ords');
         if (M.centralOrd(c) || c.charges.length && !x || !t || !id) return null; const o = M.ord(id, t); c.ords.push(o); if (x) room(id, x); return T(`${H.ordinaries[id].da[0] === 'et' ? 'Et' : 'En'} ${ordName(o)} ${on(t)} er lagt til${x ? ', og figurerne er flyttet omkring' : ''}.`, `${an(ordName(o))} ${on(t)} has been added${x ? ', with the charges moved around it' : ''}.`);
       },
       number(d, c) {
@@ -118,8 +119,12 @@ H.family = (function () {
       },
       otherOrd(d, c) {
         const main = M.centralOrd(c), x = lone(c); if (!main || c.charges.length > 1 || c.charges.length && !x) return null;
-        const id = any(ok(H.ordinaries, base.shape === 'crossflag' ? ['cross', 'fess', 'saltire'] : ['fess', 'chevron', 'bend', 'pale', 'cross', 'saltire']).filter(k => k !== main.id)); if (!id) return null;
+        const id = any(ok(H.ordinaries, base.shape === 'crossflag' ? ['cross', 'fess', 'saltire'] : ['fess', 'chevron', 'bend', 'pale', 'cross', 'saltire']).filter(k => k !== main.id), 'ords'); if (!id) return null;
         const old = ordName(main); main.id = id; main.n = Math.min(main.n, H.ordinaries[id].max); main.dx = main.dy = 0; main.free = false; if (x) room(id, x); return T(`Familiens farver, men med ${ordName(main)} i stedet for ${old}.`, `The family colours, but with a ${ordName(main)} instead of a ${old}.`);
+      },
+      crest(d) {
+        if (shape.cat !== 'shield' || P.start < 1250) return null; const n = M.crestFor(d, rnd), old = d.crest; if (old && old.id === n.id) return null;
+        if (old) n.m = old.m; d.crest = n; return T(`Skjoldet er uændret, men grenen har sit eget hjelmtegn: ${single(n.id)}.`, `The shield is unchanged, but the branch has its own crest: ${single(n.id)}.`);
       },
       marriage(d, c) { if (P.start < 1250) return null; M.single(d); d.quarter = attempt(rnd, { period: base.period, region: base.region, theme: 'any', complexity: 1, kind: 'shield', locks: {} }).coat; return d.quarter.field.t[0] === c.field.t[0] ? null : T('Moderen var arving, så hendes slægts våben står nu i felt 2 og 4.', "The mother was an heiress, so her family's arms are now in quarters 2 and 4."); },
       paternal(d) { if (!d.quarter) return null; const one = d.fourth, pale = d.join === 'pale'; M.single(d); return pale ? T('Fører kun våbnet fra venstre halvdel.', 'Bears only the arms from the left half.') : one ? T('Fører kun våbnet fra felt 1.', 'Bears only the arms from quarter 1.') : T('Fører kun våbnet fra felt 1 og 3.', 'Bears only the arms from quarters 1 and 3.'); },
@@ -129,13 +134,13 @@ H.family = (function () {
 
     const look = d => H.render.svg(d).replace(/h\d+-/g, ''), bad = d => R.check(d, { quick: true }).filter(r => r.sev >= 2).length;
     const full = c => c.ords.length > 4 || c.charges.length > 6;
-    const title = base.name || T('Slægten', 'The family'), out = [{ design: Object.assign(M.clone(base), { name: `${title}, ${T('hovedlinje', 'main line')}`.slice(0, 80) }), how: T('Slægtens oprindelige våben.', 'The original arms of the family.') }];
+    const title = base.name || T('Slægten', 'The family'), out = [{ design: Object.assign(M.clone(base), { name: `${title}, ${T('hovedlinje', 'main line')}`.slice(0, 80) }), how: T('Slægtens oprindelige våben.', 'The original arms of the family.') + (P.pre ? '' : ' ' + tr(land.custom)) }];
     const seen = new Set([look(base)]), used = new Set(), made = {}, limit = bad(base);
 
     function vary(from, table, again) {
-      let ids = Object.keys(table).filter(k => (again || k === 'label' || !used.has(k)) && (!shape.bare || BARE.includes(k)));
+      let ids = Object.keys(table).filter(k => likes(k) > 0 && (again || k === 'label' || !used.has(k) || likes(k) >= 3) && (!shape.bare || BARE.includes(k))); // what is typical of the region may be used several times
       while (ids.length) {
-        const id = pick(rnd, ids, k => table[k]); ids = ids.filter(k => k !== id);
+        const id = pick(rnd, ids, k => table[k] * likes(k)); ids = ids.filter(k => k !== id);
         for (let i = 0; i < (id === 'marriage' ? 20 : 8); i++) {
           const d = M.clone(from), how = steps[id](d, d.coat); if (!how) continue;
           if (full(d.coat) || !fitsAll(d, from) || bad(d) > limit) continue;

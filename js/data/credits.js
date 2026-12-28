@@ -110,7 +110,6 @@ H.credits = [
   { id: "eaglerising", name: "Eagle (1)", page: "https://heraldicart.org/eagle/#eagle", source: "Workes of Armorie", artist: "John Bossewell", license: "CC BY-SA 4.0" },
   { id: "eaglehead", name: "Eagle’s Head Erased (2)", page: "https://heraldicart.org/eagle/#eagles-head-erased-2", source: "A Treatise on Heraldry British and Foreign", artist: "Ukendt", license: "CC BY-SA 4.0" },
   { id: "eagleleg", name: "Eagle's Leg Erased (1)", page: "https://heraldicart.org/eagle/#eagles-leg-erased", source: "Guillim’s Display of Heraldry", artist: "Ukendt", license: "CC BY-SA 4.0" },
-  { id: "lion7", name: "Lion (7)", page: "https://heraldicart.org/lion/#lion-7", source: "Glover's Roll in St. George's Book", artist: "Ukendt", license: "CC BY-SA 4.0" },
   { id: "lion17", name: "Lion (17)", page: "https://heraldicart.org/lion/#lion-17", source: "Armorial Catalan", artist: "Ukendt", license: "CC BY-SA 4.0" },
   { id: "lionbohemia", name: "Lion Queue Fourchy (3)", page: "https://heraldicart.org/lion/#lion-queue-fourchy-3", source: "Livro do Armeiro-Mor", artist: "Ukendt", license: "CC BY-SA 4.0" },
   { id: "lionguardant", name: "Lion Guardant", page: "https://heraldicart.org/lion/#lion-guardant", source: "A Complete Guide to Heraldry", artist: "Graham Johnston", license: "CC BY-SA 4.0" },
@@ -154,7 +153,6 @@ H.credits = [
   { id: "lily_s", name: "Fleur de Lys (4)", page: "https://heraldicart.org/fleur-de-lys/#fleur-de-lys-4", source: "Dering Roll", artist: "Ukendt, bearbejdet af Mathghamhain Ua Ruadháin", license: "CC BY-SA 4.0" },
   { id: "rose_s", name: "Rose (13)", page: "https://heraldicart.org/rose/#rose-13", source: "Book of Traceable Heraldic Art", artist: "Mathghamhain Ua Ruadháin", license: "CC BY-SA 4.0" },
   { id: "cinquefoil_s", name: "Cinquefoil (5)", page: "https://heraldicart.org/cinquefoil/#cinquefoil-5", source: "Glover's Roll in St. George's Book", artist: "Ukendt", license: "CC BY-SA 4.0" },
-  { id: "lionp_s", name: "Lion Passant (4)", page: "https://heraldicart.org/lion/#lion-passant-4", source: "Prince Arthur's Book", artist: "Thomas Wriothesley", license: "CC BY-SA 4.0" },
   { id: "leopard_k", name: "Lion Passant Guardant (4)", page: "https://heraldicart.org/lion/#lion-passant-guardant-4", source: "The Elements of Armories", artist: "Ukendt", license: "CC BY-SA 4.0" },
   { id: "eagle_k", name: "Eagle (20)", page: "https://heraldicart.org/eagle/#eagle-20", source: "Le Blason Des Armoiries", artist: "Jérôme de Bara", license: "CC BY-SA 4.0" },
   { id: "eagle2_k", name: "Double-headed Eagle (2)", page: "https://heraldicart.org/eagle/#double-headed-eagle-2", source: "Workes of Armorie", artist: "John Bossewell", license: "CC BY-SA 4.0" },
@@ -438,14 +436,25 @@ H.credits = [
   { id: "furison", name: "Furison (2)", page: "https://heraldicart.org/furison/#furison-2", source: "Wappenbuch Conrads von Grünenberg", artist: "Ukendt", license: "CC BY-SA 4.0" },
   { id: "woolpack", name: "Wool-Pack (2)", page: "https://heraldicart.org/wool-pack/#wool-pack-2", source: "A Complete Guide to Heraldry", artist: "Graham Johnston", license: "CC BY-SA 4.0" },
   { id: "batteringram", name: "Battering Ram (2)", page: "https://heraldicart.org/battering-ram/#battering-ram-2", source: "Guillim’s Display of Heraldry", artist: "Ukendt", license: "CC BY-SA 4.0" },
-  { id: "club", name: "Club (2)", page: "https://heraldicart.org/club/#club-2", source: "Viking Answer Lady SVG Images For Heralds", artist: "Gunnvôr silfrahárr", license: "CC BY-SA 3.0" }
+  { id: "club", name: "Club (2)", page: "https://heraldicart.org/club/#club-2", source: "Viking Answer Lady SVG Images For Heralds", artist: "Gunnvôr silfrahárr", license: "CC BY-SA 3.0" },
+  { id: "lionplain", name: "Lion (8)", page: "https://heraldicart.org/lion/#lion-8", source: "Book of Traceable Heraldic Art", artist: "Ræv Kolfinnsson", license: "CC BY-SA 4.0" },
+  { id: "lionshaggy", name: "Lion (2)", page: "https://heraldicart.org/lion/#lion-2", source: "Viking Answer Lady SVG Images For Heralds", artist: "Gunnvôr silfrahárr", license: "CC BY-SA 3.0" },
+  { id: "lionslender", name: "Lion (6)", page: "https://heraldicart.org/lion/#lion-6", source: "Viking Answer Lady SVG Images For Heralds", artist: "Gunnvôr silfrahárr", license: "CC BY-SA 3.0" },
+  { id: "lionplumed", name: "Lion (13)", page: "https://heraldicart.org/lion/#lion-13", source: "Lambeth MS774", artist: "Vémundr Syvursson", license: "CC BY-SA 4.0" },
+  { id: "lionpplain", name: "Lion Passant (7)", page: "https://heraldicart.org/lion/#lion-passant-7", source: "Book of Traceable Heraldic Art", artist: "Ræv Kolfinnsson", license: "CC BY-SA 4.0" },
+  { id: "lionpshaggy", name: "Lion Passant (6)", page: "https://heraldicart.org/lion/#lion-passant-6", source: "Viking Answer Lady SVG Images For Heralds", artist: "Gunnvôr silfrahárr", license: "CC BY-SA 3.0" },
+  { id: "lionpfrench", name: "Meuble héraldique Lion léopardé", page: "https://commons.wikimedia.org/wiki/File:Meuble_h%C3%A9raldique_Lion_l%C3%A9opard%C3%A9.svg", source: "Wikimedia Commons", artist: "Syryatsu", license: "Public domain" },
+  { id: "lionplong", name: "Heraldique meuble lion passant", page: "https://commons.wikimedia.org/wiki/File:Heraldique_meuble_lion_passant.svg", source: "Wikimedia Commons", artist: "S@m og Rinaldum", license: "CC BY-SA 3.0" },
+  { id: "panthermodern", name: "CoA Styria Duchy", page: "https://commons.wikimedia.org/wiki/File:CoA_Styria_Duchy.svg", source: "Wikimedia Commons", artist: "Nomadic1", license: "CC BY-SA 4.0" },
+  { id: "panthersteyr", name: "AUT Steyr COA", page: "https://commons.wikimedia.org/wiki/File:AUT_Steyr_COA.svg", source: "Wikimedia Commons", artist: "Ukendt", license: "Public domain" },
+  { id: "pantherlandhaus", name: "Steiermark CoA Landhaushof Portal", page: "https://commons.wikimedia.org/wiki/File:Steiermark-CoA-Landhaushof-Portal-vectorization-plain.svg", source: "Wikimedia Commons", artist: "Andro124", license: "Public domain" }
 ];
 H.licenseUrl = 'https://creativecommons.org/licenses/by-sa/4.0/';
 // Link to a CC licence from its name, e.g. CC BY 4.0
 H.licenseLink = l => { const m = /^CC (BY(?:-SA)?) ([\d.]+)$/.exec(l); return m ? 'https://creativecommons.org/licenses/' + m[1].toLowerCase() + '/' + m[2] + '/' : ''; };
 // Credits for the charges used in a design. Empty if there are none.
 H.creditText = function (d) {
-  const ids = [...new Set(H.model.keys(d).flatMap(k => H.model.at(d, k).charges.map(x => x.id)))], cs = H.credits.filter(c => ids.includes(c.id));
+  const crest = H.model.crestOf(d), ids = [...new Set(H.model.keys(d).flatMap(k => H.model.at(d, k).charges.map(x => x.id)).concat(crest ? ['helm', crest.id] : []))], cs = H.credits.filter(c => ids.includes(c.id));
   if (!cs.length) return '';
   const uniq = f => [...new Set(cs.map(f).filter(Boolean))], urls = uniq(c => H.licenseLink(c.license));
   return H.T('Figurer: ', 'Charges: ') + cs.map(c => c.name + H.T(' af ', ' by ') + H.trCredit(c.artist) + ' (' + H.trCredit(c.source) + ', ' + c.license + ')').join('; ') + '. Via ' + uniq(c => c.page.includes('wikimedia.org') ? 'Wikimedia Commons' : c.page.includes('openclipart.org') ? 'Openclipart' : c.page.includes('freesvg.org') ? 'Free SVG' : 'heraldicart.org').join(H.T(' og ', ' and ')) + H.T(', ændret.', ', modified.') + (urls.length ? H.T(' Licens: ', ' Licence: ') + urls.join(H.T(' og ', ' and ')) : '');

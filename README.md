@@ -10,8 +10,9 @@ The program starts in English. Danish can be selected at the top right.
 
 ### Design
 - **20 shapes:** shields, flags, banners and emblems
-- **460 charges:** searchable, from lions and eagles to crosses and geometric shapes
-- **15 field divisions, 18 ordinaries and 9 line styles**
+- **469 charges:** searchable, from lions and eagles to crosses and geometric shapes
+- **18 field divisions, 18 ordinaries and 13 line styles**
+- **Helm and crest** above the shield, with torse and mantling
 - **Classic tinctures and free colours**, with three palettes
 - **Colour individual parts** of many charges, such as claws, tongue or crown
 - **Combine several arms** by impaling, quartering or adding an inescutcheon
@@ -25,13 +26,14 @@ The program starts in English. Danish can be selected at the top right.
 ### Heraldic guidance
 - **Automatic blazon** in English and Danish
 - **Rule checker** for the rule of tincture, legibility and anachronisms, with one-click fixes for many issues
-- **Adapted to time and place:** 5 periods (c. 500–1700) and 7 European regions
+- **Adapted to time and place:** 5 periods (c. 500–1700) and 9 European regions, each with its own habits in the generator, suggestions and family series
 - **Suggestions** for colours, charges and ordinaries
 
 ### Inspiration
 - **Random generator** with themes, complexity levels, locked parts and repeatable seeds
-- **Family series:** create variations of your arms for sons, daughters and distant branches
+- **Family series:** create variations of your arms for sons, daughters and distant branches, following the customs of the region
 - **87 historical examples** to open and build on
+- **About heraldry:** illustrated articles on heraldry in general and the customs of each region, with sources
 
 ### Save and export
 - **Export** as SVG, PDF (through the print dialog), PNG, JPEG, WebP or TGA (up to 4096 px) or JSON

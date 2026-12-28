@@ -1,0 +1,260 @@
+# Which emblem in Crusader Kings III stands in for which of our charges. Read by tools/build-ck3.ps1.
+# emblem (without ce_ and .dds): our charges. "~" before a charge: only a rough match, and the user is told.
+# "@90" after a charge: the emblem must be turned 90 degrees clockwise to stand like ours.
+# "!" after the emblem: its first and second colours are swapped, because the main part of the drawing has the second colour.
+
+lion_rampant: lion lionplain lionshaggy lionslender lionplumed ~lion17 ~lionsalient ~lionsejanterect ~lionnowed
+lion_rampant_forked: lionqueue
+lion_rampant_crown: lionrampc
+lion_rampant_crown_forked: lionbohemia lionbohemiac
+lion_rampant_axe: lionnorway
+lion_rampant_regardant: lionregardant
+lion_guardant: lionguardant
+lion_passant: lionp lionpplain lionpshaggy lionpfrench lionplong ~lionstatant ~lioncouchant ~lionsejant ~liondenmark ~lynx
+leopard_passant_guardant: leopard
+lion_passant_guardant: leopard_k lionengland
+lion_head: leophead ~lionhead ~jessant
+lion_saint_mark: lionwinged ~lionwingedsej
+bear_passant: bear
+bear_rampant: bearramp
+bear_head: bearhead
+wolf_passant: wolf ~fox
+wolf: wolframp ~tyger
+wolf_head: wolfhead ~doghead ~foxmask
+boar_passant: boar
+boar_passant_02: ~boarramp
+boar_head: boarhead
+stag: stag stagtrip
+antelope: antelope ~hind ~ibex ~yale
+attire: attire ~staghead ~stagheadcouped
+goat: goat ~goatramp ~ram ~goathead ~ramhead
+bull_passant: bull
+bull_head: bullhead ~bisonhead
+bulls_massacre: ~buffalohorns
+fox: ~enfield
+greyhound_courant: ~greyhound
+hound: talbot
+squirrel: squirrel
+kamon_rabbit: ~rabbit ~rabbitcouch
+elephant_02: elephant
+elephant_head: elephanthead
+sheep: lamb ewe
+fleece: fleece
+horse_statant: horse
+horse_rampant: horseramp ~pegasus ~pegasuspass
+persian_bull: ~unicornhead
+donkey: ass
+camel: camel
+hedgehog: hedgehog
+african_turtle: ~tortoise
+frog: frog
+panther: panther panthermodern panthersteyr pantherlandhaus
+tiger: ~leopardstat
+religion_custom_faith_9: ~cat
+eagle: eagle eagle17 eagle19 eagle21 eagle13 eagle14 eagle23 ~eaglespread ~eagleslim ~eaglewide ~eagletirol ~eaglezurich ~eagleswept ~eaglefleur ~eaglestat ~eaglejohn ~eaglechild ~frauenadler
+eagle_crown: eaglepolandc eaglec
+eagle_small: eagle_k
+eagle_double: eagle2 eagleimperial eagle2_k eagle2rays eagle2berry ~eagle3
+byzantine_eagle: ~eaglerising ~eaglerisingj ~harpy
+eagle_head: eaglehead eagleheadc eagleheadt
+eagle_claw: eagleleg eaglelegfish
+falcon: falcon ~poppinjay ~chough
+norse_raven: ~raven
+owl: owl
+martlet: martlet martlet_s ~swallow
+cockerel: cock ~cockhead
+swan: swan ~pelican
+duck: ~goose
+ibis: ~heron ~stork ~crane ~ostrich
+norse_bird_alstad: ~dove ~dovevolant
+peacock: peacock
+bee: bee
+fish: fish fish_k ~lucy ~chabot ~eel ~whale
+dolphin: dolphin dolphinup
+lobster: ~crayfish ~crab
+ant: ~stagbeetle ~grasshopper ~scorpion
+snake: serpent serpentc serpenterect
+griffin_rampant: griffin ~griffinp ~keythong
+griffin_head: griffinhead
+dragon: dragon dragonseg dragonramp ~salamander ~hydra
+wyvern_rising: wyvernramp cockatrice cockatricesej
+unicorn: unicorn unicorn_s
+mermaid: mermaid ~melusine ~merman
+manticore: ~sphinx ~centaur
+phoenix: ~phoenix
+angel: angel ~cherub
+moors_head: moorhead ~savagehead
+wildman: savage
+arm_holding_sword: ~armembowed ~armarmour
+hand: hand ~gauntlet
+vol: vol
+demi_vol: wing
+bear_claw: ~lionjambe
+manx_triskele: triskelion
+
+fleur: lily lily_s ~lilynavarre ~lilybergs ~lilybeyeren ~lilytudor ~lilyscheibler ~lilygorrevod ~lilyscroll ~lilybara ~gardenlily
+fleur_florence: lilyflorence lilymilan
+flower: rose rose_s ~roseslip ~marigold ~gillyflower ~poppy
+kamon_chrysanthemum: ~columbine
+shamrock: clover
+quadrilobe: quatrefoil
+cinquefoil: cinquefoil cinquefoil_s
+waterlily: seablatt
+tree: oak ~linden ~pine
+oak_leaf: oakleaf ~holly ~acorn
+heart: heart ~lindenleaf
+grain: garb ~wheatear ~broom
+grapes: grapes ~vineleaf
+pomegranate: pomegranate ~apple ~pear ~turnip
+thistle: thistle
+laurels: ~laurel ~olive ~chaplet
+nettle_leaf: nesselblatt
+ragged_staff: raggedstaff@90
+kamon_feather: ~feather ~feathers
+
+sword_simple!: sword sword_k ~dagger
+sabre!: ~scimitar@315 ~falchion@270 ~seax@315
+axe: axe_k
+axe_long: axe ~axedouble ~halberd
+mace: mace ~club
+crossbow: crossbow
+bow_single: bow@270
+arrow: arrow@270 ~spear@90 ~lance@90
+spearhead: pheon
+trident: trident
+horn: horn
+clarion: clarion
+smith_hammer: hammer ~martel
+sugarloaf_helmet: ~helm
+clothes: ~breastplate
+sickle!: sickle ~scythe
+anvil: anvil
+tower: tower tower_s ~beacon
+castle: castle castle3 castle3_s
+tower_and_wall: ~gate
+column: column
+portcullis: portcullis
+rook: rook
+crown: crown crownpearl crownrose crownoak crownroyal ~crownmural ~crownvallary ~crownlow
+crown_small: crownantique crownrays
+key: key
+ship_lymphad: ship ship_s
+ship_longship: drakkar
+wheel: wheel wheel_k
+cartwheel: ~catherine
+anchor: anchor anchor_s
+horse_shoe: horseshoe
+bell: bell bell_s ~hawkbell
+chalice: chalice cupcovered
+orb: orb
+harp: harp
+lute: lute
+crozier: crozier ~scepter ~baselstaff
+bucket: bucket
+barrel: barrel
+jug: pitcher ~flask
+pot: cauldron ~fleshpot
+balance: balance
+sax: shears
+rake: ~comb
+maunch: maunch maunch_s
+apiary: beehive
+windmill: windmill
+gonfanon: gonfalon ~banner
+fire: flame ~firebrand
+bag: ~woolpack
+escallop: escallop escallop_s
+clam: ~whelk
+horsebrays: ~barnacles
+
+star_05: mullet
+star_05_pierced: mulletpierced
+star_06: estoile
+eastern_sun: estoilewavy
+star_16: ~comet
+molette: ~spur
+sun: sun ~sun_s
+crescent: crescent
+crescent_mask_02: increscent
+moon: ~moonface
+eastern_clouds: cloud
+escarbuncle_flory: escarbuncle
+ermine_spot: erminespot
+caltrop: caltrop
+fret_01: fret
+endless_knot_square: ~knotstafford ~knotbourchier ~knotbowen
+mount: sixmount
+lozenge: lozenge
+mascle: mascle
+circle: roundel
+annulet: annulet ring
+billet: billet
+
+cross_couped: crossplain ~crosspointed
+cross_patty: crosspattee ~crossfourchy ~crosscalatrava_s ~crossswallow
+cross_potenty: crosspotent
+jerusalem: jerusalem
+cross_fleury: crossflory crossflory_s
+cross_moline: crossmoline ~millrind
+cross_bottony: crossbottony crossbottony_s
+religion_christianity_orthodox: crossorthodox
+religion_christianity_generic: crosslatin ~crosscalvary
+cross_occitan: crosstoulouse crosstoulouse_s ~crossclechy
+cross_crosslet: crosscrosslet
+cross_patriarchal: crosspatriarchal crosslorraine crosslorraine_l crosslorraine_b crosslorraine_s crosslorraine_f
+religion_custom_faith_1: crosssantiago
+cross_maltese: crossmalta
+cross_patonce: crosspatonce crosspatonce_s
+cross_pommee: crosspomelly crosspomelly_s
+crosslet_fitchy: crossfitchy crossfitchy_s ~crosspatteefitchy
+religion_christianity_catholic: crossbottonylatin
+annulet_cross: ~crossceltic
+cross_asturias: crossasturias
+
+# Used by the export itself for divisions, ordinaries and furs
+block_02: -
+per_bend: -
+triangle_mask: -
+per_fess_indented: -
+ordinary_pile_inverted: -
+ordinary_pile_03: -
+quarterly: -
+per_saltire: -
+gyronny_08: -
+bendy_04: -
+bendy_06: -
+bendy_08: -
+bendy_10: -
+checkers_06: -
+lozengy: -
+lozengy_bend: -
+barry_undy: -
+barry_indented: -
+paly_undy: -
+mena_bend: -
+bend_thin: -
+bendlet: -
+bends_02: -
+bends_03: -
+bends_04: -
+bend_engrailed: -
+bend_embattled: -
+fess_engrailed: -
+fess_dancetty: -
+bars_embattled_02: -
+cross_engrailed: -
+chief_indented_alpha: -
+ordinary_chevron_5: -
+ordinary_chevron_2: -
+ordinary_chevron_3: -
+ordinary_saltire_5: -
+ordinary_pall_5: -
+border_shield: -
+border_shield_compony: -
+border_shield_engrailed_01: -
+orle: -
+double_tressure: -
+escutcheon: -
+label_03: -
+ermine_pattern: -
+vairy: -

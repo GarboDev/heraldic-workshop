@@ -9,7 +9,7 @@ H.model = (function () {
   const text = (v, max) => typeof v === 'string' ? v.slice(0, max) : '';
 
   // Charges that have been retired are replaced by the closest match when old designs are opened
-  const OLD = { lionaxe: 'lion', lioncrowned: 'lion', liongelre: 'lion', warhammer: 'mace', crosscalatrava: 'crossflory', crossmaltese: 'crosspattee' };
+  const OLD = { lion7: 'lionplain', lionp_s: 'lionplong', lionaxe: 'lion', lioncrowned: 'lion', liongelre: 'lion', warhammer: 'mace', crosscalatrava: 'crossflory', crossmaltese: 'crosspattee' };
   const PLACES = ['field', 'ord', 'chief', 'over', 'mark'];
   const ARRS = ['auto', 'row', 'col', 'bend', 'bends', 'chevron', 'cross', 'saltire', 'circle', 'orle', 'orleout', 'semy'];
 
@@ -53,6 +53,20 @@ H.model = (function () {
   function keys(d, pre) {
     return fields(d).flatMap(k => [(pre || '') + k].concat(d[k].ords.flatMap((o, i) => o.inner ? keys(o.inner, `${pre || ''}${k}/${i}/`) : [])));
   }
+  // Helm and crest: { id: the charge on the helm, t: its tincture, m: [outside, lining] of the mantling }. Only shields show it; for other shapes it is kept but not used.
+  const crestOf = d => d.crest && H.shapes[d.shape].cat === 'shield' ? d.crest : null;
+  function normCrest(x) {
+    const id = x && typeof x === 'object' && pick(pick(x.id, OLD) ? OLD[x.id] : x.id, H.charges); if (!id) return null; const m = Array.isArray(x.m) ? x.m : [];
+    return { id, t: tinct(x.t, 'or'), m: [tinct(m[0], 'gules'), tinct(m[1], 'argent')] };
+  }
+  const crestIds = d => Object.keys(H.regions[d.region].crests).filter(k => H.charges[k] && H.charges[k].from < H.periods[d.period].end);
+  // A helm and crest in the colours of the arms. rnd: chosen at random; otherwise a charge from the shield if it suits a helm, or the most typical one of the region
+  function crestFor(d, rnd) {
+    const c = d.coat, two = H.divisions[c.field.div].two, ts = [c.field.t[0], ...(two ? c.field.t.slice(1) : []), ...c.ords.map(o => o.t), ...c.charges.map(x => x.t)], kind = t => H.tin(t).kind;
+    const metal = ts.find(t => kind(t) === 'metal') || 'argent', colour = ts.find(t => kind(t) === 'colour') || 'gules', W = H.regions[d.region].crests, ids = crestIds(d), all = Object.values(H.regions).flatMap(r => Object.keys(r.crests));
+    const own = c.charges.map(x => x.id).find(k => all.includes(k)), id = rnd ? H.generate.pick(rnd, ids, k => W[k]) : own || ids.sort((a, b) => W[b] - W[a])[0];
+    return { id, t: metal, m: [colour, metal] };
+  }
   // Copy without arms in the inescutcheon, for use inside an inescutcheon
   function plain(c) { const r = clone(c); r.ords.forEach(o => { delete o.inner; }); return r; }
   function normInner(o) {
@@ -74,7 +88,7 @@ H.model = (function () {
     const div = pick(f.div, H.divisions, 'plain'), nr = H.divisions[div].n;
     const fx = num(f.dx, -100, 100, 0), fy = num(f.dy, -100, 100, 0);
     return {
-      field: { div, line: pick(f.line, H.lines, 'straight'), t: [tinct(t[0], 'azure'), tinct(t[1], 'or')],
+      field: { div, line: pick(f.line, H.lines, 'straight'), t: [tinct(t[0], 'azure'), tinct(t[1], 'or'), ...(H.divisions[div].three ? [tinct(t[2], 'argent')] : [])],
         n: Math.round(nr ? num(f.n, nr[0], nr[1], nr[2]) : 6), ...(f.free === true || fx || fy ? { free: f.free === true, dx: fx, dy: fy } : {}) }, // only when the division is or has been movable
       ords: (Array.isArray(c.ords) ? c.ords : []).filter(o => o && pick(o.id, H.ordinaries)).slice(0, 4).map(o => { const at = place(o, S), inner = deep && normInner(o); return {
         id: o.id, t: tinct(o.t, 'or'), t2: tinct(o.t2, null), line: pick(o.line, H.lines, 'straight'),
@@ -112,7 +126,7 @@ H.model = (function () {
     return {
       v: 2, name: text(d.name, 80), shape: pick(d.shape, H.shapes, 'heater'), palette: pick(d.palette, H.palettes, 'klar'),
       period: pick(d.period, H.periods, 'p3'), region: pick(d.region, H.regions, 'nor'), pole: d.pole !== false, shade: !!d.shade,
-      coat: normCoat(d.coat, true, !d.quarter && H.shapes[pick(d.shape, H.shapes, 'heater')]), quarter: d.quarter ? normCoat(d.quarter, true) : null, crest: null, supporters: null, gen: g, ...(d.quarter && d.join === 'pale' ? { join: 'pale' } : {}), ...extra(d, true)
+      coat: normCoat(d.coat, true, !d.quarter && H.shapes[pick(d.shape, H.shapes, 'heater')]), quarter: d.quarter ? normCoat(d.quarter, true) : null, crest: normCrest(d.crest), supporters: null, gen: g, ...(d.quarter && d.join === 'pale' ? { join: 'pale' } : {}), ...extra(d, true)
     };
   }
 
@@ -128,7 +142,7 @@ H.model = (function () {
   }
 
   const centralOrd = c => c.ords.find(o => H.ordinaries[o.id].central);
-  return { clone, coat, ord, charge, design, normalize, history, centralOrd, holder, at, keys, fields, slots, fieldNos, single, plain, JOINS, PLACES, ARRS };
+  return { clone, coat, ord, charge, design, normalize, history, centralOrd, holder, at, keys, fields, slots, fieldNos, single, plain, crestOf, crestFor, JOINS, PLACES, ARRS };
 })();
 
 // Sanitises imported SVG: only simple drawing elements and harmless attributes get through.

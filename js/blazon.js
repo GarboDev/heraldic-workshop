@@ -69,7 +69,8 @@ H.blazon = (function () {
       striped = k === 1 ? ordText(M.ord(id, F.t[1]), l) : `${NUM[l][k]} ${da ? O.da[2] : O.en[1]} ${af(F.t[1], l)}`;
     } else {
       const line = D.lines && F.line !== 'straight' ? ' ' + H.lines[F.line][l] : '';
-      head = da ? `${D.bda}${line}${D.n ? ' i ' + NUM.da[F.n] : ''} af ${tin(F.t[0], l)} og ${tin(F.t[1], l)}` : `${D.en}${D.n ? ' of ' + NUM.en[F.n] : ''}${line} ${tin(F.t[0], l)} and ${tin(F.t[1], l)}`;
+      if (D.three) { const ts = H.rules.fieldT(c).map(t => tin(t, l)); head = da ? `${D.bda}${line} af ${list(ts, l)}` : `${D.en}${line} ${list(ts, l)}`; }
+      else head = da ? `${D.bda}${line}${D.n ? ' i ' + NUM.da[F.n] : ''} af ${tin(F.t[0], l)} og ${tin(F.t[1], l)}` : `${D.en}${D.n ? ' of ' + NUM.en[F.n] : ''}${line} ${tin(F.t[0], l)} and ${tin(F.t[1], l)}`;
     }
     const semy = c.charges.filter(x => x.arr === 'semy' && x.place !== 'mark'), rest = c.charges.filter(x => !semy.includes(x)), main = M.centralOrd(c), chief = c.ords.find(o => o.id === 'chief');
     if (semy.length) head += (da ? ' overstrøet med ' : ', semy of ') + list(semy.map(x => chargeText(x, l, c)), l);
@@ -98,7 +99,13 @@ H.blazon = (function () {
     if (!parts.length) return cap(head);
     return cap(head) + (da && F.div === 'plain' && !semy.length ? ' ' : ', ') + parts.join(', ');
   }
-  function text(d, l) {
+  // The helm and what is on it come after the shield. The torse is named with the metal first, as is customary
+  function crestText(d, l) {
+    const c = M.crestOf(d); if (!c) return ''; onto = new Map(); const what = chargeText(M.charge(c.id, c.t), l, d.coat, true), [out, lining] = c.m;
+    return l === 'da' ? ` Hjelmtegn: på en vulst af ${tin(lining, l)} og ${tin(out, l)} ${what}. Hjelmklæde af ${tin(out, l)}, foret med ${tin(lining, l)}.` : ` Crest: on a torse ${tin(lining, l)} and ${tin(out, l)}, ${what}. Mantling ${tin(out, l)} doubled ${tin(lining, l)}.`;
+  }
+  const text = (d, l) => shieldText(d, l) + crestText(d, l);
+  function shieldText(d, l) {
     onto = new Map(); whole = d; d = Object.assign({}, d, Object.fromEntries(M.fields(d).map(k => [k, unstack(d, k)])));
     if (H.shapes[d.shape].bare) { const s = d.coat.charges.filter(c => c.arr !== 'semy').map(c => chargeText(c, l, d.coat)); return s.length ? cap(list(s, l)) + '.' : (l === 'da' ? 'Ingen figur valgt.' : 'No charge.'); }
     if (!d.quarter) return coatText(d.coat, l, 'coat') + '.';

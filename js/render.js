@@ -16,7 +16,11 @@ H.render = (function () {
     dancetty: { len: 1.5, amp: 1.9, pts: [[0, -1], [0.5, 1]] },
     embattled: { len: 1.1, amp: 1.1, pts: [[0, -1], [0.25, -1], [0.25, 1], [0.75, 1], [0.75, -1]] },
     nebuly: { len: 1.3, amp: 1.3, pts: seq(20, u => [u - 0.17 * Math.sin(u * 4 * Math.PI), Math.sin(u * 2 * Math.PI)]) },
-    raguly: { len: 1.1, amp: 1.2, pts: [[0, -1], [0.2, -1], [0.38, 1], [0.78, 1], [0.6, -1]] }
+    raguly: { len: 1.1, amp: 1.2, pts: [[0, -1], [0.2, -1], [0.38, 1], [0.78, 1], [0.6, -1]] },
+    grady: { len: 1.4, amp: 1.4, pts: [[0, -1], [0.15, -1], [0.15, 0], [0.32, 0], [0.32, 1], [0.68, 1], [0.68, 0], [0.85, 0], [0.85, -1]] },
+    potenty: { len: 1.3, amp: 1.3, pts: [[0, -1], [0.325, -1], [0.325, 0], [0.175, 0], [0.175, 1], [0.825, 1], [0.825, 0], [0.675, 0], [0.675, -1]] },
+    sapine: { len: 1.2, amp: 1.8, pts: [[0.04, -1], [0.3, -0.33], [0.14, -0.33], [0.38, 0.33], [0.26, 0.33], [0.5, 1], [0.74, 0.33], [0.62, 0.33], [0.86, -0.33], [0.7, -0.33], [0.96, -1]] },
+    linden: { len: 1.5, amp: 1.9, pts: [[0, -1], [0.46, -1], [0.46, -0.45], [0.38, -0.62], [0.27, -0.6], [0.2, -0.35], [0.23, 0.05], [0.36, 0.5], [0.5, 1], [0.64, 0.5], [0.77, 0.05], [0.8, -0.35], [0.73, -0.6], [0.62, -0.62], [0.54, -0.45], [0.54, -1]] }
   };
   function seq(n, fn) { const r = []; for (let i = 0; i < n; i++) r.push(fn(i / n)); return r; }
 
@@ -24,7 +28,8 @@ H.render = (function () {
   const PHASE = {
     wavy: { up: [0, 1, 0], down: [0.5, 7, 0] }, engrailed: { top: [0, 1, 1], up: [0.067, 1, 0] }, invected: { low: [0, 1, -1], up: [0.067, 1, 0] },
     indented: { top: [0.5, 2, 1], up: [0.25, 1, 0], down: [0.75, 2, 0] }, dancetty: { top: [0.5, 2, 1], up: [0.25, 1, 0], down: [0.75, 2, 0] },
-    embattled: { top: [0.5, 3, 1], low: [0, 1, -1], up: [0.25, 2, 0], down: [0.75, 4, 0] }, nebuly: { low: [0.75, 16, -1], up: [0, 1, 0] }, raguly: { low: [0.9, 5, -1], up: [0.29, 2, 0] }
+    embattled: { top: [0.5, 3, 1], low: [0, 1, -1], up: [0.25, 2, 0], down: [0.75, 4, 0] }, nebuly: { low: [0.75, 16, -1], up: [0, 1, 0] }, raguly: { low: [0.9, 5, -1], up: [0.29, 2, 0] },
+    grady: { low: [0, 1, -1], up: [0.235, 3, 0] }, potenty: { low: [0, 1, -1], up: [0.25, 3, 0] }, sapine: { low: [0, 0, -1], up: [0.26, 3, 0] }, linden: { low: [0, 1, -1], up: [0.226, 6, 0] }
   };
   // The pattern seen from a corner: [distance, amplitude]. The two edges at the corner mirror each other and meet on the angle bisector.
   // T = tan(half the turn): positive at an outward corner, negative at an inward one and 0 where two lines cross.
@@ -32,7 +37,7 @@ H.render = (function () {
     const pt = PATTERNS[style], len = unit * pt.len, amp = unit * 0.22 * pt.amp, m = amp * Math.abs(T), out = T > 0, P = PHASE[style], zig = style === 'indented' || style === 'dancetty';
     const side = p => p[0] + p[1] * T;
     let ph, c, v0; // phase, where the phase lies, and the corner's own amplitude
-    if (!T) { v0 = 0; if (P.down) { ph = arriving ? P.down : P.up; c = 0; } else { ph = P.up; c = 1.15 * amp + (style === 'nebuly' ? 0.1 * unit : 0); } }
+    if (!T) { v0 = 0; if (P.down) { ph = arriving ? P.down : P.up; c = 0; } else { ph = P.up; c = 1.15 * amp + (style === 'nebuly' || style === 'potenty' ? 0.1 * unit : 0); } }
     else if (style === 'wavy') { ph = out ? P.up : P.down; c = 0; v0 = 0; }
     else if (zig) { ph = !out ? P.top : T > 2 ? P.down : P.up; c = out ? 0 : m; v0 = out ? 0 : 1; }
     else if (style === 'engrailed') { ph = P.top; c = out ? 0 : m; v0 = 1; }
@@ -80,8 +85,12 @@ H.render = (function () {
       const lift = fig && d.base === 'sable';
       const key = `${id}-${t}${lift ? '-fig' : ''}`;
       if (!defs[key]) {
-        const a = lift ? pal.sortFigur : pal[d.base], b = pal[d.spot], k = f(unit / 200);
-        defs[key] = t === 'vair'
+        const a = lift ? pal.sortFigur : pal[d.base], b = pal[d.spot], k = f(unit / 200), tile = (h, x) => `<pattern id="${key}" width="40" height="${h}" patternUnits="userSpaceOnUse" patternTransform="scale(${k})"><rect width="40" height="${h}" fill="${a}"/>${x}</pattern>`;
+        // countervair: the bells of the second row hang from the first. potent: crutches, every other row moved half a step. kursch: rows of tufts of hair
+        if (t === 'countervair') defs[key] = tile(48, `<path d="M0 24C6 22 9 18 9 12C9 6 13 2 20 0C27 2 31 6 31 12C31 18 34 22 40 24C34 26 31 30 31 36C31 42 27 46 20 48C13 46 9 42 9 36C9 30 6 26 0 24Z" fill="${b}"/>`);
+        else if (t === 'potent') defs[key] = tile(48, `<path d="M15 0H25V12H35V24H5V12H15ZM0 24H5V36H15V48H0ZM40 24H35V36H25V48H40Z" fill="${b}"/>`);
+        else if (t === 'kursch') defs[key] = tile(36, `<path d="${[[0, 0], [20, 0], [-10, 18], [10, 18], [30, 18]].map(p => `M${p[0] + 2} ${p[1] + 2}q1 10 8 15q7 -5 8 -15q-3 8 -8 11.5q-5 -3.5 -8 -11.5ZM${p[0] + 6} ${p[1] + 2}q0.5 5 3 8q-1 -4 -1.2 -8ZM${p[0] + 14} ${p[1] + 2}q-0.5 5 -3 8q1 -4 1.2 -8Z`).join('')}" fill="${b}"/>`);
+        else defs[key] = t === 'vair'
           ? `<pattern id="${key}" width="40" height="48" patternUnits="userSpaceOnUse" patternTransform="scale(${k})"><rect width="40" height="48" fill="${a}"/><path d="M0 24C6 22 9 18 9 12C9 6 13 2 20 0C27 2 31 6 31 12C31 18 34 22 40 24ZM-20 48C-14 46 -11 42 -11 36C-11 30 -7 26 0 24C7 26 11 30 11 36C11 42 14 46 20 48ZM20 48C26 46 29 42 29 36C29 30 33 26 40 24C47 26 51 30 51 36C51 42 54 46 60 48Z" fill="${b}"/></pattern>`
           : `<pattern id="${key}" width="36" height="44" patternUnits="userSpaceOnUse" patternTransform="scale(${k})"><rect width="36" height="44" fill="${a}"/>${[[9, 2], [27, 24]].map(p => `<path transform="translate(${p[0]} ${p[1]})" d="M0 5C1 10 4 14 6 17C3 16 2 16 0 19C-2 16 -3 16 -6 17C-4 14 -1 10 0 5Z" fill="${b}"/><circle cx="${p[0]}" cy="${p[1] + 2}" r="1.7" fill="${b}"/><circle cx="${p[0] - 3.4}" cy="${p[1] + 5.4}" r="1.7" fill="${b}"/><circle cx="${p[0] + 3.4}" cy="${p[1] + 5.4}" r="1.7" fill="${b}"/>`).join('')}</pattern>`;
       }
@@ -108,6 +117,7 @@ H.render = (function () {
   /* ---------- Field ---------- */
   function drawField(c, fr, P) {
     if (P.homes) return ''; // only measuring, see measure()
+    if (P.log) { P.log.push({ kind: 'field', field: c.field, fr, at: P.at }); return ''; }
     const F = c.field, base = `<rect x="-40" y="-40" width="${f(fr.w + 80)}" height="${f(fr.h + 80)}" fill="${P.fill(F.t[0])}"/>`;
     if (F.div === 'plain') return base;
     return base + (F.free ? handle(P, fr, 'field.0', H.T('inddelingen', 'the division'), F.dx || 0, F.dy || 0, division(F, fr, P)) : division(F, fr, P));
@@ -117,13 +127,17 @@ H.render = (function () {
     const { w, h, cx, cy, u } = fr, o = F.free ? w + h : 40, unit = u / 7, more = F.free ? 1 : 0;
     let s = '';
     const B = P.fill(F.t[1]), p = (pts, only) => `<path d="${poly(pts, H.divisions[F.div].lines ? F.line : 'straight', unit, only)}" fill="${B}"/>`;
-    const X = w + o, Y = h + o, k = 1.05, far = (w + h) * (1 + more);
+    const X = w + o, Y = h + o, k = 1.05, far = (w + h) * (1 + more), part = (t, pts, only) => `<path d="${poly(pts, F.line, unit, only)}" fill="${P.fill(t)}"/>`, C = F.t[2] || 'argent';
     // The stripes: every other one of n, and for a movable division the same number on each side
     const from = 1 - 2 * F.n * more, to = F.n + 2 * F.n * more, last = i => !more && i === F.n - 1;
     const two = (a, ea, b, eb) => `<path fill-rule="evenodd" d="${poly(a, F.line, unit, ea)}${poly(b, F.line, unit, eb)}" fill="${B}"/>`;
     switch (F.div) {
       case 'perpale': return s + p([[cx, -o], [X, -o], [X, Y], [cx, Y]], [3]);
       case 'perfess': return s + p([[-o, cy], [X, cy], [X, Y], [-o, Y]], [0]);
+      // Three parts: the third is laid over the second, so each boundary is only patterned once
+      case 'tierfess': return s + part(F.t[1], [[-o, h / 3], [X, h / 3], [X, Y], [-o, Y]], [0]) + part(C, [[-o, h * 2 / 3], [X, h * 2 / 3], [X, Y], [-o, Y]], [0]);
+      case 'tierpale': return s + part(F.t[1], [[w / 3, -o], [X, -o], [X, Y], [w / 3, Y]], [3]) + part(C, [[w * 2 / 3, -o], [X, -o], [X, Y], [w * 2 / 3, Y]], [3]);
+      case 'tierpall': return s + part(F.t[1], [[cx, cy], [cx, Y + far], [cx - far, Y + far], [cx - far, cy - far]], []) + part(C, [[cx, cy], [cx + far, cy - far], [cx + far, Y + far], [cx, Y + far]], []);
       case 'perbend': return s + p([[cx - far, cy - far * k], [cx + far, cy + far * k], [-far, cy + far * k]], [0]);
       case 'perbends': return s + p([[cx - far, cy + far * k], [cx + far, cy - far * k], [far * 2, cy + far * k]], [0]);
       case 'perchev': return s + p([[cx, cy - u * 0.1], [cx + far, cy - u * 0.1 + far * 0.9], [cx - far, cy - u * 0.1 + far * 0.9]], [0, 2]);
@@ -165,6 +179,15 @@ H.render = (function () {
   /* ---------- Ordinaries ---------- */
   const thick = (fr, n) => fr.u * (n === 1 ? 0.24 : n === 2 ? 0.13 : 0.095);
   function bandSet(n, th) { const r = []; for (let i = 0; i < n; i++) r.push((i - (n - 1) / 2) * th * 1.9); return r; }
+
+  // Only used by plan(). shifted: what fn logs lies at x, y in the current frame, scaled by k
+  function shifted(P, x, y, k, fn) { const was = P.at; if (was) P.at = { x: was.x + x * was.k, y: was.y + y * was.k, k: was.k * k }; const r = fn(); P.at = was; return r; }
+  function logOrd(o, fr, P, at) {
+    const free = o.free && movable(o), dx = free ? (o.dx || 0) / 200 * fr.w * (fr.k || 1) : 0, dy = free ? (o.dy || 0) / 200 * fr.h * (fr.k || 1) : 0, cx = hoisted(o, fr) ? fr.crossX : fr.cx;
+    P.log.push({ kind: 'ord', ord: o, fr, at: P.at, cx: cx + dx, cy: fr.cy + dy, dx, dy, t: thick(fr, o.n) * (o.w || 1) });
+    if (o.id === 'escutcheon' && o.inner) { const S = H.shapes.heater, k = fr.u * 0.34 / 200 * (o.w || 1); shifted(P, cx + dx - 100 * k, fr.cy + dy - 120 * k, k, () => marshal(S, o.inner, P, at, 1)); }
+    return '';
+  }
 
   // A small lily, 100 units high and centred on 0,0, drawn for the tressure
   const FLEUR = 'M0 -52C15 -32 17 -12 8 6H12C8 -18 26 -38 42 -26C56 -14 48 8 34 10C36 0 32 -8 26 -4C22 0 21 4 21 8V16H10L14 34L0 50L-14 34L-10 16H-21V8C-21 4 -22 0 -26 -4C-32 -8 -36 0 -34 10C-48 8 -56 -14 -42 -26C-26 -38 -8 -18 -12 6H-8C-17 -12 -15 -32 0 -52Z';
@@ -316,6 +339,7 @@ H.render = (function () {
   }
   // at: the key prefix for arms inside the piece, e.g. "coat/0/"
   function drawOrd(o, fr, P, at) {
+    if (P.log) return logOrd(o, fr, P, at);
     const { w, h, cy, u } = fr, cx = hoisted(o, fr) ? fr.crossX : fr.cx, t = thick(fr, o.n) * (o.w || 1), fl = P.fill(o.t), sw = f(Math.max(0.6, u / 200) * (fr.pen || 1)), z = w + h, // far outside, so moved pieces still reach the edge
       X = w + z, Y = h + z, far = w + h, unit = o.id === 'chevron' && o.n > 2 ? u / 15 : o.n > 1 ? u / 11 : u / 8; // three chevrons are close together and get a finer pattern
     const st = H.ordinaries[o.id].lines ? o.line : 'straight';
@@ -691,6 +715,8 @@ H.render = (function () {
       const cs = place(ch), key = `${fr.key}.${at}`;
       if (P.homes && !P.homes[key]) { P.homes[key] = semy ? [] : (() => { const D = ch.id === 'custom' ? { w: 100, h: 100 } : H.charges[ch.id]; return cs.map(c => { const k = Math.min(c.w / D.w, c.h / D.h) * 0.94 * (D.fit || 1) * ch.scale; const W = fr.w * (fr.k || 1) / 200, Q = fr.h * (fr.k || 1) / 200; return [(c.x - mid[0]) / W, (c.y - mid[1]) / Q, D.w * k / W, D.h * k / Q]; }); })(); P.homes[key].k = fr.k || 1; } // in the same units as the offsets, which are scaled down by fr.k
       if (P.homes) return '';
+      if (P.log) { const D = ch.id === 'custom' ? { w: 100, h: 100 } : H.charges[ch.id], q = fr.k || 1; cs.forEach((c, i) => { const p = !semy && ch.pos && ch.pos[i] || [0, 0], k = Math.min(c.w / D.w, c.h / D.h) * 0.94 * (D.fit || 1) * ch.scale;
+        P.log.push({ kind: 'charge', charge: ch, coat, at: P.at, fr, x: c.x + (ch.dx + p[0]) / 200 * fr.w * q, y: c.y + (ch.dy + p[1]) / 200 * fr.h * q, w: D.w * k, h: D.h * k, rot: (c.rot || 0) + (ch.rot || 0) }); }); return ''; }
       const all = cs.map((c, i) => { const p = !semy && ch.pos && ch.pos[i] || [0, 0], s = stamp(ch, coat, P, c, fr); return semy ? s : handle(P, fr, `charges.${at}.${i}`, name + (ch.n > 1 ? ' ' + (i + 1) : ''), p[0], p[1], s); }).join(''); return semy ? pickable(P, fr, 'charges.' + at, all) : all; };
     const ords = test => coat.ords.filter(o => test(o) && (!P.homes || o.inner)).map( // when measuring, only the arms inside an inescutcheon matter
 o => !o.free || !movable(o) ? pickable(P, fr, 'ords.' + coat.ords.indexOf(o), drawOrd(o, fr, P, `${fr.key}/${coat.ords.indexOf(o)}/`)) : handle(P, fr, 'ords.' + coat.ords.indexOf(o), H.noun(H.ordinaries[o.id], 1), o.dx || 0, o.dy || 0, drawOrd(o, fr, P, `${fr.key}/${coat.ords.indexOf(o)}/`))).join('');
@@ -726,7 +752,7 @@ o => !o.free || !movable(o) ? pickable(P, fr, 'ords.' + coat.ords.indexOf(o), dr
     // Impaled: each coat gets half of the shape, and bordures follow the edge of that half
     if (design.join === 'pale') {
       const w = S.w / 2, half = (key, x) => { const q = halfFrame(S, x > 0), k = P.clip(); q.key = at + key; q.pen = pen;
-        return `<clipPath id="${k}"><rect width="${f(w)}" height="${S.h}"/></clipPath><g transform="translate(${f(x)} 0)" clip-path="url(#${k})">${field(key, `M0 0H${f(w)}V${S.h}H0Z`, x, 0, drawField(design[key], q, P) + drawCoat(design[key], q, P))}</g>`; };
+        return `<clipPath id="${k}"><rect width="${f(w)}" height="${S.h}"/></clipPath><g transform="translate(${f(x)} 0)" clip-path="url(#${k})">${field(key, `M0 0H${f(w)}V${S.h}H0Z`, x, 0, shifted(P, x, 0, 1, () => drawField(design[key], q, P) + drawCoat(design[key], q, P)))}</g>`; };
       return half('coat', 0) + half('quarter', w) + `<path d="M${f(w)} 0V${S.h}" stroke="${INK}" stroke-width="${f(1.2 * pen)}" fill="none"/>`;
     }
     // Quartering: see slots in model.js for which arms appear in which field. The charges get the room there is inside the outline, so equal fields give equal sizes.
@@ -740,7 +766,7 @@ o => !o.free || !movable(o) ? pickable(P, fr, 'ords.' + coat.ords.indexOf(o), dr
         const up = tops[n - 2], [ax, ay, aw, ah] = up.area, r = fitInto({ d, y: 0, k: 0 }, sw, sh, OCTAGON.map(p => [ax + aw * (p[0] + 0.5), ay + ah * (p[1] + 0.5)]), q.u * 0.035);
         if (r) { q.up = up; q.area = [ax * r.s + r.x, ay * r.s + r.y, aw * r.s, ah * r.s]; q.cx = q.area[0] + q.area[2] / 2; q.cy = q.area[1] + q.area[3] / 2; q.k = (up.k || 1) * r.s; }
       }
-      return `<clipPath id="${k}"><rect width="${f(sw)}" height="${f(sh)}"/></clipPath><g transform="translate(${f(x)} ${f(y)})" clip-path="url(#${k})">${field(key, `M0 0H${f(sw)}V${f(sh)}H0Z`, x, y, drawField(c, q, P) + drawCoat(c, q, P))}</g>`;
+      return `<clipPath id="${k}"><rect width="${f(sw)}" height="${f(sh)}"/></clipPath><g transform="translate(${f(x)} ${f(y)})" clip-path="url(#${k})">${field(key, `M0 0H${f(sw)}V${f(sh)}H0Z`, x, y, shifted(P, x, y, 1, () => drawField(c, q, P) + drawCoat(c, q, P)))}</g>`;
     };
     return sub(0, 0, 0, w, h) + sub(1, w, 0, w2, h) + sub(3, 0, h, w, h2) + sub(2, w, h, w2, h2) +
       `<path d="M${f(w)} 0V${S.h}M0 ${f(h)}H${S.w}" stroke="${INK}" stroke-width="${f(1.2 * pen)}" fill="none"/>`;
@@ -781,13 +807,30 @@ o => !o.free || !movable(o) ? pickable(P, fr, 'ords.' + coat.ords.indexOf(o), dr
     return { back, pad };
   }
 
+  // Helm, torse, mantling and crest above a shield. The helm and the crest are charges; the cloth was drawn for the program, like the frames of the cartouches.
+  // Everything stands behind the shield, which covers the lower edge of the helm. Returns the drawing and the room it takes: [left, top, right]
+  const STEEL = '#c2c7cb';
+  function helmet(design, S, P, mark) {
+    const c = design.crest, foot = S.frame ? -22 : 12, tall = 84, top = foot - tall, [out, lining] = c.m, line = `stroke="${INK}" stroke-linejoin="round" stroke-width=`;
+    // A charge with its foot at y, as large as the room allows
+    const stand = (id, t, y, w, h) => { const D = H.charges[id], k = Math.min(w / D.w, h / D.h), g = figure(H.model.charge(id, t), design.coat, P, Math.min(22, 1.1 / k)); return { h: D.h * k, w: D.w * k, svg: `<g transform="translate(${f(-D.w * k / 2)} ${f(y - D.h * k)}) scale(${Math.round(k * 1e4) / 1e4})">${g.svg}</g>` }; };
+    const helm = stand('helm', STEEL, foot, 90, tall), half = helm.w / 2 + 5, crest = stand(c.id, c.t, top + 2, 116, 96);
+    // Right half of the mantling, measured from the middle of the helm's foot: the cloth and the lining that shows where it folds
+    const cloth = 'M0 -86C22 -88 36 -76 50 -64C66 -52 82 -60 96 -72C95 -60 102 -54 118 -56C107 -46 108 -36 126 -30C112 -22 111 -12 124 0C110 2 106 14 116 28C103 27 98 38 104 56C90 46 80 46 70 60H0Z', fold = 'M24 -72C34 -48 54 -36 78 -46C67 -36 69 -26 88 -18C74 -12 74 0 88 12C74 12 68 24 76 40H10Z';
+    const side = `<path d="${cloth}" fill="${P.fill(out)}" ${line}"1.3"/><path d="${fold}" fill="${P.fill(lining)}" ${line}"1.1"/>`;
+    // The torse: six twists, the first in the metal
+    const n = 6, q = 2 * half / n, y = top + 5; let torse = ''; for (let i = 0; i < n; i++) { const x = -half + i * q; torse += `<path d="M${f(x)} ${y + 3}Q${f(x + 1)} ${y - 5} ${f(x + q * 0.7)} ${y - 5}L${f(x + q)} ${y - 3}Q${f(x + q + 1)} ${y + 4} ${f(x + q * 0.4)} ${y + 5}Z" fill="${P.fill(i % 2 ? out : lining)}" ${line}"1.1"/>`; }
+    return { svg: `<g${mark ? ' data-crest="1"' : ''} transform="translate(${S.w / 2} 0)"><g transform="translate(0 ${foot})">${side}<g transform="scale(-1 1)">${side}</g></g>${helm.svg}${crest.svg}${torse}</g>`, pad: [130 - S.w / 2, crest.h - top + 8, 130 - S.w / 2] };
+  }
+
   // opts.edit: give the elements handles, opts.part: the key of the arms being edited
   // opts.select: fixed things also get an address (data-sel), so they can be selected with a click
   // opts.pick: the fields can be selected with a click, and the selected one (opts.part) is marked. Only used on screen, never for export
   // opts.width: width in pixels (otherwise flexible), opts.title: accessible title, opts.desc: description (used for credits)
   function svg(design, opts) {
     opts = opts || {};
-    const S = H.shapes[design.shape], P = painter(design, Math.min(S.w, S.h)); P.edit = !!opts.edit; P.select = !!opts.select; P.grid = !!opts.grid; P.part = opts.part; P.pick = !!opts.pick; const inner = body(design, P), D = decor(design, S);
+    const S = H.shapes[design.shape], P = painter(design, Math.min(S.w, S.h)); P.edit = !!opts.edit; P.select = !!opts.select; P.grid = !!opts.grid; P.part = opts.part; P.pick = !!opts.pick; const inner = body(design, P), D = decor(design, S), K = H.model.crestOf(design) && helmet(design, S, P, P.edit);
+    if (K) { D.back = K.svg + D.back; D.pad = D.pad.map((v, i) => Math.max(v, K.pad[i] || 0)); }
     const vb = [-D.pad[0], -D.pad[1], S.w + D.pad[0] + D.pad[2], S.h + D.pad[1] + D.pad[3]], clip = P.id + '-c';
     const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     const size = opts.width ? ` width="${opts.width}" height="${Math.round(opts.width * vb[3] / vb[2])}"` : '', pos = opts.x !== undefined ? ` x="${opts.x}" y="${opts.y}"${opts.height ? ` height="${opts.height}"` : ''}` : '';
@@ -811,6 +854,10 @@ o => !o.free || !movable(o) ? pickable(P, fr, 'ords.' + coat.ords.indexOf(o), dr
   // Returns the position of each copy of charge i. Empty when the charge is strewn over the field.
   // measure: the default positions of all charges in the design. Nothing is drawn, because this runs for every suggestion on every edit.
   function measure(design) { const S = H.shapes[design.shape], P = painter(design, Math.min(S.w, S.h)); P.homes = {}; body(design, P); return P.homes; }
+  // The design laid out in the shape S (which need not be in H.shapes) as a list from bottom to top instead of a drawing. For export to other programs' own formats, see ck3.js.
+  // field: field, ord: ord and its centre cx, cy, thickness t and offset dx, dy, charge: one copy with centre x, y, size w, h and rotation.
+  // Everything is measured in the frame fr, which lies at at.x, at.y in S, scaled by at.k
+  function plan(design, S) { const P = painter(design, Math.min(S.w, S.h)); P.log = []; P.at = { x: 0, y: 0, k: 1 }; marshal(S, design, P, '', 1); return P.log; }
   function spots(design, key, i, homes) {
     const x = H.model.at(design, key).charges[i];
     const all = (homes || measure(design))[`${key}.${i}`] || [], r = all.map((h, k) => { const p = x.pos[k] || [0, 0]; return [h[0] + p[0] + x.dx, h[1] + p[1] + x.dy, h[2], h[3]]; });
@@ -906,5 +953,5 @@ o => !o.free || !movable(o) ? pickable(P, fr, 'ords.' + coat.ords.indexOf(o), dr
     if (b.every((p, m) => [0, 1].every(q => Math.abs(p[q] - a[m][q]) < 1))) ['dx', 'dy'].forEach((q, n) => { x[q] += (b.length ? b[0][n] : x[q]) > 70 ? -12 : 12; });
     return k;
   }
-  return { svg, chargeIcon, swatch, accentOf, partOf, follows, measure, spots, position, moveTo, shift, touched, arrange, duplicate, remove, layers, moveLayer, hosts, roles, snap, movable, homeX, halfFrame };
+  return { svg, chargeIcon, swatch, accentOf, partOf, follows, measure, plan, spots, position, moveTo, shift, touched, arrange, duplicate, remove, layers, moveLayer, hosts, roles, snap, movable, homeX, halfFrame };
 })();
