@@ -200,16 +200,34 @@ H.render = (function () {
   // A small lily, 100 units high and centred on 0,0, drawn for the tressure
   const FLEUR = 'M0 -52C15 -32 17 -12 8 6H12C8 -18 26 -38 42 -26C56 -14 48 8 34 10C36 0 32 -8 26 -4C22 0 21 4 21 8V16H10L14 34L0 50L-14 34L-10 16H-21V8C-21 4 -22 0 -26 -4C-32 -8 -36 0 -34 10C-48 8 -56 -14 -42 -26C-26 -38 -8 -18 -12 6H-8C-17 -12 -15 -32 0 -52Z';
   const pathOf = d => { const e = document.createElementNS('http://www.w3.org/2000/svg', 'path'); e.setAttribute('d', d); return e; }, toPath = r => 'M' + r.map(p => f(p[0]) + ' ' + f(p[1])).join('L') + 'Z';
+  // The commands of the outline d (absolute M, L, H, V, C, Q and A) with their start and end points
+  const steps = d => { let at = [0, 0]; return [...d.matchAll(/([MLHVCQA])([^A-Z]*)/g)].map(([text, c, nums]) => { const n = (nums.match(/-?[\d.]+/g) || []).map(Number), from = at; at = c === 'H' ? [n[0], at[1]] : c === 'V' ? [at[0], n[0]] : n.slice(-2); return { text, c, from, to: at }; }); };
+  // The length L of the outline d and the point at any distance along it. For every point the browser measures the whole path again, which is slow with curves.
+  // So each command is measured on its own, after a straight line exactly as long as everything before it, which gives the same numbers as the whole path.
+  // The browser rounds the end of an arc, so a command after one keeps the real path before it.
+  const rulers = {};
+  function ruler(d) {
+    if (rulers[d]) return rulers[d];
+    const whole = pathOf(d), L = whole.getTotalLength(), parts = [];
+    if (/[CQA]/.test(d)) { let head = '', start = 0, arc = false;
+      steps(d).forEach(({ text, c, from: [x, y] }) => { head += text; if (c === 'M') return; const real = pathOf(head), end = real.getTotalLength(); parts.push({ start, end, e: arc ? real : pathOf(`M${x} ${y - start}V${y}${text}`) }); start = end; arc = c === 'A'; }); }
+    return rulers[d] = { L, at: s => { const q = parts.find(q => s > q.start + 0.01 && s < q.end - 0.01), p = (q ? q.e : whole).getPointAtLength(s); return [p.x, p.y]; } };
+  }
+  // The outline d as a list of points, with the curves divided into short lines
+  const flats = {};
+  function flat(d) {
+    if (flats[d]) return flats[d]; const r = [];
+    steps(d).forEach(({ text, c, from, to }) => {
+      if ('CQA'.includes(c)) { const e = pathOf(`M${from.join(' ')}${text}`), L = e.getTotalLength(), m = Math.ceil(L / 1.5); for (let i = 1; i < m; i++) { const p = e.getPointAtLength(L * i / m); r.push([p.x, p.y]); } }
+      r.push(to);
+    });
+    return flats[d] = r;
+  }
   // The part of the shape d that lies in the field x, y, w, h, measured from the field's own corner. Bordures then follow the curve of the shield instead of a rectangle.
   const cuts = {};
   function cutout(d, x, y, w, h) {
     const key = [d, x, y, w, h].join('|'); if (cuts[key]) return cuts[key];
-    let r = [], at = [0, 0];
-    for (const [, c, nums] of d.matchAll(/([MLHVCQA])([^A-Z]*)/g)) {
-      const n = (nums.match(/-?[\d.]+/g) || []).map(Number), to = c === 'H' ? [n[0], at[1]] : c === 'V' ? [at[0], n[0]] : n.slice(-2);
-      if ('CQA'.includes(c)) { const e = pathOf(`M${at.join(' ')}${c}${nums}`), L = e.getTotalLength(), m = Math.ceil(L / 1.5); for (let i = 1; i < m; i++) { const p = e.getPointAtLength(L * i / m); r.push([p.x, p.y]); } }
-      r.push(at = to);
-    }
+    let r = flat(d);
     for (const [a, v, s] of [[0, x, 1], [0, x + w, -1], [1, y, 1], [1, y + h, -1]]) { // clip against one side at a time
       const inside = p => (p[a] - v) * s >= 0, o = [];
       r.forEach((p, i) => { const q = r[(i + r.length - 1) % r.length]; if (inside(p) !== inside(q)) { const k = (v - q[a]) / (p[a] - q[a]); o.push([q[0] + (p[0] - q[0]) * k, q[1] + (p[1] - q[1]) * k]); } if (inside(p)) o.push(p); }); r = o;
@@ -225,20 +243,31 @@ H.render = (function () {
     const p = cutout(d, 0, 0, w, h).slice(1, -1).split('L').map(s => s.split(' ').map(Number)), E = new Float64Array(p.length * 6);
     p.forEach((b, i) => { const a = p[(i || p.length) - 1], x = b[0] - a[0], y = b[1] - a[1]; E.set([a[0], a[1], x, y, x * x + y * y || 1, b[1]], i * 6); }); return E;
   }
+  // The squared distance from x, y to the edge that begins at E[i]
+  function toEdge(E, i, x, y) {
+    const ax = E[i], ay = E[i + 1], bx = E[i + 2], by = E[i + 3], q = ((x - ax) * bx + (y - ay) * by) / E[i + 4], k = q < 0 ? 0 : q > 1 ? 1 : q, dx = ax + k * bx - x, dy = ay + k * by - y; return dx * dx + dy * dy;
+  }
   // Is the point inside the polygon E, and at least gap from its edge? Runs hundreds of thousands of times per drawing, so distances are compared squared.
   function clearOf(E, x, y, gap) {
     const g = Math.max(0, gap - 0.1), least = g * g; let odd = false;
     for (let i = 0; i < E.length; i += 6) {
-      const ax = E[i], ay = E[i + 1], bx = E[i + 2], by = E[i + 3], q = ((x - ax) * bx + (y - ay) * by) / E[i + 4], k = q < 0 ? 0 : q > 1 ? 1 : q, dx = ax + k * bx - x, dy = ay + k * by - y;
-      if (dx * dx + dy * dy < least) return false;
-      if ((ay > y) !== (E[i + 5] > y) && x < ax + bx * (y - ay) / by) odd = !odd; } return odd;
+      if (toEdge(E, i, x, y) < least) return false;
+      const ay = E[i + 1]; if ((ay > y) !== (E[i + 5] > y) && x < E[i] + E[i + 2] * (y - ay) / E[i + 3]) odd = !odd; } return odd;
+  }
+  // The same for many points in a row with the same y: only the few edges near the row are measured, and it is only found once where the outline crosses it
+  function clearRow(E, y, gap) {
+    const g = Math.max(0, gap - 0.1), least = g * g, near = [], cross = [];
+    for (let i = 0; i < E.length; i += 6) {
+      const ay = E[i + 1], by = E[i + 5]; if (y > Math.min(ay, by) - g - 0.001 && y < Math.max(ay, by) + g + 0.001) near.push(i);
+      if ((ay > y) !== (by > y)) cross.push(E[i] + E[i + 2] * (y - ay) / E[i + 3]); }
+    return x => { for (let j = 0; j < near.length; j++) if (toEdge(E, near[j], x, y) < least) return false; let odd = false; for (let j = 0; j < cross.length; j++) if (x < cross[j]) odd = !odd; return odd; };
   }
   function roomIn(d, w, h, r, n, gap) {
     const key = [d, w, h, r.map(f), n, f(gap)].join('|'); if (rooms[key]) return rooms[key];
-    const P = polygon(d, w, h), N = STEPS + 1, free = (x, y) => clearOf(P, x, y, gap);
+    const P = polygon(d, w, h), N = STEPS + 1;
     // sum[j][i]: the number of blocked points above and to the left, so any rectangle can be checked at once
     const sum = [new Array(N + 1).fill(0)];
-    for (let j = 0; j < N; j++) { const row = [0]; for (let i = 0; i < N; i++) row.push(row[i] + sum[j][i + 1] - sum[j][i] + (free(r[0] + r[2] * i / STEPS, r[1] + r[3] * j / STEPS) ? 0 : 1)); sum.push(row); }
+    for (let j = 0; j < N; j++) { const row = [0], free = clearRow(P, r[1] + r[3] * j / STEPS, gap); for (let i = 0; i < N; i++) row.push(row[i] + sum[j][i + 1] - sum[j][i] + (free(r[0] + r[2] * i / STEPS) ? 0 : 1)); sum.push(row); }
     const clear = (a, b, c, e) => sum[e + 1][c + 1] - sum[b][c + 1] - sum[e + 1][a] + sum[b][a] === 0;
     const fits = (a, b, c, e) => { const p = Math.ceil((c - a) / n * CORNER), q = Math.ceil((e - b) * CORNER); return clear(a, b + q, c, e - q) && clear(a + p, b, c - p, e); };
     let best = null, top = 0;
@@ -257,7 +286,7 @@ H.render = (function () {
   // Points along the outline d with their directions. Measuring a path is slow in the browser, and the same outline is moved inwards by many distances, so it is only done once.
   function trace(d) {
     if (traced[d]) return traced[d];
-    const e = pathOf(d), L = e.getTotalLength(), N = Math.ceil(L), at = s => { const p = e.getPointAtLength((s + L) % L); return [p.x, p.y]; };
+    const R = ruler(d), L = R.L, N = Math.ceil(L), at = s => R.at((s + L) % L);
     return traced[d] = Array.from({ length: N }, (_, i) => {
       const p = at(L * i / N), a = at(L * i / N - 0.5), b = at(L * i / N + 0.5), t = Math.atan2(b[1] - a[1], b[0] - a[0]), turn = Math.atan2(b[1] - p[1], b[0] - p[0]) - Math.atan2(p[1] - a[1], p[0] - a[0]);
       return { p, t, corner: Math.abs(Math.sin(turn / 2)) > 0.04 };
@@ -280,7 +309,7 @@ H.render = (function () {
   // n points evenly spaced along an outline, the first at the top centre: [x, y, angle, where 0 points up and out]
   const paths = {};
   function along(d, n) {
-    if (!paths[d]) { const e = document.createElementNS('http://www.w3.org/2000/svg', 'path'); e.setAttribute('d', d); const L = e.getTotalLength(), N = 480, pts = Array.from({ length: N }, (_, i) => { const p = e.getPointAtLength(L * i / N); return [p.x, p.y]; });
+    if (!paths[d]) { const R = ruler(d), N = 480, pts = Array.from({ length: N }, (_, i) => R.at(R.L * i / N));
       const X = pts.map(p => p[0]), mid = (Math.min(...X) + Math.max(...X)) / 2, y = pts.reduce((s, p) => s + p[1], 0) / N; let s = 0; pts.forEach((p, i) => { if (p[1] < y && (pts[s][1] >= y || Math.abs(p[0] - mid) < Math.abs(pts[s][0] - mid))) s = i; });
       paths[d] = pts.slice(s).concat(pts.slice(0, s)); }
     const P = paths[d], N = P.length; return Array.from({ length: n }, (_, i) => { const k = Math.round(i * N / n), a = P[(k + N - 6) % N], b = P[(k + 6) % N]; return [P[k][0], P[k][1], Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI]; });
@@ -290,9 +319,8 @@ H.render = (function () {
   const compony = {};
   function componyPath(d, b, cell) {
     const key = [d, b, cell].join('|'); if (compony[key]) return compony[key];
-    const e = document.createElementNS('http://www.w3.org/2000/svg', 'path'); e.setAttribute('d', d);
-    const L = e.getTotalLength(), at = s => { const p = e.getPointAtLength(((s % L) + L) % L); return [p.x, p.y]; }, dir = (s, r) => { const p = at(s), q = at(r); return Math.atan2(q[1] - p[1], q[0] - p[0]); };
-    const diff = (p, q) => Math.atan2(Math.sin(q - p), Math.cos(q - p)), win = b * 0.7, bend = s => Math.abs(diff(dir(s - win, s), dir(s, s + win)));
+    const R = ruler(d), L = R.L, at = s => R.at(((s % L) + L) % L), angle = (p, q) => Math.atan2(q[1] - p[1], q[0] - p[0]), dir = (s, r) => angle(at(s), at(r));
+    const diff = (p, q) => Math.atan2(Math.sin(q - p), Math.cos(q - p)), win = b * 0.7, bend = s => { const p = at(s); return Math.abs(diff(angle(at(s - win), p), angle(p, at(s + win)))); };
     // 1. Corners: sharp bends, and outward rounded corners that are tighter than the bordure
     const N = Math.ceil(L), B = Array.from({ length: N }, (_, i) => bend(i * L / N)), W = Math.ceil(win * N / L), corners = [];
     B.forEach((v, i) => {
@@ -646,7 +674,8 @@ H.render = (function () {
   function fitInto(E, w, h, pts, gap) {
     const key = [E.d, E.y, f(E.k + gap), pts.map(p => f(p[0]) + ' ' + f(p[1]))].join('|'); if (fitted[key]) return fitted[key];
     const P = polygon(E.d, w, h), X = pts.map(p => p[0]), Y = pts.map(p => p[1]), W = Math.max(...X) - Math.min(...X), T = Math.max(...Y) - Math.min(...Y), cx = Math.min(...X) + W / 2, cy = Math.min(...Y) + T / 2, N = 20;
-    const at = s => { const free = []; for (let i = 0; i <= N; i++) for (let j = 0; j <= N; j++) { const x = W * s / 2 + (w - W * s) * i / N, y = T * s / 2 + (h - E.y - T * s) * j / N; if (W * s < w && T * s < h - E.y && pts.every(p => clearOf(P, x + (p[0] - cx) * s, y + (p[1] - cy) * s, E.k + gap))) free.push([x, y]); }
+    let last = pts[0]; // the point that was outside most recently is tried first, since it is most likely to be outside the next time too
+    const at = s => { const free = []; if (W * s < w && T * s < h - E.y) for (let i = 0; i <= N; i++) for (let j = 0; j <= N; j++) { const x = W * s / 2 + (w - W * s) * i / N, y = T * s / 2 + (h - E.y - T * s) * j / N, ok = p => clearOf(P, x + (p[0] - cx) * s, y + (p[1] - cy) * s, E.k + gap); if (ok(last) && pts.every(p => ok(p) || (last = p, false))) free.push([x, y]); }
       if (!free.length) return null; const m = [0, 1].map(a => free.reduce((t, p) => t + p[a], 0) / free.length), far = p => Math.hypot(p[0] - m[0], p[1] - m[1]); return [s, ...free.reduce((a, b) => far(b) < far(a) - 1e-6 ? b : a)]; };
     let best = at(1); if (!best) { let lo = 0.3, hi = 1; for (let i = 0; i < 6; i++) { const s = (lo + hi) / 2, r = at(s); if (r) { best = r; lo = s; } else hi = s; } }
     return fitted[key] = best && { s: best[0], x: best[1] - cx * best[0], y: best[2] + E.y - cy * best[0] }; // a point p lands at p * s + (x, y)
