@@ -20,7 +20,7 @@
 <meta property="og:image:alt" content="Five coats of arms drawn with Heraldic Workshop">
 <meta name="twitter:card" content="summary_large_image">
 <script src="js/theme.js?v=b8ca851b"></script>
-<link rel="stylesheet" href="css/app.css?v=549ea77a">
+<link rel="stylesheet" href="css/app.css?v=b9821867">
 </head>
 <body>
 <header class="top">
@@ -60,19 +60,20 @@
 <main id="editor" class="editor">
   <section class="panel" id="left" aria-label="Edit" data-da-aria-label="Redigér"></section>
   <section class="stage" aria-label="Preview" data-da-aria-label="Forhåndsvisning">
-    <div class="bar">
-      <div class="pair">
-        <button data-act="undo" id="undo" class="icon-only" aria-label="Undo" data-da-aria-label="Fortryd" title="Undo (Ctrl+Z)" data-da-title="Fortryd (Ctrl+Z)"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4 3 8l4 4M3 8h8.5a4.5 4.5 0 0 1 0 9H8"/></svg></button>
-        <button data-act="redo" id="redo" class="icon-only" aria-label="Redo" data-da-aria-label="Gentag" title="Redo (Ctrl+Y)" data-da-title="Gentag (Ctrl+Y)"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="m13 4 4 4-4 4M17 8H8.5a4.5 4.5 0 0 0 0 9H12"/></svg></button>
+    <div class="work">
+      <div class="rail" role="group" aria-label="Editor controls" data-da-aria-label="Redigeringsknapper">
+        <button data-act="undo" id="undo" title="Undo (Ctrl+Z)" data-da-title="Fortryd (Ctrl+Z)"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4 3 8l4 4M3 8h8.5a4.5 4.5 0 0 1 0 9H8"/></svg><span data-da="Fortryd">Undo</span></button>
+        <button data-act="redo" id="redo" title="Redo (Ctrl+Y)" data-da-title="Gentag (Ctrl+Y)"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="m13 4 4 4-4 4M17 8H8.5a4.5 4.5 0 0 0 0 9H12"/></svg><span data-da="Gentag">Redo</span></button>
+        <hr>
+        <button data-act="new" title="Start a new design" data-da-title="Begynd på et nyt design"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M11.5 2.5H5v15h10V6zM11.5 2.5V6H15M10 9v5M7.5 11.5h5"/></svg><span data-da="Nyt">New</span></button>
+        <button data-act="grid" id="grid" aria-pressed="false" title="Show a grid that charges snap to" data-da-title="Vis et gitter, som figurerne klikker på plads i"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h14v14H3zM7.67 3v14M12.33 3v14M3 7.67h14M3 12.33h14"/></svg><span data-da="Gitter">Grid</span></button>
+        <button data-act="resetpos" id="resetpos" title="Move everything back to its normal place" data-da-title="Flyt alt tilbage til dets normale plads" hidden><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v5M8 5l2 2 2-2M10 18v-5M8 15l2-2 2 2M2 10h5M5 8l2 2-2 2M18 10h-5M15 8l-2 2 2 2"/></svg><span data-da="Nulstil">Reset</span></button>
       </div>
-      <button data-act="new" data-da="Nyt">New</button>
-      <button data-act="grid" id="grid" aria-pressed="false" data-da="Gitter">Grid</button>
-      <button data-act="multi" id="multi" aria-pressed="false" title="Click several charges to move them together" data-da-title="Klik på flere figurer for at flytte dem sammen" data-da="Vælg flere">Select several</button>
-      <button data-act="resetpos" id="resetpos" hidden data-da="Nulstil placering">Reset positions</button>
-      <span class="grow"></span>
-      <button data-act="save" class="primary"><span class="wide" data-da="Gem i bibliotek">Save to library</span><span class="narrow" data-da="Gem">Save</span></button>
+      <div class="bar">
+        <button data-act="save" class="primary"><span class="wide" data-da="Gem i bibliotek">Save to library</span><span class="narrow" data-da="Gem">Save</span></button>
+      </div>
+      <div id="preview" class="preview"></div>
     </div>
-    <div id="preview" class="preview"></div>
     <div class="help">
       <p id="grouphint" class="hint" role="status" hidden></p>
       <p id="gridhint" class="hint" hidden data-da="Figurer klikker på plads på gitterets linjer, diagonalerne og midten af andre figurer. Hold Ctrl nede for at flytte frit, eller brug piletasterne.">Charges snap to the grid lines, the diagonals and the centres of other charges. Hold Ctrl to move freely, or use the arrow keys.</p>
@@ -175,6 +176,6 @@
 <script src="js/data/ck3-emblems.js?v=1ef28112"></script>
 <script src="js/data/ck3-emblems-ps.js?v=940892c7"></script>
 <script src="js/ck3.js?v=d7ab502d"></script>
-<script src="js/ui.js?v=028904b9"></script>
+<script src="js/ui.js?v=15841d32"></script>
 </body>
 </html>

@@ -4,7 +4,7 @@
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const example = i => Object.assign(M.clone(H.examples[i].design), { name: tr(H.examples[i].design.name) });
   const hist = M.history(S.loadDraft() || example(0));
-  const ui = { view: 'editor', part: 'coat', theme: 'any', tab: 'shield', sel: null, group: [], groupOf: '', multi: false, open: { form: true, opdel: true }, picker: null, grid: false, copy: {}, dele: {}, stash: {}, arms: null, fixes: [], sugg: [],
+  const ui = { view: 'editor', part: 'coat', theme: 'any', tab: 'shield', sel: null, group: [], groupOf: '', open: { form: true, opdel: true }, picker: null, grid: false, copy: {}, dele: {}, stash: {}, arms: null, fixes: [], sugg: [],
     gen: { period: 'p3', region: 'nor', theme: 'any', complexity: 2, kind: 'any', seed: 'nordstjernen', locks: {}, results: [], notes: [], make: null }, exOpen: null };
   let display = S.loadDisplay(hist.get()); // palette, flagpole and shading from the top bar; apply to all designs in the whole program
   const shown = d => Object.assign({}, d, display);
@@ -259,9 +259,8 @@
 
   // One line of help at a time, so the shield does not change size when something is selected
   function drawHint() {
-    const n = ui.group.length, many = n > 0 || ui.multi; $('multi').setAttribute('aria-pressed', ui.multi); $('grouphint').hidden = !many; $('gridhint').hidden = many || !ui.grid;
-    $('grouphint').textContent = n ? T(`${n} valgt. Træk i en af dem, eller brug piletasterne, så flytter de sammen. Klik på en figur med Shift for at tage den til eller fra.`, `${n} selected. Drag one of them or use the arrow keys, and they move together. Shift-click a charge to add or remove it.`)
-      : many ? T('Klik på de figurer, der skal flyttes sammen.', 'Click the charges that should move together.') : '';
+    const n = ui.group.length; $('grouphint').hidden = !n; $('gridhint').hidden = n > 0 || !ui.grid;
+    $('grouphint').textContent = n ? T(`${n} valgt. Træk i en af dem, eller brug piletasterne, så flytter de sammen. Klik på en figur med Shift for at tage den til eller fra.`, `${n} selected. Drag one of them or use the arrow keys, and they move together. Shift-click a charge to add or remove it.`) : '';
   }
 
   /* ---------- Generator ---------- */
@@ -416,7 +415,7 @@
     tab(b) { const t = b.dataset.tab, xs = M.at(cur(), part())[t]; go(t, Array.isArray(xs) && xs.length === 1 ? 0 : null); }, // if there is only one, it is expanded at once
     pickitem(b) { const i = +b.dataset.i; ui.copy[part() + '.' + i] = null; if (ui.sel === i) { ui.sel = null; draw(); } else go(ui.tab, i); },
     new() { ui.sel = null; ui.group = []; ui.copy = {}; ui.dele = {}; ui.stash = {}; commit(M.design({ period: cur().period, region: cur().region, shape: cur().shape })); },
-    grid() { ui.grid = !ui.grid; draw(); }, multi() { ui.multi = !ui.multi; draw(); },
+    grid() { ui.grid = !ui.grid; draw(); },
     resetpos() { edit(d => M.keys(d).forEach(k => { const v = M.at(d, k); if (v.field.dx || v.field.dy) v.field.dx = v.field.dy = 0; v.ords.forEach(o => { o.dx = o.dy = 0; }); v.charges.forEach(c => { c.dx = c.dy = 0; c.pos = []; }); })); },
     save() { if (S.add([cur()])) saved(T('Gemt i biblioteket.', 'Saved to the library.')); else toast(T('Browseren kunne ikke gemme. Eksportér til JSON i stedet.', 'The browser could not save. Export to JSON instead.')); drawLeft(); toFolder(); },
     svg() { S.download(R.svg(cur(), { title: cur().name || H.blazon.now(cur()), desc: H.creditText(cur()), width: 1000 }), S.fileName(cur().name, 'svg'), 'image/svg+xml'); },
@@ -545,7 +544,7 @@
   }
   // Several at a time: ui.group holds the addresses of charges and movable ordinaries in the arms being edited. It is empty when only one thing is selected,
   // and then ui.sel and ui.copy apply. groupKey: the group is dropped when anything it refers to has been added, removed or replaced.
-  const kindOf = el => el.split('.')[1], keyOf = el => el.split('.')[0], adding = e => e.shiftKey || e.ctrlKey || e.metaKey || ui.multi;
+  const kindOf = el => el.split('.')[1], keyOf = el => el.split('.')[0], adding = e => e.shiftKey || e.ctrlKey || e.metaKey;
   function groupKey() { const c = M.at(cur(), part()); return JSON.stringify([part(), cur().shape, c.charges.map(x => [x.id, x.n, x.arr, x.place]), c.ords.map(o => [o.id, !!o.free])]); }
   const movables = key => [...new Set([...pv.querySelectorAll('.movable')].map(g => g.dataset.el))].filter(el => keyOf(el) === key && kindOf(el) !== 'field');
   // Everything that is framed on the shield and moves together
@@ -587,7 +586,7 @@
   function clickPreview(t, e) {
     if (dragged) { dragged = false; return; }
     const g = t.closest('[data-el], [data-sel], [data-field]'), s = g && g.dataset;
-    if (adding(e)) { if (g && s.el && kindOf(s.el) !== 'field') toggle(s.el); else if (ui.multi) { pickAll(part(), []); draw(); } return; }
+    if (adding(e)) { if (g && s.el && kindOf(s.el) !== 'field') toggle(s.el); return; }
     if (e.detail > 1 && g && s.el && kindOf(s.el) === 'charges') { choose(s.el.split('.').slice(0, 3).join('.')); return showPicked(); } // double-click: all copies
     if (t.closest('[data-crest]')) { ui.open.hjelm = true; return go('shield', null); }
     if (g && !s.field) { const moved = choose(s.el || s.sel); draw(); if (moved) reveal(); }
@@ -612,7 +611,7 @@
   }
   pv.addEventListener('pointerdown', e => {
     // Ctrl moves freely, so when something is dragged only Shift adds it to the selection. Ctrl-click and a box drawn with Ctrl still add
-    dragged = false; if (e.button !== 0 || drag) return; const more = e.shiftKey || ui.multi, m = e.target.closest('.movable'), g = m && !(more && kindOf(m.dataset.el) === 'field') ? m : null, add = g ? more : adding(e);
+    dragged = false; if (e.button !== 0 || drag) return; const more = e.shiftKey, m = e.target.closest('.movable'), g = m && !(more && kindOf(m.dataset.el) === 'field') ? m : null, add = g ? more : adding(e);
     if (e.pointerType === 'touch' && !(g && g.classList.contains('picked'))) return; // on touch screens a tap selects first, so the page can still be scrolled
     drag = { g, add, id: e.pointerId, x: e.clientX, y: e.clientY, k: g ? g.parentNode.getScreenCTM().a : 1, dx: 0, dy: 0, on: false, from: e.target };
   });
