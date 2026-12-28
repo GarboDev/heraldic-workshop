@@ -562,9 +562,9 @@ H.charges = (function () {
   for (const k in D) D[k].style = simple.has(k) || (H.ownArt || []).includes(k) ? 'simpel' : 'kompleks';
   // group: the category in the charge picker. cat still controls blazon, drawing and generator, so the grouping here does not change the arms.
   // A heraldic leopard is a lion; the naturalistic animal (leopardstat) is not. crossbow is a weapon and not a cross.
-  const groups = [['oerne', /^eagle/], ['loever', /^(lion|leopard(_k)?$|leophead$|jessant$)/], ['bjoerne', /^bear/], ['svin', /^boar/], ['liljer', /^lily/], ['kors', /^(cross(?!bow)|jerusalem$)/]];
+  const groups = [['oerne', /^eagle/], ['loever', /^(lion|leopard(_k)?$|leophead$|jessant$)/], ['bjoerne', /^bear/], ['svin', /^boar/], ['liljer', /^lily/], ['kroner', /^crown/], ['kors', /^(cross(?!bow)|jerusalem$)/]];
   for (const k in D) D[k].group = (groups.find(g => g[1].test(k)) || [D[k].cat])[0];
   return D;
 })();
-H.chargeCats = { oerne: 'Ørne', loever: 'Løver', bjoerne: 'Bjørne', svin: 'Svin', dyr: 'Andre dyr', fabel: 'Fabeldyr', liljer: 'Liljer', planter: 'Andre planter', vaaben: 'Våben og jagt', genstande: 'Bygninger og genstande', kors: 'Kors', enkle: 'Stjerner og andre tegn', geo: 'Geometriske former' };
+H.chargeCats = { oerne: 'Ørne', loever: 'Løver', bjoerne: 'Bjørne', svin: 'Svin', dyr: 'Andre dyr', fabel: 'Fabeldyr', liljer: 'Liljer', planter: 'Andre planter', vaaben: 'Våben og jagt', kroner: 'Kroner', genstande: 'Bygninger og genstande', kors: 'Kors', enkle: 'Stjerner og andre tegn', geo: 'Geometriske former' };
 H.chargeStyles = { simpel: 'Simple', kompleks: 'Komplekse' };

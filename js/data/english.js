@@ -141,6 +141,7 @@ Fabeldyr|Mythical creatures
 Liljer|Fleurs-de-lis
 Andre planter|Other plants
 Våben og jagt|Weapons and hunting
+Kroner|Crowns
 Bygninger og genstande|Buildings and objects
 Kors|Crosses
 Stjerner og andre tegn|Stars and other signs

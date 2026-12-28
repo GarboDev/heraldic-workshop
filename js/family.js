@@ -111,8 +111,8 @@ H.family = (function () {
       },
       otherFigure(d, c) {
         const x = c.charges[0]; if (!x || placed(c) || x.id === 'custom') return null; const old = H.charges[x.id];
-        // Lilies and crosses have their own categories in the charge picker, but here they still count with plants and stars; otherwise a lily would almost only be swapped for another lily
-        const kin = o => ['planter', 'enkle'].includes(o.cat) ? o.cat : o.group;
+        // Lilies, crosses and crowns have their own categories in the charge picker, but here they still count with plants, stars and objects; otherwise a lily would almost only be swapped for another lily
+        const kin = o => ['planter', 'enkle', 'genstande'].includes(o.cat) ? o.cat : o.group;
         const near = k => kin(H.charges[k]) === kin(old) ? 5 : H.charges[k].th.some(t => old.th.includes(t)) ? 1 : 0, w = k => near(k) * H.charges[k].weight * (H.charges[k].reg[base.region] || 1);
         const xs = ok(H.charges, Object.keys(H.charges)).filter(k => k !== 'jerusalem' && H.charges[k].da[1] !== old.da[1] && w(k) > 0.05); if (!xs.length) return null;
         const id = pick(rnd, xs, w); c.charges[0] = M.charge(id, x.t, { n: beast(id) ? Math.min(3, x.n) : x.n, place: x.place }); return T(`Familiens farver, men med ${H.noun(H.charges[id], c.charges[0].n)} i stedet for ${H.noun(old, x.n)}.`, `The family colours, but with ${H.noun(H.charges[id], c.charges[0].n)} instead of ${H.noun(old, x.n)}.`);
