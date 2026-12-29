@@ -1,6 +1,6 @@
 // TEST: writes a design as text for the coat of arms designer in Crusader Kings III ("Paste from Clipboard").
 // The game only knows its own emblems, so our charges are replaced by the nearest ones in js/data/ck3-emblems.js.
-// With the mod "Patrum Scuta - Emblem overhaul" there are more to choose from, in js/data/ck3-emblems-ps.js; whatever it lacks is still taken from the game.
+// With the mods "Patrum Scuta - Emblem overhaul" and "Cat's Coat of Arms" there are more to choose from, in js/data/ck3-emblems-ps.js and ck3-emblems-cat.js; whatever they lack is still taken from the game.
 // How the game draws an emblem (from its shader coat_of_arms_textured_emblem.fxh): the texture is mirrored if the scale is negative, turned, scaled and
 // then moved so its centre lies at `position`. 0-1 is the whole arms. Because it is turned before it is scaled, only evenly scaled emblems can be turned.
 window.H = window.H || {};
@@ -15,15 +15,49 @@ H.ck3 = (function () {
   // The game has ermine and vair. Counter-vair and potent become vair, and Kürsch plain brown; write() reports it
   const isFur = t => H.tin(t).kind === 'fur' && t !== 'kursch', isVair = t => isFur(t) && H.tin(t).spot === 'azure';
 
-  // Striped emblems with a line. [middle of the first stripe in the second colour, height of two stripes, how many pairs one copy covers], measured in the textures
-  const WAVES = { barry_undy: [0.285, 0.3, 3], paly_undy: [0.293, 0.27, 3], barry_indented: [0.418, 0.359, 2] };
-  const BENDLET = 0.145; // the height of the band in ce_bendlet
+  // The game repeats a texture at its edges, so an emblem with ink along one side only gets a faint line along the opposite side. Emblems are therefore never pieced together from
+  // parts with such an edge. A whole field is drawn with plain bands and blocks, which look the same at both ends and can be turned freely. In a part of the arms, where nothing
+  // may reach outside, the emblems cover exactly that part, so their edges lie on its border.
+  const BANDS = ['block_01', 'block_03', 'block_04', 'block_05']; // plain bands from side to side, the thickest first
+  const BENDS = [['bendlet', 0.14], ['bend_thin', 0.227], ['ps_ord_bend', 0.367], ['mena_bend', 0.43], ['ps_ord_bend_enlarged', 0.56]]; // plain bends from corner to corner, and their height
+  // Patterned bands from side to side: [emblem, average thickness, middle], measured in the textures. The first one the chosen mods have is used
+  const UNDY = [['ps_ord_fess_undy', 0.278, 0.453], ['cat_waves_one', 0.094, 0.547]], TEETH = [['ps_ord_fess_dancetty', 0.211, 0.469], ['fess_dancetty', 0.193, 0.496]], SCALLOPS = [['ps_ord_fess_engrailed', 0.282, 0.469], ['fess_engrailed', 0.215, 0.496]];
+  const LINES = { embattled: [['ps_ord_fess_embattled_counter', 0.322, 0.469]], wavy: UNDY, nebuly: UNDY, linden: UNDY, engrailed: SCALLOPS, invected: SCALLOPS, indented: TEETH, dancetty: TEETH, sapine: TEETH };
+  // The same along the bend: [emblem, height of the band]
+  const SLANTS = { wavy: [['ps_ord_bend_undy', 0.25]], nebuly: [['ps_ord_bend_undy', 0.25]], linden: [['ps_ord_bend_undy', 0.25]], engrailed: [['ps_ord_bend_engrailed', 0.34], ['bend_engrailed', 0.35]], indented: [['ps_ord_bend_dancetty', 0.25]], dancetty: [['ps_ord_bend_dancetty', 0.25]], sapine: [['ps_ord_bend_dancetty', 0.25]],
+    embattled: [['ps_ord_bend_embattled_counter', 0.34], ['bend_embattled', 0.27]], raguly: [['ps_ord_bend_embattled_counter', 0.34], ['bend_embattled', 0.27]] };
+  const SQUARE = ['embattled', 'potenty', 'grady']; // lines of right angles only, drawn with blocks
+  const LIKE = { nebuly: 'wavy', linden: 'wavy', sapine: 'dancetty', raguly: 'embattled' }; // the nearest line, for those the game does not have. It is reported
+  const MOST = 40; // blocks in one line of right angles
+  // Our charge: the emblem to use. With both mods, the one from Cat's is taken if it is marked as better ("*"), if Patrum Scuta has none, or if only Patrum Scuta's is a rough match ("~")
+  function charges(ps, cat) {
+    const all = Object.assign({}, H.ck3Charges, ps && H.ck3PsCharges), rough = v => /^\*?~/.test(v);
+    if (cat) Object.entries(H.ck3CatCharges).forEach(([id, v]) => { const mine = ps && H.ck3PsCharges[id]; if (!mine || v.includes('*') || rough(mine) && !rough(v)) all[id] = v; });
+    return all;
+  }
+  // Emblems whose second and third colour cover something else than our details. f: a hole, which gets the first tincture of the field, m: the same colour as the charge, -: as usual
+  const FIXED = { star_05_pierced: 'f-', ps_small_charge_star_mullet_5pt: '-f', ps_charge_mill_stone: '-f', cat_air_circle: 'fm', cat_bathory_teeth_wappan: 'f-', cat_castle8: 'f-', cat_windmill2: 'mm', cat_crown_pearl: 'mm', cat_ostrich1: 'mm', cat_hippocampus_seahorse2: 'mm',
+    cat_goat3_wappen: 'm-', cat_pelican_louisiana_wappen: 'm-', cat_boar2_wappen: '-m', cat_cockatrice_wappen: '-m', cat_phoenix1_wappen: '-m' };
+
+  /* ---------- Shapes of right angles only, as rectangles ---------- */
+  // Divides the polygons (evenodd) into rectangles [x0, y0, x1, y1]. Returns null if an edge slants
+  function blocks(rings) {
+    const E = [], xs = []; let bad = false, open = [];
+    rings.forEach(r => r.forEach((p, i) => { const q = r[(i + 1) % r.length], dx = Math.abs(p[0] - q[0]), dy = Math.abs(p[1] - q[1]); if (Math.min(dx, dy) > 1e-4) bad = true; xs.push(p[0]); if (dx > 1e-4) E.push([Math.min(p[0], q[0]), Math.max(p[0], q[0]), p[1]]); }));
+    if (bad) return null; const X = xs.sort((a, b) => a - b).filter((x, i) => !i || x - xs[i - 1] > 1e-4), out = [];
+    for (let i = 1; i < X.length; i++) {
+      const mid = (X[i - 1] + X[i]) / 2, y = E.filter(e => e[0] < mid && e[1] > mid).map(e => e[2]).sort((a, b) => a - b), now = [];
+      for (let j = 0; j + 1 < y.length; j += 2) { if (y[j + 1] - y[j] < 1e-4) continue; const same = open.find(b => Math.abs(b[1] - y[j]) < 1e-4 && Math.abs(b[3] - y[j + 1]) < 1e-4); if (same) { same[2] = X[i]; now.push(same); } else { const b = [X[i - 1], y[j], X[i], y[j + 1]]; out.push(b); now.push(b); } }
+      open = now;
+    }
+    return out;
+  }
 
   // Returns the text and what could not be shown exactly, as names in the chosen language: missing (left out), rough (replaced or simplified),
   // colours (details that get another colour) and game (what the game always decides itself)
-  // ps: also use the emblems from Patrum Scuta
-  function write(design, ps) {
-    const EMBLEMS = ps ? Object.assign({}, H.ck3Emblems, H.ck3PsEmblems) : H.ck3Emblems, CHARGES = ps ? Object.assign({}, H.ck3Charges, H.ck3PsCharges) : H.ck3Charges;
+  // mods: which mods may be used: "" none, "ps" Patrum Scuta, "cat" Cat's Coat of Arms, "ps+cat" both
+  function write(design, mods) {
+    const use = (mods || '').split('+'), ps = use.includes('ps'), cat = use.includes('cat'), EMBLEMS = Object.assign({}, H.ck3Emblems, ps && H.ck3PsEmblems, cat && H.ck3CatEmblems), CHARGES = charges(ps, cat);
     let pattern = null; // [name, first and second colour], when the whole field is one of the mod's patterns
     const from = H.shapes[design.shape], S = Object.assign({}, SHIELD, from.crossX ? { crossX: from.crossX / from.w * 200 } : {}), out = [], missing = new Set(), rough = new Set(), colours = new Set();
     const cap = s => s.charAt(0).toUpperCase() + s.slice(1), name = c => c.id === 'custom' ? H.ownLabel(c) : H.tr(H.charges[c.id].lab);
@@ -35,179 +69,248 @@ H.ck3 = (function () {
     // The visible part of the emblem fills the rectangle r = [left, top, right, bottom]
     const fill = (tex, cols, r) => { const b = visible(tex), sx = (r[2] - r[0]) / (b[2] - b[0]), sy = (r[3] - r[1]) / (b[3] - b[1]); put(tex, cols, (r[0] + r[2]) / 2 - ((b[0] + b[2]) / 2 - 0.5) * sx, (r[1] + r[3]) / 2 - ((b[1] + b[3]) / 2 - 0.5) * sy, sx, sy); };
 
-    // A diagonal band across the whole arms through x, y, with the right thickness (want, measured vertically) and angle: copies of the thin bend that overlap.
-    // dir: 1 falls to the right, -1 to the left. part: 1 only below x, y, -1 only above, otherwise both
-    function slash(t, x, y, want, dir, part) {
-      const s = want / BENDLET, step = s * 0.8, first = part ? s / 2 - want / 4 : 0, last = Math.ceil(3 / step);
-      for (let i = part ? 0 : -last; i <= last; i++) { const m = (part || 1) * (first + i * step), px = x + dir * m, py = y + m; if (Math.min(px, py) > -s / 2 && Math.max(px, py) < 1 + s / 2) put('bendlet', [t], px, py, dir * s, s); }
-    }
-    // Two bands that meet in x, y, pointing up (part 1) or down (part -1). A square on its corner makes the point sharp
-    const angle = (t, x, y, want, part) => { slash(t, x, y, want, 1, part); slash(t, x, y, want, -1, part); const b = visible('block_02'), k = want / Math.SQRT2 / (b[2] - b[0]); put('block_02', [t], x, y, k, k, 45); };
-
-    H.render.plan(design, S).forEach(e => {
+    const inside = {}; // the outlines of the inescutcheons, by their scale
+    const plan = H.render.plan(design, S);
+    plan.forEach((e, index) => {
       const { at, fr } = e, X = v => (at.x + v * at.k) / 200, Y = v => (at.y + v * at.k) / 200, L = v => v * at.k / 200;
-      const B = [X(0), Y(0), X(fr.w), Y(fr.h)], bw = B[2] - B[0], bh = B[3] - B[1], whole = bw > 0.999 && bh > 0.999, nested = at.k !== 1; // nested: inside an inescutcheon
-      // A rectangle, cut off at the edge of the field
-      const rect = (t, x0, y0, x1, y1) => { const r = [Math.max(x0, B[0]), Math.max(y0, B[1]), Math.min(x1, B[2]), Math.min(y1, B[3])]; if (r[2] - r[0] > 0.002 && r[3] - r[1] > 0.002) fill('block_02', [t], r); };
-      const all = (tex, cols, flip) => put(tex, cols, (B[0] + B[2]) / 2, (B[1] + B[3]) / 2, flip ? -bw : bw, bh); // the texture covers the whole field
+      const B = [X(0), Y(0), X(fr.w), Y(fr.h)], bw = B[2] - B[0], bh = B[3] - B[1], mx = (B[0] + B[2]) / 2, my = (B[1] + B[3]) / 2, whole = bw > 0.999 && bh > 0.999, nested = at.k !== 1; // nested: inside an inescutcheon
+      const shield = nested && inside[at.k.toFixed(6)];
+      // The width of the inescutcheon at the height y, as [left, right]
+      const across = y => { const x = []; shield.forEach((p, i) => { const q = shield[(i + 1) % shield.length]; if ((p[1] > y) !== (q[1] > y)) x.push(p[0] + (q[0] - p[0]) * (y - p[1]) / (q[1] - p[1])); }); return x.length ? [Math.min(...x), Math.max(...x)] : [0, 0]; };
+      // A rectangle, cut off at the edge of the field. In an inescutcheon it is stepped along the curve
+      const rect = (t, x0, y0, x1, y1) => {
+        const r = [Math.max(x0, B[0]), Math.max(y0, B[1]), Math.min(x1, B[2]), Math.min(y1, B[3])]; if (r[2] - r[0] < 0.002 || r[3] - r[1] < 0.002) return;
+        if (!shield) return fill('block_02', [t], r);
+        const step = bh / 40; let y = r[1]; const fits = y => { const [a, b] = across(y); return a <= r[0] + 0.001 && b >= r[2] - 0.001; };
+        while (y + step < r[3] && fits(y + step)) y += step; if (y + step >= r[3] && fits(r[3] - 0.001)) y = r[3];
+        if (y > r[1]) fill('block_02', [t], [r[0], r[1], r[2], y]);
+        for (; y < r[3] - 0.001; y += step) { const end = Math.min(r[3], y + step), [a, b] = across((y + end) / 2), p = Math.max(a, r[0]), q = Math.min(b, r[2]); if (q - p > 0.002) fill('block_02', [t], [p, r[1], q, end]); } // each one begins at the top, so there are no joints
+      };
+      // The outline from the program, if it only has right angles. Neighbours overlap a little, so there are no cracks
+      const exact = (what, max) => {
+        const all = H.render.outline(what).map(({ t, r }) => [t, blocks(r.map(q => q.map(([x, y]) => [Math.min(B[2], Math.max(B[0], X(x))), Math.min(B[3], Math.max(B[1], Y(y)))])))]);
+        if (all.some(x => !x[1]) || all.reduce((n, x) => n + x[1].length, 0) > (max || Infinity)) return false;
+        all.forEach(([t, list]) => list.forEach(r => { const next = x => list.some(q => q !== r && (Math.abs(q[0] - x) < 1e-4 || Math.abs(q[2] - x) < 1e-4) && q[1] < r[3] && q[3] > r[1]); rect(t, r[0] - (next(r[0]) ? 0.002 : 0), r[1], r[2] + (next(r[2]) ? 0.002 : 0), r[3]); })); return true;
+      };
+      const all = (tex, cols, flip) => put(tex, cols, mx, my, flip ? -bw : bw, bh); // the texture covers the whole field
+      const rad = Math.PI / 180, height = tex => { const b = visible(tex); return b[3] - b[1]; };
+
+      /* ----- For a whole field: these reach outside it, where the frame hides them ----- */
+      // A plain band through x, y, deg degrees from level
+      const bar = (t, x, y, deg, th) => {
+        // A ready bend is sharper, if it does not have to be enlarged as much
+        const tilt = Math.tan(Math.abs(deg) * rad), s = Math.sign(deg), v = th * Math.SQRT2, off = (s * (x - 0.5) - (y - 0.5) / tilt) / 2, ready = BENDS.filter(b => EMBLEMS[b[0]] && v / b[1] >= 1 + 2 * Math.abs(off)).pop(); if (ready && v / ready[1] < 2) { const z = v / ready[1]; return put(ready[0], [t], 0.5 + s * off, 0.5 - off * tilt, s * z, z * tilt); }
+        const c = Math.cos(deg * rad), d = Math.sin(deg * rad), k = (0.5 - x) * c + (0.5 - y) * d, px = x + k * c, py = y + k * d, tex = BANDS.find(b => th / height(b) >= 1.5) || 'block_05', z = th / height(tex), n = Math.ceil(0.75 / z - 0.5); for (let i = -n; i <= n; i++) put(tex, [t], px + i * z * 0.9 * c, py + i * z * 0.9 * d, z, z, deg);
+      };
+      // Everything on one side of the line through x, y that falls by slope to the right. side: 1 below it, -1 above it. A negative slope rises to the right
+      const slab = (t, x, y, slope, side) => { const z = 4, k = z / 2 / Math.SQRT2 * side; put('block_02', [t], x - k * Math.sign(slope), y + k * Math.abs(slope), z, z * Math.abs(slope), 45); };
+      // Everything between two such lines that meet in x, y. dir: where it opens
+      const wedge = (t, x, y, slope, dir) => { const z = 4, k = z / Math.SQRT2; put('block_02', [t], x + (dir === 'left' ? -k : dir === 'right' ? k : 0), y + (dir === 'up' ? -k : dir === 'down' ? k : 0) * slope, z, z * slope, 45); };
+      // Two bands that meet in x, y, their outer point, and open downwards, or upwards if up is set. v: their height. The bands are turned 45 degrees and then flattened, so they meet exactly in the point
+      const vee = (t, x, y, v, slope, up, pat) => {
+        const th = v / Math.SQRT2 / slope, need = Math.max(x, 1 - x) * Math.SQRT2 * 1.03, tex = pat ? pat[0] : BANDS.find(b => th / height(b) >= need) || 'block_05', z = th / (pat ? pat[1] : height(tex)); if (pat && z < need) return false;
+        const off = pat ? (0.5 - pat[2]) * z : 0, s = up ? -1 : 1; [1, -1].forEach(d => { for (let i = 0; i === 0 || i * z * 0.9 < need; i++) { const a = z / 2 + i * z * 0.9, b = th / 2 + off; put(tex, [t], x + d * (a - b) / Math.SQRT2, y + s * (a + b) / Math.SQRT2 * slope, z, z * slope, d * s * 45); } }); return true;
+      };
+
+      /* ----- Patterned lines ----- */
+      const find = (table, line) => (table[line] || []).find(x => EMBLEMS[x[0]]);
+      // A level or upright patterned band across the field, with its middle at pos. size: the scale across the band
+      const wavy = (t, [tex, , mid], pos, size, up) => { const o = (0.5 - mid) * size; if (up) put(tex, [t], pos - o, my, size, bh, 90); else put(tex, [t], mx, pos + o, bw, size); };
+      const part = (t, a, b, up) => up ? rect(t, a, 0, b, 1) : rect(t, 0, a, 1, b);
+      // Everything after pos (side 1) or before it (side -1), with a patterned edge there. other: the colour on the other side, if it is known. Returns false if there is no emblem for the line
+      const edge = (t, other, line, pos, side, up) => {
+        const p = find(LINES, line); if (!p) return false; const size = L(fr.u) * (p[1] < 0.15 ? 0.9 : 0.42), half = p[1] * size / 2;
+        if (line === 'invected' && other) { part(t, side > 0 ? pos : 0, side > 0 ? 1 : pos, up); wavy(other, p, pos - side * half, size, up); return true; }
+        part(t, side > 0 ? pos + half : 0, side > 0 ? 1 : pos - half, up); wavy(t, p, pos + side * half, size, up); return true;
+      };
+      // A band with a line. Returns false if there is no emblem for it
+      const stripe = (t, line, x, y, deg, th) => {
+        if (deg % 90 === 0) { const p = find(LINES, line); if (!p) return false; wavy(t, p, deg ? x : y, th / p[1], !!deg); return true; }
+        const p = whole && find(SLANTS, line), v = th / 0.695; if (!p) return false;
+        const s = Math.sign(deg), c = (s * (x - 0.5) - (y - 0.5)) / 2, z = Math.max(1 + 2 * Math.abs(c), v / p[1]); if (z * p[1] > v * 1.4) return false;
+        put(p[0], [t], 0.5 + s * c, 0.5 - c, s * z, z); return true;
+      };
       if (e.kind === 'field') return field(e.field);
       if (e.kind === 'ord') return ord(e.ord);
       return charge(e.charge);
 
       function field(F) {
-        const [a, b] = F.t, lines = F.line !== 'straight' && H.divisions[F.div].lines, say = () => rough.add(H.tr(H.divisions[F.div].da));
-        // Nothing can be cut to the outline of the inescutcheon, so it only gets the first tincture. It has been drawn as an ordinary
-        if (nested) { if (isFur(a)) rough.add(cap(H.tn(a))); if (F.div !== 'plain') say(); return; }
-        const under = t => { if (!isFur(t)) return; if (isVair(t)) all('vairy', ['azure', 'argent']); else all('ermine_pattern', [H.tin(t).spot]); };
-        if (!whole) all('block_02', [a]); // the whole arms have the first tincture as their pattern
-        if (F.div === 'plain') return under(a);
-        const c = H.divisions[F.div].three && (F.t[2] || 'argent');
-        [a, b, c].forEach(t => { if (t && isFur(t)) rough.add(cap(H.tn(t))); });
-        const two = (tex, flip, turn) => all(tex, turn ? [b, a] : [a, b], flip), dx = F.free ? L((F.dx || 0) / 200 * fr.w) : 0, dy = F.free ? L((F.dy || 0) / 200 * fr.h) : 0, cx = X(fr.cx) + dx, cy = Y(fr.cy) + dy, zig = ['indented', 'dancetty'].includes(F.line), moved = !!(dx || dy);
-        const stripes = up => { const d = up ? dx / bw : dy / bh, more = d ? 2 * F.n : 0; for (let i = 1 - more; i < F.n + more; i += 2) { const p = i / F.n + d, q = (i + 1) / F.n + d; if (up) rect(b, B[0] + bw * p, B[1], B[0] + bw * q, B[3]); else rect(b, B[0], B[1] + bh * p, B[2], B[1] + bh * q); } };
-        // An emblem that covers the whole field can only be moved where nothing else can be hit: in arms with one coat. It is enlarged so it still reaches the edges
-        const big = (tex, cols, flip) => { if (!moved) return all(tex, cols, flip); if (whole) return put(tex, cols, cx, cy, flip ? -3 : 3, 3); say(); all(tex, cols, flip); };
-        // Stripes with a line, in the right number and place. Copies on top of each other, where the stripes of one continue in the next
-        const waves = (tex, up) => {
-          if (!whole) { if (moved || F.n !== 6) say(); return two(tex); }
-          const [mid, pair, pairs] = WAVES[tex], s = 2 / F.n / pair, d = (up ? dx : dy) % (2 / F.n), step = pairs * 2 / F.n;
-          for (let at = 1.5 / F.n + d + (0.5 - mid) * s - (d > 0 ? step : 0); at - s / 2 < 1; at += step) if (at + s / 2 > 0) put(tex, [a, b], up ? at : 0.5, up ? 0.5 : at, up ? s : 1, up ? 1 : s);
-        };
-        if (ps && lines && !moved && !(F.div === 'barry' && zig && F.n !== 6)) {
-          const line = zig ? 'indented' : F.line, name = { perfess_wavy: 'per_fess_undy', perfess_nebuly: 'per_fess_undy', perfess_embattled: 'per_fess_embattled', perfess_indented: 'per_fess_indented', perpale_indented: 'per_pale_indented', perbend_indented: 'per_bend_indented', barry_nebuly: 'barry_nebuly', barry_indented: 'barry_dancetty' }[F.div + '_' + line];
-          // Some of them have the first colour at the bottom
-          if (whole && name) { pattern = ['pattern_' + name].concat(/embattled|barry/.test(name) ? [b, a] : [a, b]); if (F.div + line === 'perfesswavy' || F.div === 'barry' && F.n !== 6) say(); return; }
-          if (F.div === 'quarterly' && (line === 'wavy' || zig)) return two('ps_special_canvas_quarterly_' + (zig ? 'indented' : 'undy'));
-          if (F.div === 'persalt' && zig) return two('ps_special_canvas_per_saltire_indented', false, true);
+        const [a, b] = F.t, D = H.divisions[F.div], say = () => rough.add(H.tr(D.da));
+        if (nested) { if (isFur(a)) rough.add(cap(H.tn(a))); if (fr.w < 199) rect(a, ...B); } // the inescutcheon itself has been drawn as an ordinary
+        else {
+          if (!whole) all('block_02', [a]); // the whole arms have the first tincture as their pattern
+          if (F.div === 'plain' && isFur(a)) { if (isVair(a)) all('vairy', ['azure', 'argent']); else all('ermine_pattern', [H.tin(a).spot]); }
         }
-        if (lines && !(F.div === 'perfess' && zig || ['barry', 'paly'].includes(F.div) && F.line === 'wavy' || F.div === 'barry' && zig)) say();
+        if (F.div === 'plain') return;
+        if (F.div === 'vairy' || F.div === 'fretty') { if (nested) return say(); if (F.div === 'fretty' || F.free && (F.dx || F.dy)) say(); return all(F.div === 'vairy' ? 'vairy' : 'fret_01', F.div === 'vairy' ? [b, a] : [b]); } // the game has only a single large fret
+        F.t.slice(0, D.three ? 3 : 2).forEach(t => { if (t && isFur(t)) rough.add(cap(H.tn(t))); });
+        const dx = F.free ? L((F.dx || 0) / 200 * fr.w) : 0, dy = F.free ? L((F.dy || 0) / 200 * fr.h) : 0, cx = X(fr.cx) + dx, cy = Y(fr.cy) + dy, u = L(fr.u), moved = !!(dx || dy), c = F.t[2] || 'argent';
+        let line = D.lines ? F.line : 'straight'; const as = line => Object.assign({}, e, { field: Object.assign({}, F, { line }) });
+        // Lines of right angles, and straight lines of division
+        if (SQUARE.includes(line) || line === 'raguly') { if (exact(as(LIKE[line] || line), MOST)) { if (LIKE[line]) say(); return; } }
+        else if (line !== 'straight') {
+          const near = LIKE[line], q = (list, up) => { if (nested || !find(LINES, line)) return false; list.forEach(([t, other, pos]) => edge(t, other, line, pos, 1, up)); if (near) say(); return true; };
+          if (F.div === 'perfess' && q([[b, a, cy]])) return;
+          if (F.div === 'perpale' && q([[b, a, cx]], true)) return;
+          if (F.div === 'tierfess' && q([1, 2].map(i => [[b, a], [c, b]][i - 1].concat(B[1] + bh * i / 3 + dy)))) return;
+          if (F.div === 'tierpale' && q([1, 2].map(i => [[b, a], [c, b]][i - 1].concat(B[0] + bw * i / 3 + dx)), true)) return;
+          if ((F.div === 'barry' || F.div === 'paly') && !nested && find(LINES, line)) {
+            const up = F.div === 'paly', from = up ? B[0] : B[1], size = (up ? bw : bh) / F.n, d = up ? dx : dy, more = d ? 2 * F.n : 0, end = up ? B[2] : B[3];
+            for (let i = 1 - more; i < F.n + more; i += 2) { const p = from + d + size * i; if (p < from - 0.001 || p > end - 0.001) continue; if (p + size > end - 0.001) edge(b, a, line, p, 1, up); else stripe(b, line, up ? p + size / 2 : 0, up ? 0 : p + size / 2, up ? 90 : 0, size); }
+            if (near || line === 'invected') say(); return;
+          }
+          if (ps && !nested && !moved && F.div === 'quarterly' && find(LINES, line) && line !== 'engrailed' && line !== 'invected') { all('ps_special_canvas_quarterly_' + (find(LINES, line)[0].includes('undy') ? 'undy' : 'indented'), [a, b]); if (near) say(); return; }
+          if (whole && F.div === 'perchev' && LINES[line] === SCALLOPS) { const p = find(LINES, line), top = cy - u * 0.1, v = 0.2, ok = vee(b, cx, top, v, 0.9, false, p); if (ok) { wedge(b, cx, top + v * 0.6, 0.9, 'down'); if (near || line === 'invected') say(); return; } }
+        }
+        if (line !== 'straight') say();
+        if ((nested || F.div !== 'chequy') && exact(as('straight'))) return;
+        if (nested) return say();
+        // A pattern that repeats every step across, and every step * high down. Copies lie exactly a number of steps apart, so they are alike where they overlap
+        const tiled = (tex, cols, step, high) => { const x = ((dx % step) + step) % step, y = ((dy / high % step) + step) % step, more = v => v > 0.001 ? [v - step, v - step + 1 - step] : [0]; more(x).forEach(p => more(y).forEach(q => put(tex, cols, 0.5 + p, (0.5 + q) * high, 1, high))); };
+        if (whole) switch (F.div) {
+          case 'tierpall': rect(b, 0, 0, cx, 1); rect(c, cx, 0, 1, 1); return wedge(a, cx, cy, 1, 'up');
+          case 'perbend': return slab(b, cx, cy, 1.05, 1);
+          case 'perbends': return slab(b, cx, cy, -1.05, 1);
+          case 'perchev': return wedge(b, cx, cy - u * 0.1, 0.9, 'down');
+          case 'persalt': wedge(b, cx, cy, 1.05, 'left'); return wedge(b, cx, cy, 1.05, 'right');
+          case 'gyronny': { const z = 2 * Math.max(cx, 1 - cx, cy, 1 - cy); return put('gyronny_08', [a, b], cx, cy, -z, z); }
+          case 'bendy': { const st = 2 / F.n, more = moved ? 2 * F.n : 0; for (let i = 1 - more; i < F.n + more; i += 2) { const k = (1 - st * (i + 0.5) + dx - dy) / 2; if (Math.abs(k) < 0.5 + st) bar(b, 0.5 + k, 0.5 - k, 45, st / Math.SQRT2); } return; }
+          case 'chequy': return tiled('checkers_06', [b, a], 1 / 3, 1);
+          case 'lozengy': return tiled('checkers_diagonal_6x6', [b, a], 1 / 6, 1.4);
+          case 'lozbend': { const z = 6 / 5.2, r = -40 * rad; [-2, 3].forEach(i => [-1, 1].forEach(j => { const p = i / 6 * z, q = (j / 3 + 1 / 6) * z; put('checkers_diagonal_6x3', [b, a], 0.5 + dx + p * Math.cos(r) - q * Math.sin(r), 0.5 + dy + p * Math.sin(r) + q * Math.cos(r), z, z, -40); })); return; }
+        }
+        if (moved || Math.abs(Math.log(bh / bw)) > 0.4) say(); // in a narrow part of the arms the slant is another
         switch (F.div) {
-          case 'perpale': return rect(b, cx, 0, 1, 1);
-          case 'perfess': if (!(zig && lines)) return rect(b, 0, cy, 1, 1); if (!dy) return two('per_fess_indented'); if (!whole) { say(); return two('per_fess_indented'); } put('per_fess_indented', [a, b], 0.5, cy, 1, 1); return rect(b, 0, cy + 0.45, 1, 1);
-          case 'tierfess': [[b, 1], [c, 2]].forEach(([t, i]) => rect(t, 0, B[1] + bh * i / 3 + dy, 1, 1)); return;
-          case 'tierpale': [[b, 1], [c, 2]].forEach(([t, i]) => rect(t, B[0] + bw * i / 3 + dx, 0, 1, 1)); return;
-          case 'tierpall': { rect(b, 0, 0, cx, 1); rect(c, cx, 0, 1, 1); let half = cy - B[1]; const room = Math.min(cx - B[0], B[2] - cx); if (!whole && half > room) { say(); half = room; } if (half > 0.02) fill('ordinary_pile_03', [a], [cx - half, B[1], cx + half, cy]); return; }
-          case 'perbend': return moved ? big('triangle_mask', [b]) : two('per_bend');
-          case 'perbends': return big('triangle_mask', [b], true);
-          case 'perchev': { if (dx && !whole) say(); const top = cy - L(fr.u * 0.1), half = (B[3] - top) / 0.9, tex = ps ? 'ps_ord_pile' : 'ordinary_pile_inverted'; return whole ? fill(tex, [b], [cx - half, top, cx + half, B[3]]) : fill(tex, [b], [B[0], top, B[2], B[3]]); }
-          case 'quarterly': rect(b, cx, 0, 1, cy); return rect(b, 0, cy, cx, 1);
-          case 'persalt': return big('per_saltire', [a, b]);
-          case 'gyronny': return big('gyronny_08', [a, b], true);
-          case 'paly': return lines && F.line === 'wavy' ? waves('paly_undy', true) : stripes(true);
-          case 'barry': return lines && F.line === 'wavy' ? waves('barry_undy') : lines && zig ? waves('barry_indented') : stripes(false);
-          case 'bendy':
-            if (whole && (moved || ![4, 6, 8, 10].includes(F.n))) { const st = 2 / F.n; for (let i = 1 - 2 * F.n; i < 3 * F.n; i += 2) { const c = 1 - st * (i + 0.5) + dx - dy; if (Math.abs(c) < 1 + st / 2) slash(b, 0.5 + c / 2, 0.5 - c / 2, st, 1); } return; }
-            if (moved || ![4, 6, 8, 10].includes(F.n)) say();
-            return two(F.n < 5 ? 'bendy_04' : F.n < 7 ? 'bendy_06' : F.n < 9 ? 'bendy_08' : 'bendy_10', false, true); // the game counts from the other corner
-          case 'chequy':
-            if (!moved || !whole) { if (moved) say(); return two('checkers_06'); }
-            [0, 1].forEach(i => [0, 1].forEach(j => put('checkers_06', [a, b], 0.5 + dx - (dx > 0 ? i : -i), 0.5 + dy - (dy > 0 ? j : -j), 1, 1))); return; // the pattern goes on evenly from one copy to the next
-          case 'lozengy': if (moved) say(); return two('lozengy');
-          case 'lozbend': if (moved) say(); return two('lozengy_bend');
+          case 'tierpall': { const r = Math.min(cx - B[0], B[2] - cx, cy - B[1]); rect(b, 0, 0, cx, 1); rect(c, cx, 0, 1, 1); put('pile_mask', [a], cx, B[1] + r / 0.984 / 2, r / 0.25, r / 0.984, 180); const low = B[1] + r - 0.004; rect(b, 0, low, cx, 1); return rect(c, cx, low, 1, 1); }
+          case 'perbend': return all('triangle_mask', [b]);
+          case 'perbends': return all('triangle_mask', [b], true);
+          case 'perchev': { const top = cy - u * 0.1, h = Math.min(bw * 0.45, B[3] - top) / 0.984, low = top + h * 0.984; if (h < 0.02) return; put('pile_mask', [b], mx, low - h / 2, bw / 0.5, h); if (!isFur(a)) rect(a, 0, low - h - 0.004, 1, low - h + 0.004); return rect(b, 0, low - 0.004, 1, 1); }
+          case 'persalt': return all('per_saltire', [a, b]);
+          case 'gyronny': return all('gyronny_08', [a, b], true);
+          case 'bendy': if (F.n > 10 || F.n % 2) say(); return all(F.n < 5 ? 'bendy_04' : F.n < 7 ? 'bendy_06' : F.n < 9 ? 'bendy_08' : 'bendy_10', [a, b]);
+          case 'chequy': return all('checkers_06', [b, a]);
+          case 'lozengy': return all('lozengy', [b, a]);
+          case 'lozbend': return all('lozengy_bend', [b, a]);
         }
       }
 
       function ord(o) {
-        const D = H.ordinaries[o.id], t = o.t, cx = X(e.cx), cy = Y(e.cy), th = L(e.t), u = L(fr.u), dx = L(e.dx), dy = L(e.dy), line = D.lines ? o.line : 'straight', say = () => rough.add(H.tr(cap(D.da[1])));
-        const bands = Array.from({ length: o.n }, (_, i) => (i - (o.n - 1) / 2) * th * 1.9), mid = whole ? [cx, cy] : [(B[0] + B[2]) / 2, (B[1] + B[3]) / 2];
-        const zig = ['indented', 'dancetty'].includes(line), fur = isFur(t) && (isVair(t) ? 'vair' : 'ermine'), cols = fur ? fur === 'vair' ? ['azure', 'argent'] : [H.tin(t).spot, t] : [t];
-        const far = whole && Math.max(Math.abs(cx - 0.5), Math.abs(cy - 0.5)) > 0.1; // a patterned cross would no longer reach the edges
-        const wide = (o.w || 1) !== 1, moved = !!(dx || dy), slanted = ['bend', 'bends', 'chevron', 'saltire', 'pall'].includes(o.id);
-        if (slanted && whole && (moved || wide && line === 'straight' && !(ps && fur && o.id[0] === 'b' && o.n === 1))) return own();
-        if (slanted && !nested && (moved || wide && (!whole || line !== 'straight' || o.w < 1))) say(); // the emblems have a fixed thickness and place
-        if (wide && (o.id === 'bordure' && whole || ['orle', 'tressure'].includes(o.id))) say(); // these emblems have a fixed thickness too
-        if (ps && modOrd()) return;
-        if (fur) rough.add(cap(H.tn(t)));
-        // With its own thickness or place, the ordinary is put together from thin bends. It loses its line
-        function own() {
-          if (fur) rough.add(cap(H.tn(t))); if (line !== 'straight') say();
-          const v = th * (o.id === 'saltire' ? 0.84 : 1) / 0.695;
-          if (o.id === 'saltire') { slash(t, cx, cy, v, 1); return slash(t, cx, cy, v, -1); }
-          if (o.id === 'pall') { angle(t, cx, cy, th * 1.273, -1); return rect(t, cx - th * 0.45, cy, cx + th * 0.45, 1); }
-          if (o.id === 'chevron') return bands.forEach(q => angle(t, cx, cy - u * 0.24 + q * 1.05 + th * 0.65, th * 1.3, 1));
-          bands.forEach(q => slash(t, cx, cy + q / 0.695, v, o.id === 'bend' ? 1 : -1));
+        const D = H.ordinaries[o.id], t = o.t, cx = X(e.cx), cy = Y(e.cy), th = L(e.t), u = L(fr.u), dy = L(e.dy), line = D.lines ? o.line : 'straight', plain = line === 'straight', say = () => rough.add(H.tr(cap(D.da[1])));
+        const fur = isFur(t) && (isVair(t) ? 'vair' : 'ermine'), cols = fur ? fur === 'vair' ? ['azure', 'argent'] : [H.tin(t).spot, t] : [t], moved = !!(e.dx || e.dy), wide = (o.w || 1) !== 1;
+        // The colour under it, if nothing but a plain field lies there
+        const under = plan[index - 1].kind === 'field' && plan[index - 1].field, ground = under && under.div === 'plain' && !isFur(under.t[0]) ? under.t[0] : null;
+        if (o.id === 'escutcheon') {
+          const k = L(fr.u * 0.34) / 200 * (o.w || 1), w = 200 * k, h = 240 * k, x = cx - w / 2, y = cy - h / 2;
+          if (o.inner) inside[(at.k * fr.u * 0.34 / 200 * (o.w || 1)).toFixed(6)] = H.render.flat(H.shapes.heater.d).map(p => [x + p[0] * k, y + p[1] * k]);
+          else if (fur) rough.add(cap(H.tn(t)));
+          return fill('escutcheon', [o.inner ? (o.inner.quarter ? H.model.at(o.inner, 'coat') : o.inner.coat).field.t[0] : t], [x, y, x + w, y + h]);
         }
-        let plain = line === 'straight'; const done = () => { if (!plain) say(); };
-        if (nested && !['fess', 'pale', 'cross', 'chief', 'canton', 'label'].includes(o.id)) return say();
-        // A diagonal band keeps reaching the edges when it is enlarged, so it can get the right thickness. have: its height in the middle of the texture. In a smaller field it would run into the next one
-        const slant = (tex, have, want, flip) => { const s = whole ? Math.max(1, want / have) : 1; put(tex, [t], mid[0], mid[1], (flip ? -1 : 1) * bw * s, bh * s); };
-        // The mod's own ordinaries: patterned lines, furs, and chevrons and saltires without a fold in the middle. Returns true if one was drawn
-        function modOrd() {
-          const drawn = modShape(); if (drawn && zig && ['fess', 'pale', 'bend', 'bends'].includes(o.id)) say(); return drawn; // the mod's are zigzag bands, where ours have teeth on both sides
+        if (fur) { if (ps && !nested && !moved && furred()) return; rough.add(cap(H.tn(t))); }
+        const as = line => Object.assign({}, e, { ord: Object.assign({}, o, { line }) }), near = LIKE[line];
+        const bands = Array.from({ length: o.n }, (_, i) => (i - (o.n - 1) / 2) * th * 1.9);
+        if (o.id === 'label') { if (nested) return say(); if (o.pts && o.pts !== 3) say(); // the game only has three points
+          const a = X(fr.area[0] + fr.area[2] * 0.06) + L(e.dx), y = Y(fr.labelY) + dy; return fill('label_03', [t], [a, y, a + L(fr.area[2] * 0.88), y + u * 0.15]); }
+        if (['bordure', 'orle', 'tressure', 'tressureflory'].includes(o.id)) return border();
+        if (exact(as('straight'), plain ? Infinity : -1)) return;
+        if (!plain && (SQUARE.includes(line) || line === 'raguly') && exact(as(near || line), MOST)) { if (near) say(); return; }
+        if (!plain && !nested && lined()) { if (near) say(); return; }
+        if (!plain) say(); if (exact(as('straight'))) return;
+        if (nested) say();
+        if (whole) switch (o.id) {
+          case 'bend': case 'bends': { const d = o.id === 'bend' ? 46 : -46; return bands.forEach(q => bar(t, cx - Math.sin(d * rad) * q, cy + Math.cos(d * rad) * q, d, th)); }
+          case 'saltire': bar(t, cx, cy, 46, th * 0.84); return bar(t, cx, cy, -44, th * 0.84);
+          case 'chevron': return bands.forEach(q => vee(t, cx, cy - u * 0.24 + q * 1.05, th * 1.3, 0.88));
+          case 'pall': { const k = th * 0.45; vee(t, cx, cy + k * 1.414, k * 2.828, 1, true); return rect(t, cx - k, cy, cx + k, 1); }
+          case 'pile': return wedge(t, cx, B[1] + bh * 0.84 + dy, 2.8, 'up');
         }
-        function modShape() {
-          const has = name => EMBLEMS['ps_' + name] && 'ps_' + name, count = ['', 'two_', 'three_', 'four_'][o.n - 1], ext = th * ((o.n - 1) * 1.9 + 1);
-          if (nested) return false;
-          if (o.id === 'fess' || o.id === 'pale' && !fur) {
-            const end = { wavy: 'undy', engrailed: 'engrailed', indented: 'dancetty', dancetty: 'dancetty', nebuly: 'nebuly', embattled: o.n === 1 ? 'embattled_counter' : o.n === 2 ? 'embattled' : 'crenelated' }[line];
-            const tex = fur ? line === 'straight' && has(`special_fur_${o.n === 1 ? 'fess' : 'bars_' + count.slice(0, -1)}_${fur}`) : end && has(o.n === 1 ? 'ord_fess_' + end : 'ord_bars_' + count + end); if (!tex) return false;
-            const b = visible(tex), k = ext * (fur ? 1 : 1.2) / (b[3] - b[1]), off = ((b[1] + b[3]) / 2 - 0.5) * k; // the emblem gets the thickness of our bands, with a little extra for the pattern
-            if (o.id === 'fess') put(tex, cols, (B[0] + B[2]) / 2, cy - off, bw, k); else put(tex, cols, cx + off, (B[1] + B[3]) / 2, k, bh, 90);
-            return true;
+        // In a part of the arms the emblem covers exactly that part, and gets the nearest thickness there is
+        if ((moved || wide || Math.abs(Math.log(bh / bw)) > 0.4) && !nested) say();
+        const R = !nested ? B : o.id === 'chevron' ? [B[0], B[1], B[2], B[1] + bh * 0.8] : o.id === 'bend' ? [B[0], B[1], B[0] + bw * 0.84, B[1] + bh * 0.7] : [B[0] + bw * 0.16, B[1], B[2], B[1] + bh * 0.7];
+        const cover = (tex, flip, turn) => put(tex, [t], (R[0] + R[2]) / 2, (R[1] + R[3]) / 2, (flip ? -1 : 1) * (R[2] - R[0]), R[3] - R[1], turn), own = list => list.find(x => EMBLEMS[x]);
+        switch (o.id) {
+          case 'bend': case 'bends': { const v = th * Math.hypot(1 / bw, 1 / bh), one = BENDS.filter(x => EMBLEMS[x[0]]).sort((a, b) => Math.abs(Math.log(a[1] / v)) - Math.abs(Math.log(b[1] / v)))[0][0]; return cover(o.n === 1 ? one : 'bends_0' + o.n, o.id === 'bends'); }
+          case 'chevron': if (o.n > 1 && !nested) return cover(own([['ps_ord_chevrons_two', 'ordinary_chevron_2'], ['ps_ord_chevrons_three', 'ordinary_chevron_3']][o.n - 2]));
+          { // this one has nothing along its upper and lower edge, so it can stand anywhere. Two on top of each other make it thicker
+            const k = bw * 0.44 / 0.477, own = 0.2 * k, v = th * 1.3, low = B[1] + bh * (nested ? 0.68 : 1) - 0.477 * k; bands.forEach(q => { const top = Math.max(B[1], Math.min(low - Math.max(own, v), cy - u * 0.24 + q * 1.05)), n = nested ? 1 : Math.max(1, Math.ceil(v / own - 0.15)); for (let i = 0; i < n; i++) put('chevron_in_chief', [t], mx, top + (n > 1 ? (v - own) * i / (n - 1) : 0) + (0.5 - 0.023) * k, bw, k); }); return; }
+          case 'saltire': if (!nested) cover(own(['ps_ord_saltire', 'cat_ordinary_saltire_6', 'ordinary_saltire_5'])); return;
+          case 'pall': if (!nested) cover('ordinary_pall_5'); return;
+          case 'pile': if (!nested) cover('pile_mask', false, 180); return;
+        }
+
+        // Patterned lines with whole emblems. Returns false if the mods and the game have none that fits
+        function lined() {
+          const other = line === 'invected' && ground, sub = line === 'invected' && !other ? 'engrailed' : line; if (line === 'invected' && !other) say();
+          if (['fess', 'pale'].includes(o.id)) {
+            const up = o.id === 'pale', deg = up ? 90 : 0, p = find(LINES, sub); if (!p) return false;
+            if (other) { bands.forEach(q => { const m = (up ? cx : cy) + q, w = th * 0.44; part(t, m - th / 2, m + th / 2, up); [-1, 1].forEach(s => wavy(ground, p, m + s * (th + w) / 2, w / p[1], up)); }); return true; }
+            bands.forEach(q => stripe(t, sub, cx + (up ? q : 0), cy + (up ? 0 : q), deg, th)); return true;
+          }
+          const slope = line === 'invected' ? 'engrailed' : line, note = () => { if (line === 'invected') say(); return true; };
+          if (o.id === 'cross') { if (!find(LINES, slope)) return false; stripe(t, slope, cx, cy, 0, th * 0.92); stripe(t, slope, cx, cy, 90, th * 0.92); return note(); }
+          if (o.id === 'chief') return edge(t, other, sub, B[1] + bh * 0.28 + dy, -1);
+          if (o.id === 'base') return edge(t, other, sub, B[1] + bh * 0.78 + dy, 1);
+          if (o.id === 'chevron') { const p = find(LINES, slope); if (!whole || o.n > 1 || LINES[slope] !== SCALLOPS) return false; return vee(t, cx, cy - u * 0.24, th * 1.3, 0.88, false, p) && note(); }
+          if (o.id === 'saltire') {
+            if (slope === 'engrailed' && ps && !moved && !wide) { all('ps_ord_saltire_engrailed', [t]); return note(); }
+            const p = whole && find(SLANTS, slope); if (!p || moved || p[1] > th * 0.84 / 0.695 * 1.4) return false; stripe(t, slope, cx, cy, 46, th * 0.84); stripe(t, slope, cx, cy, -46, th * 0.84); return note();
           }
           if (o.id === 'bend' || o.id === 'bends') {
-            const flip = o.id === 'bends', want = th / 0.695, end = { wavy: 'undy', engrailed: 'engrailed', indented: 'dancetty', dancetty: 'dancetty', nebuly: 'nebuly', embattled: 'embattled_counter' }[line];
-            const tex = fur ? line === 'straight' && o.n === 1 && has('special_fur_bend_' + fur) : end && has(o.n === 1 ? 'ord_bend_' + end : 'ord_bends_' + count + end); if (!tex) return false;
-            const s = fur && whole ? Math.max(1, want / 0.24) : 1; put(tex, cols, mid[0], mid[1], (flip ? -1 : 1) * bw * s, bh * s); return true;
+            const d = o.id === 'bend' ? 46 : -46, p = find(SLANTS, slope);
+            if (o.n === 1) { if (whole) return stripe(t, slope, cx, cy, d, th) && note(); if (!p || moved || wide) return false; all(p[0], [t], d < 0); return note(); }
+            const more = !moved && !wide && { wavy: ps && o.n === 2 && 'ps_ord_bends_two_undy', nebuly: ps && o.n === 3 && 'ps_ord_bends_three_nebuly', embattled: o.n === 3 && (ps ? 'ps_ord_bends_three_embattled_counter' : 'bends_crenelated_03') }[line]; if (!more) return false;
+            all(more, [t], d < 0); return true;
           }
-          if (o.id === 'chief') { const y = B[1] + bh * 0.28 + dy, tex = fur ? line === 'straight' && has('special_fur_chief_' + fur) : has('ord_chief_' + (zig ? 'indented' : line)); if (!tex) return false; fill(tex, cols, [B[0], B[1], B[2], fur ? y : y + 0.05 * bh]); return true; }
-          if (o.id === 'bordure' && fur === 'vair' && whole) { all('ps_ord_bordure_vair', cols); return true; }
-          if (fur) return false;
-          if (o.id === 'cross') { const tex = line !== 'straight' && has('ord_cross_' + (zig ? 'indented' : line)); if (!tex || far) return false; if (wide || moved && !whole) say(); put(tex, cols, whole ? cx : mid[0], whole ? cy : mid[1], whole ? 1.2 : bw, whole ? 1.2 : bh); return true; }
-          if (o.id === 'saltire') { if (line !== 'straight' && line !== 'engrailed') say(); put(line === 'engrailed' ? 'ps_ord_saltire_engrailed' : 'ps_ord_saltire', cols, mid[0], mid[1], bw, bh); return true; }
-          if (o.id === 'chevron') { const tex = ['ps_ord_chevron', 'ps_ord_chevrons_two', 'ps_ord_chevrons_three'][o.n - 1], b = visible(tex), top = cy - u * 0.24 + (o.n === 1 ? 0 : bands[0]); if (line !== 'straight') say(); put(tex, cols, whole ? cx : mid[0], top + (0.5 - b[1]) * bh, bw, bh); return true; }
           return false;
         }
-        switch (o.id) {
-          case 'fess':
-            if (o.n === 1 && line === 'engrailed') { plain = true; put('fess_engrailed', [t], (B[0] + B[2]) / 2, cy, bw, th / 0.25); }
-            else if (o.n === 1 && ['indented', 'dancetty'].includes(line)) { plain = !wide; put('fess_dancetty', [t], (B[0] + B[2]) / 2, cy + 0.075 * bh, bw, bh); }
-            else if (o.n === 2 && line === 'embattled') { plain = !wide; put('bars_embattled_02', [t], (B[0] + B[2]) / 2, cy, bw, bh * 0.85); }
-            else bands.forEach(y => rect(t, 0, cy + y - th / 2, 1, cy + y + th / 2)); return done();
-          case 'pale': bands.forEach(x => rect(t, cx + x - th / 2, 0, cx + x + th / 2, 1)); return done();
-          case 'cross': { if (line === 'engrailed' && whole && !far) { plain = true; if (wide) say(); put('cross_engrailed', [t], cx, cy, 1.2, 1.2); return; } const k = th * 0.46; rect(t, cx - k, 0, cx + k, 1); rect(t, 0, cy - k, 1, cy + k); return done(); }
-          case 'bend': case 'bends': { const flip = o.id === 'bends', want = th / 0.695;
-            if (o.n > 1) slant('bends_0' + o.n, 1, 1, flip);
-            else if (line === 'engrailed' || line === 'embattled') { plain = true; slant('bend_' + line, line === 'engrailed' ? 0.35 : 0.27, want, flip); }
-            else if (whole) slant(...(want < 0.23 ? ['bendlet', 0.15] : want < 0.43 ? ['bend_thin', 0.23] : ['mena_bend', 0.43]), want, flip); else slant(want / bh < 0.19 ? 'bendlet' : want / bh < 0.33 ? 'bend_thin' : 'mena_bend', 1, 1, flip);
-            return done(); }
-          case 'chevron': { // [emblem, where its topmost point lies]
-            const [tex, tip] = [['ordinary_chevron_5', 0.21], ['ordinary_chevron_2', 0.13], ['ordinary_chevron_3', 0.05]][o.n - 1], s = whole ? Math.max(1, o.n === 1 ? th * 1.3 / 0.29 : 1) : 1, top = cy - u * 0.24 + (o.n === 1 ? 0 : bands[0]); put(tex, [t], whole ? cx : mid[0], top + (0.5 - tip) * bh * s, bw * s, bh * s); return done(); }
-          case 'saltire': slant('ordinary_saltire_5', 0.29, th * 0.84 / 0.695); return done();
-          case 'pall': put('ordinary_pall_5', [t], mid[0], mid[1], bw * (whole ? 1.15 : 1), bh * (whole ? 1.15 : 1)); return done();
-          case 'pile': { if (!whole && dy) say(); const k = 0.84 + (whole ? dy : 0), half = bw * 0.3 * k / 0.84; if (k > 0.02) fill('ordinary_pile_03', [t], [cx - half, B[1], cx + half, B[1] + bh * k]); return done(); }
-          case 'chief': { const y = B[1] + bh * 0.28 + dy; if (['indented', 'dancetty'].includes(line)) { plain = true; fill('chief_indented_alpha', [t], [B[0], B[1], B[2], y + 0.05 * bh]); } else rect(t, 0, 0, 1, y); return done(); }
-          case 'base': rect(t, 0, B[1] + bh * 0.78 + dy, 1, 1); return done();
-          case 'canton': rect(t, 0, 0, B[0] + bw * 0.32 + dx, B[1] + u * 0.32 + dy); return;
-          case 'bordure':
-            if (whole) put(o.t2 ? 'border_shield_compony' : 'border_shield', o.t2 ? [o.t2, t] : [t], 0.5, 0.5, 1.1, 1.1);
-            else { const k = u * 0.1 * (o.w || 1); rect(t, 0, 0, 1, B[1] + k); rect(t, 0, B[3] - k, 1, 1); rect(t, 0, 0, B[0] + k, 1); rect(t, B[2] - k, 0, 1, 1); if (o.t2) say(); } return;
-          case 'orle': all('orle', [t]); if (whole) { const q = out[out.length - 1]; q.sx = q.sy = 1.15; } return;
-          case 'tressure': say(); // falls through: the game only has the one with lilies
-          case 'tressureflory': all('double_tressure', [t]); if (whole) { const q = out[out.length - 1]; q.sx = q.sy = 1.1; } return;
-          case 'escutcheon': { const k = th / 0.24 / u * L(fr.u * 0.34) / 200, w = 200 * k, h = 240 * k; fill('escutcheon', [o.inner ? o.inner.coat.field.t[0] : t], [cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2]); if (o.inner && o.inner.quarter) say(); return; }
-          case 'label': { const a = X(fr.area[0] + fr.area[2] * 0.06) + dx, y = Y(fr.labelY) + dy; fill('label_03', [t], [a, y, a + L(fr.area[2] * 0.88), y + u * 0.15]); return; }
+        // The lines along the edge of the field
+        function border() {
+          const list = H.render.outline(e), rings = list.filter(x => x.r && x.r.length > 1), box = r => { const x = r.map(p => X(p[0])), y = r.map(p => Y(p[1])); return [Math.min(...x), Math.min(...y), Math.max(...x), Math.max(...y)]; };
+          if (nested) return say(); if (!plain) say(); // the bordures in the game have a straight edge
+          if (whole && o.id === 'bordure') { // the hole in the emblem gets the size of ours. If the emblem then does not reach the edge, blocks fill the rest
+            const h = box(rings[0].r[1]), sx = (h[2] - h[0]) / 0.609, sy = (h[3] - h[1]) / 0.773, x = (h[0] + h[2]) / 2, y = (h[1] + h[3]) / 2 + 0.004 * sy; if (o.t2 && sx < 1) say();
+            put(o.t2 ? 'border_shield_compony' : 'border_shield', o.t2 ? [o.t2, t] : [t], x, y, sx, sy); const a = x - sx / 2 + 0.01, b = y - sy / 2 + 0.01, c = x + sx / 2 - 0.01, d = y + sy / 2 - 0.01;
+            if (a > 0.01) rect(t, 0, 0, a, 1); if (b > 0.01) rect(t, 0, 0, 1, b); if (c < 0.99) rect(t, c, 0, 1, 1); if (d < 0.99) rect(t, 0, d, 1, 1); return;
+          }
+          if (o.t2 || !whole && (o.id === 'tressureflory' || rings.some(x => x.r[0].length > 8))) say(); // at the curve of the shield the lines meet in a corner instead
+          if (whole) {
+            if (ground) rings.forEach(({ r }) => { fill('escutcheon', [t], box(r[0])); fill('escutcheon', [ground], box(r[1])); }); // a shield with a smaller one on top
+            else { if (wide || o.id !== 'orle') say(); const outer = box(rings[0].r[0]); fill('orle', [t], outer); if (rings[1]) { const q = box(rings[1].r[0]); fill('orle', [t], q); } }
+          } else rings.forEach(({ r }) => { const p = r.length > 1 && box(r[0]).map((v, i) => i < 2 ? Math.max(v, B[i]) : Math.min(v, B[i])), q = box(r[1]); rect(t, p[0], p[1], p[2], q[1]); rect(t, p[0], q[3], p[2], p[3]); rect(t, p[0], p[1], q[0], p[3]); rect(t, q[2], p[1], p[2], p[3]); });
+          list.filter(x => x.lily && (whole || [[X(x.lily[0]) - B[0], B[2] - X(x.lily[0])], [Y(x.lily[1]) - B[1], B[3] - Y(x.lily[1])]].some(d => Math.min(...d) < u * 0.12))).forEach(({ lily: [x, y, turn, size] }) => { const b = visible('fleur'), s = L(size) / (b[3] - b[1]), a = turn * rad, ox = ((b[0] + b[2]) / 2 - 0.5) * s, oy = ((b[1] + b[3]) / 2 - 0.5) * s; put('fleur', [t], X(x) - (ox * Math.cos(a) - oy * Math.sin(a)), Y(y) - (ox * Math.sin(a) + oy * Math.cos(a)), s, s, turn); });
+        }
+        // The furs in Patrum Scuta. Returns true if one was drawn
+        function furred() {
+          const has = name => EMBLEMS['ps_' + name] && 'ps_' + name, count = ['', 'two_', 'three_', 'four_'][o.n - 1]; if (!plain) return false;
+          if (o.id === 'fess') { const tex = has(`special_fur_${o.n === 1 ? 'fess' : 'bars_' + count.slice(0, -1)}_${fur}`); if (!tex) return false; const b = visible(tex), k = th * ((o.n - 1) * 1.9 + 1) / (b[3] - b[1]); put(tex, cols, mx, cy - ((b[1] + b[3]) / 2 - 0.5) * k, bw, k); return true; }
+          if (o.id === 'bend' || o.id === 'bends') { const tex = o.n === 1 && has('special_fur_bend_' + fur); if (!tex) return false; const s = whole ? Math.max(1, th / 0.695 / 0.24) : 1; put(tex, cols, whole ? cx : mx, whole ? cy : my, (o.id === 'bends' ? -1 : 1) * bw * s, bh * s); return true; }
+          if (o.id === 'chief') { const tex = has('special_fur_chief_' + fur); if (!tex) return false; fill(tex, cols, [B[0], B[1], B[2], B[1] + bh * 0.28 + dy]); return true; }
+          if (o.id === 'bordure' && fur === 'vair' && whole && !o.t2) { all('ps_ord_bordure_vair', cols); return true; }
+          return false;
         }
       }
-
+      // In a part of the arms a slanting emblem runs from corner to corner through the middle, so the charges on it are moved to the same place on the emblem. Returns the new x and y
+      function onOrd(c, x, y) {
+        const o = c.place === 'ord' && !whole && !nested && H.model.centralOrd(e.coat); if (!o || o.free && (o.dx || o.dy) || !['bend', 'bends', 'saltire', 'pall', 'chevron'].includes(o.id)) return [x, y];
+        const tilt = Math.tan((o.id === 'pall' ? 45 : 46) * rad), slope = bh / bw, a = x - X(fr.cx), b = y - Y(fr.cy); if (o.id === 'chevron' || o.id === 'pall' && b > -0.01) return [mx + a, o.id === 'pall' ? my + b : y];
+        const s = o.id === 'bend' ? 1 : o.id === 'bends' ? -1 : o.id === 'pall' ? -Math.sign(a) : Math.sign(a * b), d = a * Math.hypot(1, tilt) / Math.hypot(1, slope); return [mx + d, my + s * d * slope + b - s * a * tilt];
+      }
       function charge(c) {
         const hit = CHARGES[c.id]; if (!hit) { missing.add(name(c)); return; }
-        const [first, over] = hit.replace('~', '').split('+'), [tex, turned] = first.split('@'), extra = +turned || 0, n = EMBLEMS[tex][0], swap = EMBLEMS[tex][5], mod = tex.startsWith('ps_'), b = visible(tex), D = H.charges[c.id], w = L(e.w), h = L(e.h), x = X(e.x), y = Y(e.y), r = Math.max(w, h) / 2;
+        const [first, over] = hit.replace(/^[~*]+/, '').split('+'), [marked, turned] = first.split('@'), tex = marked.replace('^', ''), mirrored = c.flip ? tex === marked : tex !== marked, extra = +turned || 0, n = EMBLEMS[tex][0], swap = EMBLEMS[tex][5], mod = /^(ps|cat)_/.test(tex), b = visible(tex), D = H.charges[c.id], w = L(e.w), h = L(e.h), [x, y] = onOrd(c, X(e.x), Y(e.y)), r = Math.max(w, h) / 2;
         if (c.arr === 'semy' && (whole ? x + r < 0 || y + r < 0 || x - r > 1 || y - r > 1 : x - r < B[0] || y - r < B[1] || x + r > B[2] || y + r > B[3])) return;
-        if (hit[0] === '~') rough.add(name(c)); if (isFur(c.t)) rough.add(cap(H.tn(c.t)));
+        if (/^\*?~/.test(hit)) rough.add(name(c)); if (isFur(c.t)) rough.add(cap(H.tn(c.t)));
         // The second colour is usually claws and tongue, and the third eyes and tusks. If the parts have several colours, the most used one gets the place
         const inks = ['claws', 'beak', 'legs', 'tongue', 'crown', 'axe', 'ring', 'horn', 'hoof', 'comb'].filter(k => D.parts[k]).map(k => [k, H.render.partOf(c, e.coat, k)]), used = t => t === c.t ? 0 : inks.filter(x => x[1] === t).length;
         const has = inks.length && inks.reduce((m, x) => used(x[1]) > used(m[1]) ? x : m)[0], detail = has ? H.render.partOf(c, e.coat, has) : D.details ? H.render.accentOf(c, e.coat) : c.t;
         const light = ['eye', 'teeth'].find(k => D.parts[k]), cols = n < 2 ? [c.t] : [c.t, detail, light ? H.render.partOf(c, e.coat, light) : mod ? detail : c.t]; if (swap) cols.splice(0, 2, detail, c.t);
-        if (tex === 'star_05_pierced') cols[1] = e.coat.field.t[0]; // the hole
-        if (tex === 'ps_small_charge_star_mullet_5pt' || tex === 'ps_charge_mill_stone') cols[2] = e.coat.field.t[0];
+        [...(FIXED[tex] || '')].forEach((k, i) => { if (k !== '-') cols[i + 1] = k === 'f' ? e.coat.field.t[0] : c.t; });
         // The emblem gets the size of our charge. If the proportions differ, it may be a little larger than the box, so it does not become tiny
-        const side = extra % 180 === 90, bw = b[side ? 3 : 2] - b[side ? 1 : 0], bh = b[side ? 2 : 3] - b[side ? 0 : 1], p = w / bw, q = h / bh, s = Math.min(Math.sqrt(p * q), Math.min(p, q) * 1.3), rot = e.rot + (c.flip ? -extra : extra), a = rot * Math.PI / 180, ox = ((b[0] + b[2]) / 2 - 0.5) * s * (c.flip ? -1 : 1), oy = ((b[1] + b[3]) / 2 - 0.5) * s;
+        const side = extra % 180 === 90, bw = b[side ? 3 : 2] - b[side ? 1 : 0], bh = b[side ? 2 : 3] - b[side ? 0 : 1], p = w / bw, q = h / bh, s = Math.min(Math.sqrt(p * q), Math.min(p, q) * 1.3), rot = e.rot + (c.flip ? -extra : extra), a = rot * Math.PI / 180, ox = ((b[0] + b[2]) / 2 - 0.5) * s * (mirrored ? -1 : 1), oy = ((b[1] + b[3]) / 2 - 0.5) * s;
         // Details whose colour is not among the ones the emblem can show. White eyes and teeth are only mentioned if they were chosen
         const shown = cols.slice(0, n), lost = H.partKeys.filter(k => D.parts[k] && (!['eye', 'teeth'].includes(k) || c.parts && c.parts[k]) && !shown.includes(H.render.partOf(c, e.coat, k))).map(k => H.T(H.partName(c.id, k)[0], PARTS[k]));
         if (D.details && !over && !shown.includes(H.render.accentOf(c, e.coat))) lost.push(H.T('detaljer', 'details'));
         if (lost.length) colours.add(`${name(c)} (${lost.join(', ')})`);
-        const draw = (tex, cols) => put(tex, cols, x - (ox * Math.cos(a) - oy * Math.sin(a)), y - (ox * Math.sin(a) + oy * Math.cos(a)), c.flip ? -s : s, s, rot);
+        const draw = (tex, cols) => put(tex, cols, x - (ox * Math.cos(a) - oy * Math.sin(a)), y - (ox * Math.sin(a) + oy * Math.cos(a)), mirrored ? -s : s, s, rot);
         draw(tex, cols); if (over) draw(over, [H.render.accentOf(c, e.coat)]);
       }
     });
@@ -215,12 +318,12 @@ H.ck3 = (function () {
     const base = (design.quarter ? H.model.at(design, 'coat') : design.coat).field.t[0], num = v => v.toFixed(6), groups = [];
     // Copies of the same emblem in the same colours share a block, as in the game's own text. A higher depth is further back
     out.forEach((o, i) => { const key = o.tex + o.cols.join(), g = groups[groups.length - 1], at = Object.assign({ depth: out.length - 1 - i + 0.01 }, o); if (g && g.key === key) g.list.push(at); else groups.push({ key, tex: o.tex, cols: o.cols, list: [at] }); });
-    const text = `coa_rd_dynasty_1={\n\tcustom=yes\n\tpattern="${pattern ? 'ps_' + pattern[0] : 'pattern_solid'}.dds"\n\tcolor1=${colour(pattern ? pattern[1] : base)}\n${pattern ? `\tcolor2=${colour(pattern[2])}\n` : ''}` + groups.map(g => `\tcolored_emblem={\n${g.cols.map((c, i) => `\t\tcolor${i + 1}=${c}\n`).join('')}\t\ttexture="${g.tex.startsWith('ps_') ? '' : 'ce_'}${g.tex}.dds"\n` +
+    const text = `coa_rd_dynasty_1={\n\tcustom=yes\n\tpattern="${pattern ? 'ps_' + pattern[0] : 'pattern_solid'}.dds"\n\tcolor1=${colour(pattern ? pattern[1] : base)}\n${pattern ? `\tcolor2=${colour(pattern[2])}\n` : ''}` + groups.map(g => `\tcolored_emblem={\n${g.cols.map((c, i) => `\t\tcolor${i + 1}=${c}\n`).join('')}\t\ttexture="${/^(ps|cat)_/.test(g.tex) ? '' : 'ce_'}${g.tex}.dds"\n` +
       g.list.map(o => `\t\tinstance={\n\t\t\tposition={ ${num(o.x)} ${num(o.y)} }\n\t\t\tscale={ ${num(o.sx)} ${num(o.sy)} }\n\t\t\tdepth=${num(o.depth)}\n${o.rot ? `\t\t\trotation=${o.rot}\n` : ''}\t\t}\n`).join('') + '\t}\n').join('') + '}\n';
     ['countervair', 'potent', 'kursch'].forEach(t => { if (H.model.keys(design).some(k => JSON.stringify(H.model.at(design, k)).includes(`"${t}"`))) rough.add(cap(H.tn(t))); });
     const game = [H.model.crestOf(design) && H.T('hjelm og hjelmtegn', 'helm and crest'), design.shape === 'badge' && H.T('felt bag figuren', 'field behind the charge'),
       (design.shape !== 'heater' || design.palette !== 'klar' || design.shade) && H.T('form og farvetoner', 'shape and shades')].filter(Boolean);
     return { text, missing: [...missing], rough: [...rough].filter(x => !missing.has(x)), colours: [...colours], game };
   }
-  return { write };
+  return { write, SHIELD };
 })();

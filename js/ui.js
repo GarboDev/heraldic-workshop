@@ -181,9 +181,9 @@
     // The top layer comes first in both lists
     const list = (kind, html) => `<div${c[kind].length > 1 ? ' class="sorts"' : ''}>${html}</div>`;
     const ords = () => R.layers(c, 'ords').reverse().map(i => { const o = c.ords[i], O = H.ordinaries[o.id], p = `@.ords.${i}.`;
-      return item(i, mini(x => x.ords.push(Object.assign({}, o, { inner: null, free: false }))), cap(H.noun(O, 1)), o.n > 1 ? '× ' + o.n : '', () => `<div class="bar"><button class="small" data-act="delord" data-i="${i}">${T('Fjern', 'Remove')}</button></div>${o.inner ? '' : swatches(T('Tinktur', 'Tincture'), p + 't', o.t)}` +
+      return item(i, mini(x => x.ords.push(Object.assign({}, o, { inner: null, free: false }))), cap(o.pts ? T('turnerkrave', 'label') : H.noun(O, 1)), o.n > 1 ? '× ' + o.n : '', () => `<div class="bar"><button class="small" data-act="delord" data-i="${i}">${T('Fjern', 'Remove')}</button></div>${o.inner ? '' : swatches(T('Tinktur', 'Tincture'), p + 't', o.t)}` +
         (O.two ? `<div class="row"><span></span><label><input type="checkbox" data-act="compony" data-i="${i}"${o.t2 ? ' checked' : ''}> ${T('Stykket i to tinkturer', 'Compony in two tinctures')}</label></div>` + (o.t2 ? swatches(T('Anden tinktur', 'Second tincture'), p + 't2', o.t2) : '') : '') +
-        (O.lines ? row(T('Kant', 'Edge'), p + 'line', select(p + 'line', H.lines, o.line, lineLabel)) : '') + (O.max > 1 ? range(T('Antal', 'Number'), p + 'n', o.n, 1, O.max, 1) : '') + (O.central && o.id !== 'pile' || ['bordure', 'orle', 'tressure'].includes(o.id) ? range(T('Tykkelse', 'Thickness'), p + 'w', o.w || 1, 0.4, 2, 0.05) : o.id === 'escutcheon' ? range(T('Størrelse', 'Size'), p + 'w', o.w || 1, 0.4, 2, 0.05) : '') + (R.movable(o) ? freeRows(o, i, p, 200, O.central || o.id === 'escutcheon') : '') + shieldRows(o, i), c.ords.length > 1); }).join('');
+        (O.lines ? row(T('Kant', 'Edge'), p + 'line', select(p + 'line', H.lines, o.line, lineLabel)) : '') + (O.max > 1 ? range(T('Antal', 'Number'), p + 'n', o.n, 1, O.max, 1) : '') + (o.id === 'label' ? range(T('Flige', 'Points'), p + 'pts', o.pts || 3, 2, 7, 1) : '') + (O.central && o.id !== 'pile' || ['bordure', 'orle', 'tressure'].includes(o.id) ? range(T('Tykkelse', 'Thickness'), p + 'w', o.w || 1, 0.4, 2, 0.05) : o.id === 'escutcheon' ? range(T('Størrelse', 'Size'), p + 'w', o.w || 1, 0.4, 2, 0.05) : '') + (R.movable(o) ? freeRows(o, i, p, 200, O.central || o.id === 'escutcheon') : '') + shieldRows(o, i), c.ords.length > 1); }).join('');
     const charges = () => R.layers(c).reverse().map(i => { const x = c.charges[i], p =`@.charges.${i}.`, D2 = H.charges[x.id], nm = D2 ? tr(D2.lab) : H.ownLabel(x);
       const icon = D2 ? R.chargeIcon(x.id, x.t, d.palette) : R.svg(Object.assign(M.design({ shape: 'badge', palette: d.palette }), { coat: Object.assign(M.coat(), { charges: [Object.assign({}, x, { n: 1, scale: 1, dx: 0, dy: 0, arr: 'auto' })] }) }));
       const semy = x.arr === 'semy' && x.place !== 'mark';
@@ -327,12 +327,13 @@
   }
   function markGroup() {
     const hs = [...document.querySelectorAll('#examples .groups > h3')], end = innerHeight + scrollY >= document.documentElement.scrollHeight - 2 && scrollY > 0;
-    const at = end ? hs.length - 1 : Math.max(0, hs.filter(h => h.getBoundingClientRect().top < 120).length - 1);
+    const at = end ? hs.length - 1 : Math.max(0, hs.filter(h => h.getBoundingClientRect().top < document.querySelector('.top').offsetHeight + 70).length - 1);
     document.querySelectorAll('#examples .toc button').forEach((b, k) => { if (k === at) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
     document.querySelector('#examples [data-exgroup]').value = at;
   }
   function goGroup(k) { const h = $('exg-' + k); h.scrollIntoView(); h.focus({ preventScroll: true }); markGroup(); }
   window.addEventListener('scroll', () => { if (ui.view === 'examples' && $('exg-0')) markGroup(); }, { passive: true });
+  new ResizeObserver(() => document.documentElement.style.setProperty('--topbar', document.querySelector('.top').offsetHeight + 'px')).observe(document.querySelector('.top')); // the sticky parts of the pages stop below the top bar
   /* ---------- About heraldry: a list of articles and the one being read. The texts are in js/data/guide.js ---------- */
   const guideName = a => a.region ? tr(H.regions[a.id].da) : T(...a.name);
   function guideBlock([kind, ...x]) {
@@ -397,10 +398,10 @@
     try { const w = Math.min(4, Math.ceil(Math.sqrt(designs.length))) * 520; S.download(await S.png(S.sheet(designs.map(shown)), w), S.fileName(name, 'png')); toast(T('Arket er eksporteret.', 'The sheet has been exported.')); } catch (e) { toast(e.message); }
   }
 
-  // Text for the coat of arms designer in Crusader Kings III. ps: with the emblems from the mod Patrum Scuta. The message says what the game cannot show in the same way
-  async function copyCk3(ps) {
+  // Text for the coat of arms designer in Crusader Kings III. mods: which mods the emblems may come from, see ck3.js. The message says what the game cannot show in the same way
+  async function copyCk3(mods) {
     // Kept short, because the message is shown for less than 3 seconds. A charge that also changes colour is only named once
-    const r = H.ck3.write(cur(), ps), off = r.rough.filter(x => !r.colours.some(c => c.startsWith(x + ' ('))).concat(r.colours, r.game);
+    const r = H.ck3.write(cur(), mods), off = r.rough.filter(x => !r.colours.some(c => c.startsWith(x + ' ('))).concat(r.colours, r.game);
     const more = (r.missing.length ? ' ' + T('Mangler: ', 'Missing: ') + r.missing.join('; ') + '.' : '') + (off.length ? ' ' + T('Afviger: ', 'Different: ') + off.join('; ') + '.' : '');
     try { await navigator.clipboard.writeText(r.text); toast(T('Kopieret. Brug "Paste from Clipboard" i spillet.', 'Copied. Use "Paste from Clipboard" in the game.') + more); }
     catch (e) { S.download(r.text, S.fileName(cur().name, 'txt'), 'text/plain'); toast(T('Kunne ikke kopiere. Teksten er hentet som fil.', 'Could not copy. The text was downloaded as a file.') + more); }
@@ -425,7 +426,7 @@
       try { const w = +$('pngw').value; await navigator.clipboard.write([new ClipboardItem({ 'image/png': S.png(R.svg(cur(), { width: w }), w) })]); toast(T('Billedet er kopieret.', 'The image has been copied.')); }
       catch (e) { toast(T('Billedet kunne ikke kopieres. Brug PNG i stedet.', 'The image could not be copied. Use PNG instead.')); }
     },
-    ck3() { return copyCk3(false); }, ck3ps() { return copyCk3(true); },
+    ck3() { return copyCk3($('ck3v').value); },
     // The browser's own print dialog makes the PDF, so the lines stay sharp. The page title becomes the suggested file name
     pdf() {
       const p = $('printout'), title = document.title; p.innerHTML = R.svg(cur(), { title: cur().name || H.blazon.now(cur()) }); p.hidden = false; document.body.classList.add('printing'); document.title = S.fileName(cur().name, 'pdf').slice(0, -4);

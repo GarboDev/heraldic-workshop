@@ -24,7 +24,7 @@ H.regions = {
          kin: { bordure: 8, compony: 5, mark: 0.4, chief: 0.5, crest: 0.4, otherFigure: 0.3, otherOrd: 0.3, invert: 0.4 }, custom: 'I Skotland deler et slægtsnavn ét grundvåben, og grenene kendes især på forskellige borter.',
          crests: { boarhead: 4, stagheadcouped: 3, armarmour: 2, armembowed: 2, lionhead: 2, eaglehead: 1.5, horsehead: 1, unicornhead: 1 } },
   fra: { da: 'Frankrig',                 t: { or: 5, argent: 5, gules: 5, azure: 7, sable: 2.5, vert: 1, purpure: 0.2, ermine: 0.8, vair: 0.8 },
-         ords: { pale: 1.5 }, divs: { paly: 1.5 }, furs: { chance: 0.06, ermine: 4, vair: 4, countervair: 0.5, potent: 0.4 },
+         ords: { pale: 1.5 }, divs: { paly: 1.5, vairy: 2, fretty: 2 }, furs: { chance: 0.06, ermine: 4, vair: 4, countervair: 0.5, potent: 0.4 },
          kin: { bordure: 1.8, compony: 1.8, mark: 0.4, crest: 0.2 }, custom: 'I Frankrig fik yngre linjer ofte en turnerkrave eller en bort.',
          crests: { lionhead: 3, eaglehead: 2, feathers: 2, wing: 2, stagheadcouped: 1.5, unicornhead: 1 } },
   hre: { da: 'Det Tysk-Romerske Rige',   t: { or: 5, argent: 6, gules: 6, azure: 3, sable: 6, vert: 1, purpure: 0.1 }, plan: { both: 0.7, div: 1.6 }, edge: 0.6,

@@ -54,6 +54,7 @@ H.blazon = (function () {
   function ordText(o, l, at) {
     if (o.inner && at) return innerText(o, l, at);
     const O = H.ordinaries[o.id], line = O.lines && o.line !== 'straight' ? H.lines[o.line][l] : '', two = o.t2 ? { da: `stykket af ${tin(o.t, l)} og ${tin(o.t2, l)}`, en: `compony ${tin(o.t, l)} and ${tin(o.t2, l)}` }[l] : af(o.t, l);
+    if (o.pts && o.pts !== 3) return l === 'da' ? `en turnerkrave med ${NUM.da[o.pts]} flige ${two}` : `a label of ${NUM.en[o.pts]} points ${two}`;
     if (l === 'da') return (o.n > 1 ? NUM.da[o.n] + (line ? ` ${line.replace(/(et|ede)$/, 'ede')}` : '') + ' ' + O.da[2] : O.da[0] + (line ? ' ' + line : '') + ' ' + O.da[1]) + ' ' + two;
     return (o.n > 1 ? NUM.en[o.n] + ' ' + O.en[1] : an(O.en[0])) + (line ? ' ' + line : '') + ' ' + two;
   }
@@ -69,7 +70,7 @@ H.blazon = (function () {
   function coatText(c, l, key) {
     const F = c.field, D = H.divisions[F.div], da = l === 'da', parts = [];
     let head, striped = null;
-    if (F.div === 'plain') head = da ? 'I ' + H.tin(F.t[0]).felt : tin(F.t[0], l);
+    if (F.div === 'plain' || F.div === 'fretty') head = da ? 'I ' + H.tin(F.t[0]).felt : tin(F.t[0], l);
     else if (D.n && F.n % 2) { // an odd number of stripes is blazoned as pales or bars
       const id = { paly: 'pale', barry: 'fess', bendy: 'bend' }[F.div], k = (F.n - 1) / 2, O = H.ordinaries[id];
       head = da ? 'I ' + H.tin(F.t[0]).felt : tin(F.t[0], l);
@@ -82,6 +83,7 @@ H.blazon = (function () {
     const semy = c.charges.filter(x => x.arr === 'semy' && x.place !== 'mark'), rest = c.charges.filter(x => !semy.includes(x)), main = M.centralOrd(c), chief = c.ords.find(o => o.id === 'chief');
     if (semy.length) head += (da ? ' overstrøet med ' : ', semy of ') + list(semy.map(x => chargeText(x, l, c)), l);
     if (striped) parts.push(striped);
+    if (F.div === 'fretty') parts.push(da ? 'gitterværk ' + af(F.t[1], l) : 'fretty ' + tin(F.t[1], l));
     const at = p => rest.filter(x => x.place === p), T = xs => list(together(xs).map(x => chargeText(x, l, c)), l);
     let field = at('field'), onOrd = at('ord'), onChief = at('chief'), over = at('over');
     if (!main) { field = field.concat(onOrd); onOrd = []; }

@@ -131,6 +131,8 @@ Skrå striber|Bendy (diagonal stripes)
 Skakternet|Chequy
 Rudet|Lozengy
 Skrårudet (som Bayern)|Lozengy in bend (as Bavaria)
+Gråværk i valgfrie farver|Vairy (vair in any tinctures)
+Gitterværk|Fretty (interlaced strips)
 Kløvet (side om side)|Impaled (side by side)
 Ørne|Eagles
 Løver|Lions
@@ -186,6 +188,11 @@ kløverstængler|trefoiled wing-bars
 glorie og skriftbånd|halo and scroll
 svøb|swaddling
 fisken|the fish
+barn|child
+sejr|victory
+horn, man og klove|horn, mane and hooves
+bånd|band
+økse og remme|axe and straps
 I feltet|On the field
 På heroldsbilledet|On the ordinary
 På skjoldhovedet|On the chief
@@ -651,6 +658,28 @@ wolfdemi|demi-wolf|Only the upper half of the animal is seen. After the arms of 
 eagledemi|demi-eagle|Only the upper half of the bird is seen. After the arms of Transylvania, where the eagle rises from a fess.
 wolfteeth|wolf's teeth|The sign of the Báthory family. The teeth issue from the edge of the shield. After the seal of Kristóf Báthory from 1578.
 trimount||A mount with three tops, usually green and at the foot of the shield. Common in Hungary, Italy and Germany.
+biscione|serpent swallowing a child (Visconti)|The sign of the Visconti family of Milan, after a mosaic of their arms. Through marriage it also came to France, for example in the County of Vertus.
+houndramp||After an English book on heraldic badges, drawn after Prince Arthur's Book.
+squirrelramp||Stands on its hind legs with the forepaws raised. Modern drawing.
+lucyembowed||After the Lewis Armorial, an English armorial. Turned upright, it resembles the barbels that the County of Bar bore back to back.
+unicornpass||Walks on three legs with one foreleg raised. Modern drawing.
+moorband|Moor's head with a headband|After Vigil Raber's armorial of the Arlberg brotherhood, around 1548.
+crequier||A stylised wild plum tree with seven leaves, the canting arms of the Créquy family. After Jérôme de Bara's French textbook from the 16th century.
+palm||Often a memory of the Holy Land. Modern drawing.
+pinecone||After the arms of the town of Zellhausen.
+lilydemi||Only the upper part of the fleur-de-lis. In French it is called fleur de lis au pied coupé. After the Navarre Roll.
+hornstringed||Known from the Principality of Orange. After Vigil Raber's armorial of the Arlberg brotherhood, around 1548.
+mortar||A short cannon. After the arms of the von Brösicke family in Siebmacher's armorial of 1605.
+axehead||After the arms of the von Franckenstein family in Siebmacher's armorial of 1605. Broad axe blades are also known from the French family of Renty.
+fasces||A bundle of rods with an axe, the sign of the power of Roman magistrates. Known from the emblem of the French Republic. Drawn by Graham Johnston for A. C. Fox-Davies' textbook of 1909.
+battlements||Seen in several French arms. After an English manuscript book of heraldry.
+bridgeplain||A bridge without towers, common in canting arms. Modern drawing.
+ewer||An open jug with a spout and a foot. Modern drawing.
+rakehead||The counts of Rethel bore three rake-heads. After Jérôme de Bara's French textbook from the 16th century.
+ark||The chest of the Israelites with the tablets of the law. After a German Bible printed in Nuremberg in 1670.
+crossrecercely||The ends are rolled up into spirals. Common in French arms, for example those of the Aubusson family. After the Fenwick Roll, an English roll of arms.
+mullet16||Known from the lords of Baux in Provence. Drawn for the program.
+shieldplain||A plain shield used as a charge, often several together. Drawn for the program.
 columbine||After a banner of the Care family.
 holly||Used especially in Scotland, by the Irvine family among others.
 laurel||The victor's wreath of antiquity; mostly in later arms.
@@ -948,6 +977,29 @@ Bourgogne, ældre|Burgundy, ancient|The older dukes of Burgundy.
 Toulouse|Toulouse|The counts' cross with twelve balls, known from seals from the second half of the 12th century.
 Flandern|Flanders|The Flemish lion, borne by the counts since the 1160s.
 Luxembourg|Luxembourg|The counts of Luxembourg, later both kings of Bohemia and emperors.
+Normandiet|Normandy|The two leopards count as the arms of the duchy and are still used in Normandy.
+Aquitanien|Aquitaine|A single gold leopard. It has later often been explained as one of the three in the arms of England.
+Dauphiné|Dauphiné|The counts of Albon were called dauphin, and the dolphin is a pun on the name. The land passed to the French crown in 1349, and the heir to the throne took the title.
+Auvergne|Auvergne|The red gonfalon of the counts on gold. The fringe is green in some versions.
+Bauffremont|Bauffremont|A family from Lorraine and Burgundy. The vair is here in gold and red instead of silver and blue. Pierre de Bauffremont was among the first knights of the Golden Fleece in 1430.
+Beaujeu|Beaujeu|The lords of Beaujeu, who gave their name to Beaujolais. The label has five points.
+Dreux|Dreux|A branch of the royal house, descended from Robert, a son of Louis VI.
+Boulogne|Boulogne|Three red roundels on gold, borne by the counts on the English Channel.
+Valois|Valois|The fleurs-de-lis of France with a red bordure for Charles of Valois, a younger son of the king. His son became king in 1328.
+Châtillon|Châtillon|One of the great families of Champagne. The pallets are of vair.
+Montpensier|Montpensier|The fleurs-de-lis of France with an engrailed red bordure. The same arms were borne by John, Duke of Berry, a brother of Charles V.
+Moÿ|Moÿ|A family from Picardy. The strips of the fretwork pass over and under each other in turn.
+Donzy|Donzy|Three gold pine cones. Hervé of Donzy became count of Nevers by marriage around 1200.
+Thouars|Thouars|Viscounts in Poitou. Blue fleurs-de-lis on gold, the reverse of the king's colours, with a red canton.
+Rochechouart|Rochechouart|Viscounts in the Limousin. The lines of partition are nebuly, like billowing clouds.
+Orange|Orange|The bugle-horn of the principality. It is linked to the legendary hero William of Orange, and the house of Nassau later took it over.
+Vertus|Vertus|The county came to Gian Galeazzo Visconti of Milan when he married the French king's daughter Isabella in 1360. The serpent of the Visconti stands with the fleurs-de-lis of France.
+Rethel|Rethel|A county in the Ardennes. Three gold rake-heads.
+Créquy|Créquy|A family from Artois with canting arms: a créquier, a stylised wild plum tree.
+Baux|Baux|The lords of Baux in Provence. According to family legend it is the star of Bethlehem, as they claimed descent from the wise man Balthazar.
+Aubusson|Aubusson|The family of Pierre d'Aubusson, Grand Master of the Hospitallers, who defended Rhodes against the Ottomans in 1480.
+Mathefelon|Mathefelon|Lords in Anjou. Six small shields on the shield.
+Pontevès|Pontevès|A family from Provence with canting arms: the bridge plays on pont in the name.
 Det Tysk-Romerske Rige|Holy Roman Empire|The double-headed eagle with haloes as the arms of the emperor from 1433. Drawn after the Wernigerode Armorial.
 Maximilian 1. som kejser|Maximilian I as emperor|The imperial double-headed eagle with an inescutcheon shared by Austria and Burgundy ancient. Maximilian married Mary of Burgundy in 1477 and called himself emperor from 1508.
 Østrig|Austria|The Bindenschild, known from the 13th century. The fess fills a third of the shield.

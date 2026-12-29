@@ -38,7 +38,9 @@ H.divisions = {
   bendy:    { da: 'Skrå striber', bda: 'Skråstribet', en: 'Bendy', two: true, n: [4, 12, 6], from: 1130, weight: 1.5 },
   chequy:   { da: 'Skakternet', bda: 'Skakternet', en: 'Chequy', two: true, from: 1130, weight: 1.5 },
   lozengy:  { da: 'Rudet', bda: 'Rudet', en: 'Lozengy', two: true, from: 1150, weight: 1 },
-  lozbend:  { da: 'Skrårudet (som Bayern)', bda: 'Skrårudet', en: 'Lozengy in bend', two: true, from: 1200, weight: 0 }
+  lozbend:  { da: 'Skrårudet (som Bayern)', bda: 'Skrårudet', en: 'Lozengy in bend', two: true, from: 1200, weight: 0 },
+  vairy:    { da: 'Gråværk i valgfrie farver', bda: 'Gråværk', en: 'Vairy', two: true, from: 1200, weight: 0.15 },
+  fretty:   { da: 'Gitterværk', bda: 'Gitterværk', en: 'Fretty', two: true, from: 1200, weight: 0.3 } // the first tincture is the field and the second the interlaced strips
 };
 
 // central: runs through the centre of the field and divides the space. margin: lies along the edge.
@@ -56,7 +58,7 @@ H.ordinaries = {
 
   chief:   { lax: true, da: ['et', 'skjoldhoved', 'skjoldhoveder'], en: ['chief', 'chiefs'], lines: true, max: 1, from: 1130, weight: 4 },
   base:    { lax: true, da: ['en', 'skjoldfod', 'skjoldfødder'], en: ['base', 'bases'], lines: true, max: 1, from: 1300, weight: 0.7 },
-  bordure: { lax: true, da: ['en', 'bort', 'borter'], en: ['bordure', 'bordures'], two: true, max: 1, from: 1180, weight: 2.5 },
+  bordure: { lax: true, da: ['en', 'bort', 'borter'], en: ['bordure', 'bordures'], two: true, lines: true, max: 1, from: 1180, weight: 2.5 },
   orle:    { da: ['en', 'indre bort', 'indre borter'], en: ['orle', 'orles'], max: 1, from: 1180, weight: 0.8 },
   tressure:{ da: ['en', 'dobbelt smal inderbort', 'inderborter'], en: ['double tressure', 'tressures'], max: 1, from: 1230, regions: ['eng', 'sco'], weight: 0.3 },
   tressureflory: { da: ['en', 'dobbelt smal inderbort med liljer', 'inderborter med liljer'], en: ['double tressure flory-counter-flory', 'tressures flory-counter-flory'], max: 1, from: 1230, regions: ['eng', 'sco'], weight: 0 },

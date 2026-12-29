@@ -454,7 +454,27 @@ H.credits = [
   { id: "eagledemi", name: "Coat of arms of Transylvania", page: "https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Transylvania.svg", source: "Wikimedia Commons", artist: "Alex:D", license: "Public domain" },
   { id: "wolfteeth", name: "Wolf's Teeth (6)", page: "https://heraldicart.org/wolfs-teeth/#wolfs-teeth-6", source: "Seal of Christophorus Báthory", artist: "Mathghamhain Ua Ruadháin", license: "CC BY-SA 4.0" },
   { id: "trimount", name: "Trimount Couped (1)", page: "https://heraldicart.org/mount/#trimount-couped", source: "Book of Traceable Heraldic Art", artist: "Mathghamhain Ua Ruadháin", license: "CC BY-SA 4.0" },
-  { id: "crownflat", name: "Korona heraldyczna", page: "https://commons.wikimedia.org/wiki/File:Korona_heraldyczna.svg", source: "Wikimedia Commons", artist: "爪丹了", license: "CC0" }
+  { id: "crownflat", name: "Korona heraldyczna", page: "https://commons.wikimedia.org/wiki/File:Korona_heraldyczna.svg", source: "Wikimedia Commons", artist: "爪丹了", license: "CC0" },
+  { id: "biscione", name: "Serpent Erect Vorant of a Human (1)", page: "https://heraldicart.org/serpent/#serpent-erect-vorant-of-a-human", source: "Mosaic of the arms of the Visconti family", artist: "Mathghamhain Ua Ruadháin", license: "CC BY-SA 4.0" },
+  { id: "houndramp", name: "Dog Rampant Collared (1)", page: "https://heraldicart.org/dog/#dog-rampant-collared", source: "Heraldic Badges", artist: "Ukendt", license: "CC BY-SA 4.0" },
+  { id: "squirrelramp", name: "Squirrel Rampant (2)", page: "https://heraldicart.org/squirrel/#squirrel-rampant-2", source: "Book of Traceable Heraldic Art", artist: "Vémundr Syvursson", license: "CC BY-SA 4.0" },
+  { id: "lucyembowed", name: "Lucy Embowed (1)", page: "https://heraldicart.org/lucy/#lucy-embowed", source: "Lewis Armorial", artist: "Ukendt", license: "CC BY-SA 4.0" },
+  { id: "unicornpass", name: "Unicorn Passant (5)", page: "https://heraldicart.org/unicorn/#unicorn-passant-5", source: "Viking Answer Lady SVG Images For Heralds", artist: "Gunnvôr silfrahárr", license: "CC BY-SA 3.0" },
+  { id: "moorband", name: "Moor's Head Couped (2)", page: "https://heraldicart.org/moor/#moors-head-couped-2", source: "Wappenbuch der Arlberg-Bruderschaft", artist: "Vigil Raber", license: "CC BY-SA 4.0" },
+  { id: "crequier", name: "Créquier (2)", page: "https://heraldicart.org/crequier/#crequier-2", source: "Le Blason Des Armoiries", artist: "Jérôme de Bara", license: "CC BY-SA 4.0" },
+  { id: "palm", name: "Palm Tree (1)", page: "https://heraldicart.org/palm/#palm-tree", source: "OpenClipArt", artist: "Firkin", license: "Public domain" },
+  { id: "pinecone", name: "Pine Cone", page: "https://heraldicart.org/pine/#pine-cone", source: "Wikimedia Commons", artist: "Georg Massoth", license: "Public domain" },
+  { id: "lilydemi", name: "Demi-Fleur de Lys (1)", page: "https://heraldicart.org/fleur-de-lys/#demi-fleur-de-lys", source: "Navarre Roll", artist: "Ukendt", license: "CC BY-SA 4.0" },
+  { id: "hornstringed", name: "Hunting Horn (6)", page: "https://heraldicart.org/hunting-horn/#hunting-horn-6", source: "Wappenbuch der Arlberg-Bruderschaft", artist: "Vigil Raber, bearbejdet af Jessimond of Emerickeskepe", license: "CC BY-SA 4.0" },
+  { id: "mortar", name: "Mortar", page: "https://heraldicart.org/mortar/#mortar", source: "Siebmacher's Wappenbuch of 1605", artist: "Johann Siebmacher", license: "CC BY-SA 4.0" },
+  { id: "axehead", name: "Axe-Head (1)", page: "https://heraldicart.org/axe-head/#axe-head", source: "Siebmacher's Wappenbuch of 1605", artist: "Johann Siebmacher", license: "CC BY-SA 4.0" },
+  { id: "fasces", name: "Fasces (1)", page: "https://heraldicart.org/fasces/#fasces", source: "A Complete Guide to Heraldry", artist: "Graham Johnston", license: "CC BY-SA 4.0" },
+  { id: "battlements", name: "Tower Battlements", page: "https://heraldicart.org/tower/#tower-battlements", source: "Commonplace Book of Heraldry", artist: "Jean Faucket, bearbejdet af Mathghamhain Ua Ruadháin", license: "CC BY-SA 4.0" },
+  { id: "bridgeplain", name: "Bridge of Three Arches (1)", page: "https://heraldicart.org/bridge/#bridge-of-three-arches", source: "Book of Traceable Heraldic Art", artist: "Mathghamhain Ua Ruadháin", license: "CC BY-SA 4.0" },
+  { id: "ewer", name: "Pitcher (3)", page: "https://heraldicart.org/pitcher/#pitcher-3", source: "Viking Answer Lady SVG Images For Heralds", artist: "Gunnvôr silfrahárr", license: "CC BY-SA 3.0" },
+  { id: "rakehead", name: "Rake Head (3)", page: "https://heraldicart.org/rake/#rake-head-3", source: "Le Blason Des Armoiries", artist: "Jérôme de Bara", license: "CC BY-SA 4.0" },
+  { id: "ark", name: "Ark of the Covenant (2)", page: "https://heraldicart.org/ark/#ark-of-the-covenant-2", source: "The Bible, Nuremberg 1670", artist: "LG", license: "CC BY-SA 4.0" },
+  { id: "crossrecercely", name: "Cross Moline (8)", page: "https://heraldicart.org/cross-charge/#cross-moline-8", source: "Fenwick Roll", artist: "Ukendt, bearbejdet af Mathghamhain Ua Ruadháin", license: "CC BY-SA 4.0" }
 ];
 H.licenseUrl = 'https://creativecommons.org/licenses/by-sa/4.0/';
 // Link to a CC licence from its name, e.g. CC BY 4.0

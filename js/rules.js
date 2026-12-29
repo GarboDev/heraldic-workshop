@@ -8,7 +8,7 @@ H.rules = (function () {
   const COMMON = ['or', 'argent', 'gules', 'azure', 'sable', 'vert'];
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
   const chName = c => c.id === 'custom' ? H.ownLabel(c) : H.noun(H.charges[c.id], 1);
-  const ordName = o => H.noun(H.ordinaries[o.id], 1);
+  const ordName = o => o.pts ? T('turnerkrave', 'label') : H.noun(H.ordinaries[o.id], 1); // the English name of the label counts three points
   const fieldT = c => H.divisions[c.field.div].three ? [c.field.t[0], c.field.t[1], c.field.t[2] || 'argent'] : H.divisions[c.field.div].two ? c.field.t.slice(0, 2) : [c.field.t[0]];
 
   // The relation between a tincture and what it lies on: null | same | vanish | metal | colour
@@ -98,6 +98,7 @@ H.rules = (function () {
         else if (k) add(code + '-rule', 3, name + ruleTitle, T(`${What} er ${H.tn(top)} og ligger på ${where} af ${base}. Farvereglen kræver metal på farve eller farve på metal, så våbnet kan genkendes på afstand.`, `${What} is ${H.tn(top)} and lies on ${where} (${base}). The rule of tincture requires metal on colour or colour on metal, so that the arms can be recognised from a distance.`), fixes, both);
         else if (Math.min(...unders.map(u => H.contrast(H.hex(top, d.palette), H.hex(u, d.palette)))) < 1.6) add(code + '-weak', unders.length > 1 ? 1 : 2, name + T('Svag læsbarhed', 'Poor legibility'), T(`${What} (${H.tn(top)}) står svagt mod ${where} af ${base}.`, `${What} (${H.tn(top)}) stands out poorly against ${where} (${base}).`), fixes, pair + T(': for ens farver', ': colours too similar'));
       };
+      if (c.field.div === 'fretty' && ft[0] !== ft[1]) verdict('fret', clash(ft[1], [ft[0]]), ft[1], [ft[0]], T('gitterværket', 'fretwork'), FIELD(), false, (n, t) => { n.field.t[1] = t; });
       c.ords.forEach((o, i) => {
         if (o.inner) return; // complete arms are exempt from the rule of tincture, as with quartering
         if (o.t2) { if (o.t === o.t2) add('ord-same', 3, name + T('Borten er ensfarvet', 'The bordure is a single colour'), T('De to tinkturer i borten er ens.', 'The two tinctures in the bordure are the same.'), () => [recolour(T('Skift den ene til', 'Change one of them to'), (n, t) => { M.at(n, key).ords[i].t2 = t; }, o.t)]); return; }

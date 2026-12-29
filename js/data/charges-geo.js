@@ -29,13 +29,14 @@ H.ownArt = (function () {
   put('oval', 700, 1000, oval(350, 500, 346, 496));
   put('goutte', 560, 1000, 'M280 4c20 250 276 440 276 716 0 152-124 276-276 276-152 0-276-124-276-276 0-276 256-466 276-716z');
   shape('pentagon', ngon(5, 1)); shape('hexagon', hex); shape('hexagonvoid', hex, scale(hex, 0.62)); shape('octagon', ngon(8, 1, 0, Math.PI / 8));
-  shape('mullet4', ngon(4, 1, 0.36)); shape('mullet8', ngon(8, 1, 0.55));
+  shape('mullet4', ngon(4, 1, 0.36)); shape('mullet8', ngon(8, 1, 0.55)); shape('mullet16', ngon(16, 1, 0.52));
 
   // Open stars made of straight bands. d: distance from the centre to the outer edge of the bands, t: width of the bands. The holes are the centre and a triangle in each point.
   const open = (id, n, d, t) => { const e = d - t, a = e / d, w = (a - d) * Math.tan(Math.asin(d)), turn = ([x, y], v) => [x * Math.cos(v) - y * Math.sin(v), x * Math.sin(v) + y * Math.cos(v)];
     const tips = Array.from({ length: n }, (_, i) => [[0, -a], [-w, -d], [w, -d]].map(p => turn(p, 2 * Math.PI * i / n)));
     const g = fit(ngon(n, 1, d / Math.cos(Math.PI / n)), ngon(n, e / Math.cos(Math.PI / n), 0, Math.PI / n).reverse(), ...tips); put(id, g.w, g.h, g.L.map(poly).join('')); };
   open('pentagram', 5, Math.cos(Math.PI * 2 / 5), 0.13); open('hexagram', 6, 0.5, 0.13);
+  put('shieldplain', 834, 1000, 'M4 4l826 0 0 290c0 330-166 556-413 702-247-146-413-372-413-702z');
   // The small shield of Portugal with five roundels, and St Olaf's axe. {A} is the detail colour.
   const own = (id, w, h, ...L) => { ids.push(id); H.chargeArt[id] = { w, h, s: L.map(([c, d]) => `<g fill="{${c}}" stroke="{L}" stroke-width="{W7}"><path d="${d}"/></g>`).join('') }; };
   own('quina', 834, 1000, ['F', 'M4 4l826 0 0 290c0 330-166 556-413 702-247-146-413-372-413-702z'], ['A', [[225, 215], [609, 215], [417, 410], [265, 605], [569, 605]].map(p => oval(p[0], p[1], 88, 88)).join('')]);

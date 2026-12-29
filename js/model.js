@@ -93,6 +93,7 @@ H.model = (function () {
       ords: (Array.isArray(c.ords) ? c.ords : []).filter(o => o && pick(o.id, H.ordinaries)).slice(0, 4).map(o => { const at = place(o, S), inner = deep && normInner(o); return {
         id: o.id, t: tinct(o.t, 'or'), t2: tinct(o.t2, null), line: pick(o.line, H.lines, 'straight'),
         n: Math.round(num(o.n, 1, H.ordinaries[o.id].max, 1)), dx: at.dx, dy: at.dy, w: num(o.w, 0.4, 2, 1), free: at.free, // w: width relative to the normal width
+        ...(o.id === 'label' && Math.round(num(o.pts, 2, 7, 3)) !== 3 ? { pts: Math.round(num(o.pts, 2, 7, 3)) } : {}), // pts: the points of a label, only when not the usual three
         ...(inner ? { inner } : {}), ...(Number.isFinite(o.z) ? { z: Math.round(num(o.z, 0, 99, 0)) } : {}) }; }), // z: layer, only when chosen
       charges: (Array.isArray(c.charges) ? c.charges : []).map(x => x && pick(x.id, OLD) ? Object.assign({}, x, { id: OLD[x.id] }) : x).filter(x => x && (x.id === 'custom' || pick(x.id, H.charges))).slice(0, 6).map(x => {
         const r = { id: x.id, t: tinct(x.t, 'or'), accent: H.charges[x.id] && H.charges[x.id].details ? tinct(x.accent, 'auto') : 'auto', parts: normParts(x), n: Math.round(num(x.n, 1, 12, 1)),

@@ -1,13 +1,13 @@
-# Builds js/data/ck3-emblems.js and js/data/ck3-emblems-ps.js from the lists tools/ck3-emblems.txt and tools/ck3-emblems-ps.txt, an installed copy of
-# Crusader Kings III and an installed copy of the mod "Patrum Scuta - Emblem overhaul". Without the mod only the first file is built.
-# Only names, numbers of colours and measurements are written. No artwork from the game or the mod is copied.
-param([string]$Game = 'C:\Program Files (x86)\Steam\steamapps\common\Crusader Kings III', [string]$Mod = 'C:\Program Files (x86)\Steam\steamapps\workshop\content\1158310\3842028536')
+# Builds js/data/ck3-emblems.js, ck3-emblems-ps.js and ck3-emblems-cat.js from the lists with the same names in tools, an installed copy of
+# Crusader Kings III and installed copies of the mods "Patrum Scuta - Emblem overhaul" and "Cat's Coat of Arms". The file for a mod that is not installed is left as it is.
+# Only names, numbers of colours and measurements are written. No artwork from the game or the mods is copied.
+param([string]$Game = 'C:\Program Files (x86)\Steam\steamapps\common\Crusader Kings III', [string]$Mod = 'C:\Program Files (x86)\Steam\steamapps\workshop\content\1158310\3842028536', [string]$Cat = 'C:\Program Files (x86)\Steam\steamapps\workshop\content\1158310\3339393423')
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
 if (-not (Test-Path (Join-Path $Game 'game\gfx\coat_of_arms'))) { throw "Crusader Kings III was not found in $Game. Use -Game to say where it is." }
 
 # The visible part of an emblem as [left, top, right, bottom] in thousandths. Most of the game's textures are DXT5: each block of 4 x 4 pixels begins with 8 bytes of transparency. A few are uncompressed.
-# The mod's are BC7. Only the transparency is unpacked, so the kinds of block without any (0-3) count as opaque.
+# Patrum Scuta's are BC7, and those from Cat's Coat of Arms are a mix. Only the transparency is unpacked, so the kinds of block without any (0-3) count as opaque.
 Add-Type -TypeDefinition @'
 using System; using System.IO;
 public static class Ck3Box {
@@ -36,7 +36,10 @@ public static class Ck3Box {
   public static int[] Of(string file) {
     byte[] b = File.ReadAllBytes(file); int h = BitConverter.ToInt32(b, 12), w = BitConverter.ToInt32(b, 16), p = 128, x0 = w, y0 = h, x1 = -1, y1 = -1; var a = new int[8];
     if (b[84] == 0 && BitConverter.ToInt32(b, 88) == 32) { for (int i = 0; i < w * h; i++) if (b[p + i * 4 + 3] > 110) { x0 = Math.Min(x0, i % w); y0 = Math.Min(y0, i / w); x1 = Math.Max(x1, i % w); y1 = Math.Max(y1, i / w); } }
-    else if (b[84] == 'D' && b[87] == '1') return new[] { 0, 0, 1000, 1000 }; // no transparency
+    else if (b[84] == 'D' && b[87] == '1') { // DXT1: 8 bytes per block. If the first colour is not the larger one, index 3 is transparent
+      for (int y = 0; y < h; y += 4) for (int x = 0; x < w; x += 4, p += 8) { bool holes = BitConverter.ToUInt16(b, p) <= BitConverter.ToUInt16(b, p + 2); uint q = BitConverter.ToUInt32(b, p + 4);
+        for (int i = 0; i < 16; i++) if (!holes || ((q >> (2 * i)) & 3) != 3) { int X = x + i % 4, Y = y + i / 4; x0 = Math.Min(x0, X); y0 = Math.Min(y0, Y); x1 = Math.Max(x1, X); y1 = Math.Max(y1, Y); } }
+    }
     else if (b[84] == 'D' && b[85] == 'X' && b[86] == '1' && b[87] == '0') { // DX10: the format is in an extra header
       int format = BitConverter.ToInt32(b, 128); if (format != 98 && format != 99) return null; p = 148;
       for (int y = 0; y < h; y += 4) for (int x = 0; x < w; x += 4, p += 16) { var q = Bc7(b, p); for (int i = 0; i < 16; i++) if (q[i] > 110) { int X = x + i % 4, Y = y + i / 4; x0 = Math.Min(x0, X); y0 = Math.Min(y0, Y); x1 = Math.Max(x1, X); y1 = Math.Max(y1, Y); } }
@@ -65,8 +68,8 @@ function Build-List([string]$From, [string]$Dir, [string]$Colours, [string]$Pref
     $m = [regex]::Match($list, "(?m)^\s*$Prefix$emblem\.dds\s*=\s*\{[^}]*?colors\s*=\s*(\d)"); $n = if ($m.Success) { $m.Groups[1].Value } else { 3 }
     $rows += "  $Mark${emblem}: [$n, $($box -join ', ')$(if ($swap) { ', 1' })]"
     foreach ($id in ($ids -split '\s+' | Where-Object { $_ -and $_ -ne '-' })) {
-      $key, $over = $id.TrimStart('~') -split '\+'; $key, $turn = $key -split '@'; if ($seen[$key]) { throw "$key is listed twice" }; $seen[$key] = 1
-      $map += "${key}: '$(if ($id[0] -eq '~') { '~' })$Mark$emblem$(if ($turn) { "@$turn" })$(if ($over) { "+$Mark$over" })'"
+      $key, $over = $id.TrimStart('~', '*') -split '\+'; $key, $turn = $key -split '@'; $mirror = $key.EndsWith('^'); $key = $key.TrimEnd('^'); if ($seen[$key]) { throw "$key is listed twice" }; $seen[$key] = 1
+      $map += "${key}: '$($id -replace '[^~*].*$')$Mark$emblem$(if ($mirror) { '^' })$(if ($turn) { "@$turn" })$(if ($over) { "+$Mark$over" })'"
     }
   }
   $js = @"
@@ -77,7 +80,7 @@ window.H = window.H || {};
 H.${Name}Emblems = {
 $($rows -join ",`n")
 };
-// Our charge: the emblem. "~" marks a rough match, "@" how many degrees clockwise it must be turned, "+" a second emblem on top
+// Our charge: the emblem. "~" marks a rough match, "@" how many degrees clockwise it must be turned, "+" a second emblem on top, "^" that it is mirrored, "*" that it is better than the one in Patrum Scuta
 H.${Name}Charges = {
   $($map -join ', ')
 };
@@ -89,3 +92,5 @@ H.${Name}Charges = {
 Build-List 'ck3-emblems' (Join-Path $Game 'game\gfx\coat_of_arms') '50_coa_designer_emblems.txt' 'ce_' '' 'ck3-emblems' 'The emblems in Crusader Kings III that the export in js/ck3.js can use. The drawings themselves are in the game.' 'ck3'
 if (Test-Path $Mod) { Build-List 'ck3-emblems-ps' (Join-Path $Mod 'gfx\coat_of_arms') '51_ps_coa_designer_emblems.txt' 'ps_' 'ps_' 'ck3-emblems-ps' 'The emblems in the mod "Patrum Scuta - Emblem overhaul" that the export in js/ck3.js can use. The drawings themselves are in the mod.' 'ck3Ps' }
 else { "Patrum Scuta was not found in $Mod, so js/data/ck3-emblems-ps.js was left as it is. Use -Mod to say where it is." }
+if (Test-Path $Cat) { Build-List 'ck3-emblems-cat' (Join-Path $Cat 'gfx\coat_of_arms') 'cat_coa_designer_emblems.txt' 'cat_' 'cat_' 'ck3-emblems-cat' 'The emblems in the mod "Cat''s Coat of Arms" that the export in js/ck3.js can use. The drawings themselves are in the mod.' 'ck3Cat' }
+else { "Cat's Coat of Arms was not found in $Cat, so js/data/ck3-emblems-cat.js was left as it is. Use -Cat to say where it is." }

@@ -73,6 +73,30 @@ H.render = (function () {
     pts.forEach((p, i) => { const j = (i + 1) % N; r = r.concat(edge(p, pts[j], on(i) ? style : 'straight', unit, on((i + N - 1) % N) ? turn(i) : undefined, on(j) ? turn(j) : undefined)); });
     return 'M' + r.map(p => f(p[0]) + ' ' + f(p[1])).join('L') + 'Z';
   }
+  // A closed outline with the pattern along it, for bordures. r: the points of the outline, clockwise; v = 1 points into the field.
+  // The outline is divided at its corners. Each stretch gets a whole number of periods, and the two edges at a corner meet on the angle bisector, as in fromCorner.
+  function trimmed(r, style, unit) {
+    const pt = PATTERNS[style], amp = unit * 0.22 * pt.amp, n = r.length, sum = [0]; r.forEach((p, i) => { const q = r[(i + 1) % n]; sum.push(sum[i] + Math.hypot(q[0] - p[0], q[1] - p[1])); });
+    const L = sum[n], at = s => { s = ((s % L) + L) % L; let a = 0, b = n; while (b - a > 1) { const m = (a + b) >> 1; if (sum[m] <= s) a = m; else b = m; } const p = r[a], q = r[(a + 1) % n], k = (s - sum[a]) / (sum[a + 1] - sum[a] || 1); return [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k]; };
+    const dir = (a, b) => { const p = at(a), q = at(b); return Math.atan2(q[1] - p[1], q[0] - p[0]); }, turn = s => { const d = dir(s, s + 2) - dir(s - 2, s); return Math.atan2(Math.sin(d), Math.cos(d)); };
+    const bends = r.map((p, i) => ({ s: sum[i], a: turn(sum[i]) })).filter(c => Math.abs(c.a) > 0.5), far = (a, b) => { const d = Math.abs(a - b); return Math.min(d, L - d); };
+    const corners = bends.filter((c, i) => !bends.some((q, j) => far(q.s, c.s) < 3 && (Math.abs(q.a) > Math.abs(c.a) || Math.abs(q.a) === Math.abs(c.a) && j < i))), whole = !corners.length; if (whole) corners.push({ s: 0, a: 0 });
+    // The pattern begins at its lowest point (engrailed: at the tip), so it is the same on both sides of a corner
+    const first = style === 'wavy' || style === 'nebuly' ? pt.pts.length * 0.75 : 0, sh = first / pt.pts.length, wave = pt.pts.slice(first).map(q => [q[0] - sh, q[1]]).concat(pt.pts.slice(0, first).map(q => [q[0] + 1 - sh, q[1]])), v0 = wave[0][1], out = [];
+    const bare = T => T > 1.5 ? 1.5 * amp * T : -Infinity; // in a very narrow point there is no room for the pattern on both sides, so it stops before the tip
+    corners.forEach((c, i) => {
+      const next = corners[(i + 1) % corners.length], end = i + 1 < corners.length ? next.s : next.s + L, len = end - c.s, m = Math.max(1, Math.round(len / (unit * pt.len))), T0 = Math.tan(c.a / 2), T1 = Math.tan(next.a / 2);
+      const put = (s, y) => { const a = Math.max(c.s + 0.01, Math.min(end - 0.02, s - 0.7)), b = Math.min(end - 0.01, Math.max(c.s + 0.02, s + 0.7)), t = dir(a, b), k = Math.max(c.s, Math.min(end - 1e-6, s)), q = at(k), x = s - k; out.push([q[0] + Math.cos(t) * x - Math.sin(t) * y, q[1] + Math.sin(t) * x + Math.cos(t) * y]); };
+      put(c.s + (whole ? 0 : v0 * amp * T0), v0 * amp); if (len < unit * pt.len * 0.5) return;
+      for (let j = 0; j < m; j++) wave.forEach(([x, v], k) => { if (!j && !k) return; const s = (j + x) * len / m, y = v * amp; if (whole || s >= Math.max(y * T0, bare(T0)) && len - s >= Math.max(y * T1, bare(T1))) put(c.s + s, y); });
+    });
+    // In narrow corners the line can cross itself. The small loop is cut off where it crosses
+    const cross = (a, b, c, d) => { const x = b[0] - a[0], y = b[1] - a[1], v = d[0] - c[0], w = d[1] - c[1], det = x * w - y * v; if (Math.abs(det) < 1e-9) return null; const k = ((c[0] - a[0]) * w - (c[1] - a[1]) * v) / det, m = ((c[0] - a[0]) * y - (c[1] - a[1]) * x) / det; return k > 0 && k < 1 && m > 0 && m < 1 ? [a[0] + x * k, a[1] + y * k] : null; };
+    const loop = Math.min(40, out.length >> 2), N0 = out.length; for (let turn = 0; turn < 2; turn++) { // the second time from another starting point, so a loop across the first point is found too
+      for (let i = 0; i + 2 < out.length; i++) for (let j = Math.min(i + loop, out.length - 2); j > i + 1; j--) { const p = cross(out[i], out[i + 1], out[j], out[j + 1]); if (p) { out.splice(i + 1, j - i, p); break; } }
+      out.push(...out.splice(0, N0 >> 1)); }
+    return 'M' + out.map(q => f(q[0]) + ' ' + f(q[1])).join('L') + 'Z';
+  }
   /* ---------- Fills ---------- */
   function painter(design, unit) {
     const id = 'h' + (++uid), pal = H.palettes[design.palette], defs = {};
@@ -172,6 +196,19 @@ H.render = (function () {
         for (let r = -e; (r - e) * b < h + b; r++) for (let i = -e; (i - e) * a < w + a; i++) d += `M${f(i * a)} ${f(r * b - b / 2)}l${f(a / 2)} ${f(b / 2)}l${f(-a / 2)} ${f(b / 2)}l${f(-a / 2)} ${f(-b / 2)}Z`;
         return s + `<path d="${d}" fill="${B}"/>`;
       }
+      // Bells in two rows, drawn like the vair in painter(), but in any two tinctures
+      case 'vairy': {
+        const k = u / 200, e = more * Math.ceil(far / 2 / (40 * k)), n = v => f(v * k); let d = '';
+        for (let r = -2 * e; (r - 2 * e) * 24 * k < h; r++) for (let i = -e; (i - e - 1) * 40 * k < w; i++) d += `M${n(i * 40 - (r % 2 ? 20 : 0))} ${n(r * 24 + 24)}` + [[6, -2, 9, -6, 9, -12], [0, -6, 4, -10, 11, -12], [7, 2, 11, 6, 11, 12], [0, 6, 3, 10, 9, 12]].map(c => 'c' + c.map(n).join(' ')).join('') + 'Z';
+        return s + `<path d="${d}" fill="${B}"/>`;
+      }
+      // Strips in both diagonal directions that pass over and under each other in turn. The first set is drawn whole, and the second in pieces that are hidden at every other crossing
+      case 'fretty': {
+        const q = u / 4.6, b = q * 0.3, m = Math.ceil((w + h) * (0.55 + more) / q), R = (m + 0.5) * q, pen = f(Math.max(0.6, u / 200) * (fr.pen || 1)); let A = '', D = '';
+        const box = (x, y, bw, bh) => `M${f(x)} ${f(y)}h${f(bw)}v${f(bh)}h${f(-bw)}Z`;
+        for (let i = -m; i <= m; i++) { A += box(-R, i * q - b / 2, 2 * R, b); for (let j = -m - 2; j <= m; j++) if ((i + j) % 2) D += box(i * q - b / 2, j * q + b / 2, b, 2 * q - b); }
+        return s + [A, D].map(d => `<path d="${d}" fill="${B}" stroke="${INK}" stroke-width="${pen}" transform="translate(${f(cx)} ${f(cy)}) rotate(45)"/>`).join('');
+      }
     }
     return s;
   }
@@ -183,8 +220,10 @@ H.render = (function () {
   // The pieces along the edge grow inwards, so their outer edge stays put. Everything is measured in fr.u from the edge of the field.
   // rings: [middle, width] of each line. grown: how much further in the piece reaches than at its normal width
   const rings = (id, w) => id === 'orle' ? [[0.0775 + 0.0275 * w, 0.055 * w]] : [[0.059 + 0.011 * w, 0.022 * w], [0.059 + 0.033 * w + 0.018 * Math.max(1, w), 0.022 * w]];
+  const trimUnit = w => Math.max(0.5, Math.min(1, w)) / 8; // the size of the pattern on a bordure
   function grown(coat, id) {
     const o = coat.ords.find(x => x.id === id), w = o && o.w || 1, end = w => { const r = rings(id, w).pop(); return r[0] + r[1] / 2; };
+    if (id === 'bordure' && o && o.line !== 'straight') return 0.1 * (w - 1) + trimUnit(w) * 0.22 * PATTERNS[o.line].amp;
     return w === 1 ? 0 : id === 'bordure' ? 0.1 * (w - 1) : id === 'orle' || id === 'tressure' ? end(w) - end(1) : 0;
   }
 
@@ -404,7 +443,11 @@ H.render = (function () {
       case 'base': return p([[-z, h * 0.78], [X, h * 0.78], [X, Y], [-z, Y]], [0]);
       case 'bordure': {
         const b = u * 0.2 * (o.w || 1); // half of it lies outside the edge
-        const band = `<path d="${rim}" fill="none" stroke="${INK}" stroke-width="${f(b + 2 * sw)}"/><path d="${rim}" fill="none" stroke="${fl}" stroke-width="${f(b)}"/>` +
+        const patterned = () => { // everything outside the patterned line. In a compony bordure the segments reach the tips of the pattern and are cut along the line
+          const deep = b / 2 + u * trimUnit(o.w || 1) * 0.22 * PATTERNS[st].amp, line = trimmed(flat(inward(rim, b / 2, room)), st, u * trimUnit(o.w || 1)), d = `M${f(-far)} ${f(-far)}H${f(2 * far)}V${f(2 * far)}H${f(-far)}Z${line}`, id = o.t2 && P.clip();
+          return `<path fill-rule="evenodd" d="${d}" fill="${fl}"/>` + (o.t2 ? `<clipPath id="${id}"><path clip-rule="evenodd" d="${d}"/></clipPath><path clip-path="url(#${id})" d="${componyPath(rim, deep, u * 0.14)}" fill="${P.fill(o.t2)}"/>` : '') + `<path d="${line}" fill="none" stroke="${INK}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+        };
+        const band = st !== 'straight' ? patterned() : `<path d="${rim}" fill="none" stroke="${INK}" stroke-width="${f(b + 2 * sw)}"/><path d="${rim}" fill="none" stroke="${fl}" stroke-width="${f(b)}"/>` +
           (o.t2 ? `<path d="${componyPath(rim, b / 2, u * 0.14)}" fill="${P.fill(o.t2)}" stroke="${P.fill(o.t2)}" stroke-width="${f(sw * 0.4)}" stroke-linejoin="round"/>` : '');
         if (!fr.ring) return band;
         const id = P.clip(); // above the tails the bordure has an edge of its own, so its outer half must be cut away here
@@ -422,7 +465,8 @@ H.render = (function () {
         return `<g transform="translate(${f(cx - 100 * k)} ${f(cy - 120 * k)}) scale(${k})">` + (o.inner ? `<clipPath id="${id}"><path d="${S.d}"/></clipPath><g clip-path="url(#${id})">${marshal(S, o.inner, P, at, Math.max(1, 0.6 / k))}</g>${rim('none')}` : rim(fl)) + '</g>'; }
       case 'label': { const a = fr.area[0] + fr.area[2] * 0.06, b = fr.area[2] * 0.88, y = fr.labelY, q = u * 0.045, g = u * 0.15, m = u * 0.035;
         let d = `M${f(a)} ${f(y)}H${f(a + b)}V${f(y + q)}`;
-        [a + b * 0.88, a + b * 0.5, a + b * 0.12].forEach(x => { d += `H${f(x + m)}L${f(x + m * 1.6)} ${f(y + g)}H${f(x - m * 1.6)}L${f(x - m)} ${f(y + q)}`; });
+        const n = o.pts || 3, v = Math.min(1, 4.5 / n); // many points are narrower
+        Array.from({ length: n }, (_, i) => a + b * (0.88 - 0.76 * i / (n - 1))).forEach(x => { d += `H${f(x + m * v)}L${f(x + m * 1.6 * v)} ${f(y + g)}H${f(x - m * 1.6 * v)}L${f(x - m * v)} ${f(y + q)}`; });
         return path(d + `H${f(a)}Z`); }
     }
     return '';
@@ -992,5 +1036,31 @@ o => !o.free || !movable(o) ? pickable(P, fr, 'ords.' + coat.ords.indexOf(o), dr
     if (b.every((p, m) => [0, 1].every(q => Math.abs(p[q] - a[m][q]) < 1))) ['dx', 'dy'].forEach((q, n) => { x[q] += (b.length ? b[0][n] : x[q]) > 70 ? -12 : 12; });
     return k;
   }
-  return { svg, chargeIcon, swatch, accentOf, partOf, follows, measure, plan, spots, position, moveTo, shift, touched, arrange, duplicate, remove, layers, moveLayer, hosts, roles, snap, movable, homeX, halfFrame };
+  // The outline of one entry from plan(), measured in its own field: a list of { t: the tincture, r: polygons as lists of points }, drawn in that order. The lilies of the tressure are { t, lily: [x, y, degrees, height] }. A point is inside if it lies in an odd number of the polygons
+  function outline(e) {
+    const P = { fill: t => t }, { fr } = e, out = [], num = s => (s || '').match(/-?[\d.]+/g).map(Number);
+    if (e.kind === 'ord' && ['bordure', 'orle', 'tressure', 'tressureflory'].includes(e.ord.id)) {
+      const o = e.ord, w = o.w || 1, rim = fr.ring || fr.d, room = fr.d === H.shapes.gonfanon.d ? 28 : 0, edge = k => flat(inward(rim, fr.u * k, room)), far = fr.w + fr.h;
+      const compony = () => componyPath(rim, fr.u * 0.1 * w, fr.u * 0.14).split('M').slice(1).map(s => ({ t: o.t2, r: [s.replace('Z', '').split('L').map(p => p.split(' ').map(Number))] }));
+      if (o.id === 'bordure') return [{ t: o.t, r: [[[-far, -far], [far, -far], [far, far], [-far, far]], edge(0.1 * w)] }].concat(o.t2 ? compony() : []);
+      const lilies = o.id === 'tressureflory' ? along(inward(rim, fr.u * 0.09, room), 16).map((a, i) => ({ t: o.t, lily: [a[0], a[1], a[2] + (i % 2 ? 180 : 0), fr.u * 0.16] })) : [];
+      return lilies.concat((lilies.length ? [[0.07, 0.022], [0.11, 0.022]] : rings(o.id, w)).map(([k, b]) => ({ t: o.t, r: [edge(k - b / 2), edge(k + b / 2)] })));
+    }
+    const F = e.field, free = F && F.free, dx = F ? free ? (F.dx || 0) / 200 * fr.w : 0 : e.dx, dy = F ? free ? (F.dy || 0) / 200 * fr.h : 0 : e.dy;
+    let turn = 0, move = [0, 0]; // of the group around the outline
+    [...(F ? division(F, fr, P) : drawOrd(e.ord, fr, P, '')).matchAll(/<(\/?g|path)\b[^>]*>/g)].forEach(([s, tag]) => {
+      const at = k => (s.match(new RegExp(' ' + k + '="([^"]*)"')) || [])[1], by = at('transform') || '', part = k => num((by.match(new RegExp(k + '\\(([^)]*)')) || [])[1] || '0 0');
+      if (tag === '/g') { turn = 0; move = [0, 0]; return; }
+      const a = part('rotate')[0] * Math.PI / 180, m = part('translate'); if (tag === 'g') { turn = a; move = m; return; }
+      const r = [], A = turn + a, M = by ? m : move; let x = 0, y = 0;
+      at('d').replace(/([MLHVlhvZ])([^A-Za-z]*)/g, (all, c, n) => {
+        if (c === 'Z') return; if (c === 'M') r.push([]); const v = num(n), rel = c > 'Z', C = c.toUpperCase();
+        for (let i = 0; i < v.length; i += C === 'H' || C === 'V' ? 1 : 2) { if (C !== 'V') x = v[i] + (rel ? x : 0); if (C !== 'H') y = v[C === 'V' ? i : i + 1] + (rel ? y : 0); r[r.length - 1].push([x, y]); }
+      });
+      out.push({ t: at('fill'), r: r.map(q => q.map(([x, y]) => [x * Math.cos(A) - y * Math.sin(A) + M[0] + dx, x * Math.sin(A) + y * Math.cos(A) + M[1] + dy])) });
+    });
+    return out;
+  }
+
+  return { svg, outline, flat, chargeIcon, swatch, accentOf, partOf, follows, measure, plan, spots, position, moveTo, shift, touched, arrange, duplicate, remove, layers, moveLayer, hosts, roles, snap, movable, homeX, halfFrame };
 })();

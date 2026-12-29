@@ -53,12 +53,12 @@ H.generate = (function () {
     // Field
     if (L.field && base) { coat.field = M.clone(base.coat.field); if (!L.colours) coat.field.t = [F, G]; }
     else if (plan === 'div' || chance(0.07 * (lvl - 1) * (reg.plan && reg.plan.div !== undefined ? reg.plan.div : 1))) {
-      const id = pick(rnd, fit(H.divisions).filter(k => k !== 'plain' && (plan === 'div' || !H.divisions[k].three)), usual('divs')), D = H.divisions[id];
+      const id = pick(rnd, fit(H.divisions).filter(k => k !== 'plain' && (plan === 'div' || !H.divisions[k].three && k !== 'fretty')), usual('divs')), D = H.divisions[id];
       coat.field.div = id; if (D.n) coat.field.n = pick(rnd, [6, 8, 10], n => 11 - n);
       if (plan !== 'div') coat.field.t = [F, onMetal ? (F === 'or' ? 'argent' : 'or') : colour(F)];
       if (D.three) coat.field.t = [F, G, third()];
       if (D.lines && lvl > 1 && chance(0.2)) coat.field.line = pick(rnd, fit(H.lines), usual('lines'));
-      if (!D.n && !D.three && !L.colours && !P.pre && o.region === 'fra' && chance(0.1)) coat.field.t = ['vair', 'gules'];
+      if (!D.n && !D.three && !['vairy', 'fretty'].includes(id) && !L.colours && !P.pre && o.region === 'fra' && chance(0.1)) coat.field.t = ['vair', 'gules'];
     } else if (!P.pre && !L.colours && furs.length && chance(reg.furs.chance)) { const fur = pick(rnd, furs, t => reg.furs[t]); coat.field.t = [fur, 'or']; G = fur === 'kursch' ? metal() : colour(H.tinctures[fur].spot); }
 
     // Ordinaries
@@ -71,7 +71,7 @@ H.generate = (function () {
       }
       if (!P.pre && chance([0, 0.05, 0.16, 0.42][lvl] * (reg.edge === undefined ? 1 : reg.edge))) {
         const id = pick(rnd, fit(H.ordinaries).filter(k => !H.ordinaries[k].central && !['label', 'escutcheon'].includes(k)), usual('ords')), x = M.ord(id, chance(0.6) ? G : third());
-        if (id === 'bordure' && chance(0.25)) { x.t = G; x.t2 = F; } coat.ords.push(x);
+        if (id === 'bordure' && chance(0.25)) { x.t = G; x.t2 = F; } else if (id === 'bordure' && lvl > 1 && chance(0.2)) x.line = pick(rnd, fit(H.lines), usual('lines')); coat.ords.push(x);
       } else if (reg.mount && plan === 'charge' && F !== 'vert' && !L.colours && H.rules.fits(H.ordinaries.base, o.period) && chance(reg.mount)) coat.ords.push(M.ord('base', 'vert'));
     }
 

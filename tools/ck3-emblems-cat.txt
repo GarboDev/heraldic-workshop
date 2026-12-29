@@ -1,0 +1,176 @@
+# Which emblem in the mod "Cat's Coat of Arms" stands in for which of our charges. Read by tools/build-ck3.ps1.
+# Same format as ck3-emblems.txt, but the names are without cat_ and .dds. Only emblems that are at least as close to ours as the game's own are listed;
+# all other charges use the game's emblem from ck3-emblems.txt.
+# "*" before a charge: also closer to ours than the emblem in ck3-emblems-ps.txt, so it is chosen when both mods are used. Without it, Patrum Scuta goes first,
+# unless it has no emblem for the charge or only a rough match where this one is good.
+# "^" after a charge: the emblem is mirrored to face the same way as ours.
+
+lion5_wappen: *lionqueue
+lion3_wappen: lionsalient
+lion15_wappen: *lionnowed
+lion_rampant_holdcrown: *lionholding
+lion19_wappen: lionstatant
+lion7_sitting_wappen: *lionsejant
+lion9_sitting_wappen: *lioncouchant^
+lion13_wappen: *lionengland
+lion_passant_small: lionplong ~liondenmark
+venice_lion3_wappen: *lionwinged ~*lionwingedsej
+lion_head4_wappen: lionhead
+lion_head3_fleur: jessant
+lynx_wappen: ~lynx
+wolf7_wappen: ~*fox
+panther_real1_wappen: *leopardstat
+boar2_wappen: boarramp
+stag3_wappen: hind
+goat: ibex
+goat5_wappen: goatramp ~yale
+goat3_wappen: *goathead
+goat_head2_wappen: ramhead
+deer_stag_head_wappen: staghead
+stag_head2_wappen: stagheadcouped
+sheep_banner_wappen: lamb
+hound_wappen: *greyhound
+hound3_wappen: talbot
+dog_head2_wappen: *doghead
+horse_head4_wappen: horsehead
+pegasus2_horse_wappen: pegasuspass ~pegasus
+unicorn_head1_wappen: *unicornhead
+weasel02: ~*otter
+beaver1_wappen: beaver
+badger: ~badger
+squirrel_wappen: *squirrel
+rabbit_wappen: rabbit
+monkey_wappen: ~*monkey
+
+eagle13_wappen: eagle17+eagle_boned_wappen
+eagle_crown: eaglepolandc eaglec
+eagle21: ~*eaglespread
+germany_eagle: ~*eagleslim
+eagle19_wappen: *eaglewide
+eagle_german2: ~*eagletirol
+eagle_romania: ~*eaglezurich
+eagle_aachen: ~*eagleswept
+eagle11_wappen: *eaglestat ~*eaglejohn
+eagle10_wappen: *eaglerisingj
+mexico_eagle1_wappen: *eaglerising ~*eaglechild
+eagle22_bonfire: ~*eagledemi
+double_headed_eagle7: eagle2 eagle2_k
+eagle_east01: *eagle2berry
+russia_eagle2: *eagle2rays
+eagle_head2_wappen: eaglehead eagleheadc eagleheadt
+eagle_assembly_leg_claw: *eagleleg
+griffin_head1_wappen: griffinhead
+cock_head1_wappen: *cockhead
+dragon_head: *dragonhead
+crow_raven3_wappen: raven
+crow_raven10_wappen: *ravenring
+crow_raven2_wappen: *chough
+crane_wappen: heron ~stork ~crane
+ostrich1: *ostrich
+duck_wappen: ~*goose
+pelican_louisiana_wappen: *pelican
+pigeon5_wappen: dove
+parrot_wappen: poppinjay
+
+long_fish_wappen: lucy ~eel
+fish_carp_wappen: ~chabot
+kola_guoldat_fish: ~*whale
+hippocampus_seahorse2: *seahorse
+crocodile_wappen: *crocodile
+scorpion_wappen: scorpion
+griffon9_wappen: griffinp
+hydra1: *hydra
+cockatrice_wappen: cockatrice cockatricesej
+phoenix1_wappen: phoenix
+perenyi_bird_man: ~harpy
+centaurus_completed: ~centaur
+mermaid4_wappen: mermaid
+
+arm2_holding1: *armembowed@90
+arm_holding1: *armarmour@90
+gauntlets_vane: gauntlet
+man_head10: ~*savagehead
+angel_belarus: ~*cherub
+wing_vol9_wappen: *wing
+feather: *feathers
+ostrich_feather: feather
+bathory_teeth_wappan: ~*wolfteeth
+
+flower2_wappen: *roseslip ~*gillyflower
+flower3_wappen: ~*columbine
+cinquefoil_flower3: *cinquefoil *cinquefoil_s
+cinquefoil_flower2: *quatrefoil
+clover_shamrock_club3: *clover
+flower_chaplet: *chaplet
+tree01: *oak
+tree8: *pine
+acorn3: acorn
+card_spade: lindenleaf
+leaf_wappen: *vineleaf
+laurel_wappen: *laurel
+grain_wheat_wappen: wheatear
+genista_flower: *broom
+fruit_wappen: pear
+turnip_wappen: turnip
+scot_flower_thistle2_wappen: *thistle
+
+dagger_wappen: *dagger
+saber03: *scimitar ~*seax
+sword_saber_wappen: ~*falchion
+halberd: *halberd
+axe1: *axedouble
+axe2: *axe_k
+lance: *lance
+spear_wappen: *spear
+warhammer2: *martel
+trident2!: *trident
+cannon3: *cannon
+castle8: castle
+castle_door: ~gate
+bridge1: ~bridge
+house_frontenhausen: *house
+lemvig_castle2: ~church
+pavilion_tent: *pavilion
+windmill2: *windmill
+crown_pearl: *crownpearl
+crown5: ~*crownlow
+crown02_munster: crownantique crownrays ~crownvallary
+crown1_wappen: crownroyal
+ship6_wappen: *ship_s
+horse_stirrup_wappen: stirrup
+clarinet_wappen: trumpet
+book4: *book
+grail04: *chalice
+galicia_grail2: cupcovered
+fleur_scepter_wappen: *scepter
+basel_stad_wappen: baselstaff
+hourglass: *hourglass
+sindal_sickle2: *scythe
+scissors2_wappen: shears
+plow2_wappen: *plow
+velsk_oak_barrel: barrel
+ladder: ladder
+firewood_wappen: ~*firebrand
+
+star_wave!: *estoilewavy
+star_bold: *mullet8
+card_diamond_star: *mullet4
+china_sun: *sun_s
+crescent_02: *crescent
+moon: *increscent
+cloud_hand: *cloud
+water_drop: *goutte
+air_circle: *ringroundel
+shield_portugal: *quina
+
+two_barred_cross: *crosslorraine_b
+cross_aragon: crosspatteefitchy
+cross_tau02: crosstau
+cross_alcantara: crosscalatrava_s
+cross_bolnisi: ~crossswallow
+celtic_cross: *crossceltic
+
+# Used by the export itself: the crescent on the eagle above
+eagle_boned_wappen: -
+waves_one: -
+ordinary_saltire_6: -
