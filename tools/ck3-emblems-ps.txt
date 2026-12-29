@@ -64,8 +64,8 @@ bestiary_lynx: ~lynx
 bestiary_cat: ~cat
 bestiary_panther: panther panthermodern panthersteyr pantherlandhaus
 small_charge_marten: ~otter
-eagle: eagle eagle17+special_eagle_crescent eagle19 eagle21 eagle13 eagle14 eagle23 eagle_k ~eaglespread ~eagleslim ~eaglewide ~eagletirol ~eaglezurich ~eagleswept ~eaglefleur ~eagledemi
-eagle_cr: eaglepolandc eaglec
+eagle: eagle eagle17+special_eagle_crescent eagle19 eagle21 eagle13 eagle14 eagle23 eagle_k ~eaglespread ~eagleslim ~eaglewide ~eagletirol ~eaglezurich ~eagleswept ~eaglefleur ~eagledemi eaglereich eagleklee+special_eagle_crescent ~eaglekrain+special_eagle_crescent ~eaglestaufen
+eagle_cr: eaglepolandc eaglec eaglesilesia+special_eagle_crescent
 eagle_double: eagle2 eagleimperial eagle2_k eagle2rays eagle2berry ~eagle3
 eagle_rising: eaglerising eaglerisingj ~eaglestat ~eaglejohn ~eaglechild
 bestiary_harpy: frauenadler
@@ -265,6 +265,12 @@ ord_bend_undy: -
 ord_bend_engrailed: -
 ord_bend_dancetty: -
 ord_bordure_vair: -
+ord_fess_checky_of_3_variant: -
+ord_bend_compony: -
+ord_bend_checky_of_3: -
+ord_chevron_checky: -
+ord_cross_checky: -
+ord_saltire_checky: -
 special_fur_fess_ermine: -
 special_fur_fess_vair: -
 special_fur_bars_two_ermine: -

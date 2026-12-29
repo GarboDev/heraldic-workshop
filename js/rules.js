@@ -23,8 +23,8 @@ H.rules = (function () {
   function under(ch, coat, host) {
     if (host && !host.keep) return { t: [host.t], name: T('figuren ', 'the ') + chName(host) };
     const main = M.centralOrd(coat), chief = coat.ords.find(o => o.id === 'chief');
-    if (ch.place === 'ord' && main) return { t: [main.t], name: T('', 'the ') + ordName(main) };
-    if (ch.place === 'chief' && chief) return { t: [chief.t], name: T('skjoldhovedet', 'the chief') };
+    if (ch.place === 'ord' && main) return { t: [main.t].concat(main.t2 || []), name: T('', 'the ') + ordName(main) };
+    if (ch.place === 'chief' && chief) return { t: [chief.t].concat(chief.t2 || []), name: T('skjoldhovedet', 'the chief') };
     return { t: fieldT(coat), name: FIELD() };
   }
 
@@ -37,7 +37,7 @@ H.rules = (function () {
     coatsOf(d).forEach(({ key, c }) => {
       put(tr(H.divisions[c.field.div].da), H.divisions[c.field.div], 'div', key);
       if (H.divisions[c.field.div].lines) put(T('Delelinjen', 'The line') + ' "' + tr(H.lines[c.field.line].da) + '"', H.lines[c.field.line], 'fline', key);
-      c.ords.forEach((o, i) => { put(cap(ordName(o)), H.ordinaries[o.id], 'ord', key, i); if (H.ordinaries[o.id].lines) put(T('Delelinjen', 'The line') + ' "' + tr(H.lines[o.line].da) + '"', H.lines[o.line], 'oline', key, i); });
+      c.ords.forEach((o, i) => { put(cap(ordName(o)), H.ordinaries[o.id], 'ord', key, i); if (H.ordinaries[o.id].lines) put(T('Delelinjen', 'The line') + ' "' + tr(H.lines[o.line].da) + '"', H.lines[o.line], 'oline', key, i); if (M.cot(o)) put(T('Ledsagende lister', 'Cotising'), H.cotises[o.cot.style], 'cot', key, i); });
       c.charges.forEach((x, i) => { if (x.id !== 'custom') put(cap(chName(x)), H.charges[x.id], 'charge', key, i); });
       const seen = new Set();
       const tin = (t, set) => { if (!H.isFree(t) && !seen.has(t) && (!pre || H.tin(t).kind === 'fur')) { seen.add(t); r.push({ name: T('Tinkturen ', 'The tincture ') + H.tn(t), from: H.tin(t).from, to: 9999, part: 'tinct', key, t }); } };
@@ -52,12 +52,12 @@ H.rules = (function () {
     return key.includes('/') ? `${T('Hjerteskjoldet', 'Inescutcheon')}${side && ', ' + side}: ` : side && cap(side) + ': ';
   }
   // The colours of an ordinary. A shield with its own arms has no colour of its own.
-  const ordTints = o => o.inner ? [] : o.t2 ? [o.t, o.t2] : [o.t];
+  const ordTints = o => o.inner ? [] : [o.t].concat(o.t2 || [], M.cot(o) ? o.cot.t : []);
   function fits(def, period) { const p = H.periods[period]; return def.from < p.end && (def.to || 9999) > p.start; }
 
   // Replaces a tincture everywhere in a coat of arms
   function retint(c, from, to) {
-    const r = v => v === from ? to : v; c.field.t = c.field.t.map(r); c.ords.forEach(o => { o.t = r(o.t); o.t2 = r(o.t2); });
+    const r = v => v === from ? to : v; c.field.t = c.field.t.map(r); c.ords.forEach(o => M.tintOrd(o, r));
     c.charges.forEach(q => { q.t = r(q.t); q.accent = r(q.accent); Object.keys(q.parts || {}).forEach(k => { q.parts[k] = r(q.parts[k]); }); });
   }
   function change(d, fn) { const n = M.clone(d); fn(n); return n; }
@@ -101,8 +101,12 @@ H.rules = (function () {
       if (c.field.div === 'fretty' && ft[0] !== ft[1]) verdict('fret', clash(ft[1], [ft[0]]), ft[1], [ft[0]], T('gitterværket', 'fretwork'), FIELD(), false, (n, t) => { n.field.t[1] = t; });
       c.ords.forEach((o, i) => {
         if (o.inner) return; // complete arms are exempt from the rule of tincture, as with quartering
-        if (o.t2) { if (o.t === o.t2) add('ord-same', 3, name + T('Borten er ensfarvet', 'The bordure is a single colour'), T('De to tinkturer i borten er ens.', 'The two tinctures in the bordure are the same.'), () => [recolour(T('Skift den ene til', 'Change one of them to'), (n, t) => { M.at(n, key).ords[i].t2 = t; }, o.t)]); return; }
-        verdict('ord', clash(o.t, ft), o.t, ft, ordName(o), FIELD(), H.ordinaries[o.id].lax, (n, t) => { n.ords[i].t = t; });
+        if (o.t2) {
+          const edge = o.id === 'bordure', gone = !edge && ft.length === 1 && [o.t2, o.t].find(t => t === ft[0]);
+          if (o.t === o.t2) add('ord-same', 3, name + (edge ? T('Borten er ensfarvet', 'The bordure is a single colour') : T('Mønstret kan ikke ses', 'The pattern cannot be seen')), edge ? T('De to tinkturer i borten er ens.', 'The two tinctures in the bordure are the same.') : T('De to tinkturer er ens.', 'The two tinctures are the same.') + ` (${cap(ordName(o))})`, () => [recolour(T('Skift den ene til', 'Change one of them to'), (n, t) => { M.at(n, key).ords[i].t2 = t; }, o.t)]);
+          else if (gone) add('ord-vanish', 2, name + cap(ordName(o)) + T(': en del forsvinder', ': part of it disappears'), cap(H.tn(gone)) + T(' er også feltets farve, så stykkerne ser ud som huller.', ' is also the colour of the field, so the pieces look like gaps.'), () => [recolour(T('Skift den ene til', 'Change one of them to'), (n, t) => { M.at(n, key).ords[i][gone === o.t2 ? 't2' : 't'] = t; }, gone)], T('Samme farve som feltet', 'Same colour as the field'));
+        } else verdict('ord', clash(o.t, ft), o.t, ft, ordName(o), FIELD(), H.ordinaries[o.id].lax, (n, t) => { n.ords[i].t = t; });
+        if (M.cot(o)) verdict('cot', clash(o.cot.t, ft), o.cot.t, ft, T('ledsagende lister', 'cotising'), FIELD(), false, (n, t) => { n.ords[i].cot.t = t; });
       });
       const on = H.render.hosts(d, key), role = H.render.roles(d, key); // crowns and weapons in the paws belong to the animal and are exempt from the rule of tincture
       c.charges.forEach((x, i) => {
@@ -148,10 +152,11 @@ H.rules = (function () {
     if (x.part === 'div') return { label: T('Brug ensfarvet felt', 'Use a plain field'), design: change(d, n => { M.at(n, x.key).field.div = 'plain'; }) };
     if (x.part === 'fline') return { label: T('Brug lige linje', 'Use a straight line'), design: change(d, n => { M.at(n, x.key).field.line = 'straight'; }) };
     if (x.part === 'oline') return { label: T('Brug lige linje', 'Use a straight line'), design: change(d, n => { M.at(n, x.key).ords[x.i].line = 'straight'; }) };
+    if (x.part === 'cot') return { label: T('Fjern listerne', 'Remove the cotises'), design: change(d, n => { delete M.at(n, x.key).ords[x.i].cot; }) };
     if (x.part === 'ord') return { label: T('Fjern', 'Remove'), design: change(d, n => { M.at(n, x.key).ords.splice(x.i, 1); }) };
     if (x.part === 'charge') return { label: T('Fjern', 'Remove'), design: change(d, n => { H.render.remove(n, x.key, [x.i]); }) };
     if (x.part === 'tinct') {
-      const put = (n, t) => { const c = M.at(n, x.key), r = v => v === x.t ? t : v; c.field.t = c.field.t.map(r); c.ords.forEach(o => { o.t = r(o.t); o.t2 = r(o.t2); }); c.charges.forEach(q => { q.t = r(q.t); }); };
+      const put = (n, t) => { const c = M.at(n, x.key), r = v => v === x.t ? t : v; c.field.t = c.field.t.map(r); c.ords.forEach(o => M.tintOrd(o, r)); c.charges.forEach(q => { q.t = r(q.t); }); };
       const b = bestTincture(d, put, x.t); return b ? { label: T('Skift til ', 'Change to ') + H.tn(b.t), design: b.n } : null;
     }
     return null;

@@ -55,7 +55,7 @@ H.family = (function () {
       return from.coat.charges.every((x, i) => boxes(from, i).every(b => Math.max(-b[0], b[2]) < 80));
     }
     function retint(c, map) {
-      const r = t => map[t] || t; c.field.t = c.field.t.map(r); c.ords.forEach(o => { o.t = r(o.t); o.t2 = r(o.t2); });
+      const r = t => map[t] || t; c.field.t = c.field.t.map(r); c.ords.forEach(o => M.tintOrd(o, r));
       c.charges.forEach(x => { x.t = r(x.t); x.accent = r(x.accent); Object.keys(x.parts || {}).forEach(k => { x.parts[k] = r(x.parts[k]); }); });
     }
 
@@ -93,7 +93,7 @@ H.family = (function () {
       fieldColour(d, c) { const old = c.field.t[0], t = alike(old, [...tints(c), ...c.field.t]); if (!t) return null; c.field.t[0] = t; return T(`Samme motiv, men feltet er skiftet fra ${H.tn(old)} til ${H.tn(t)}.`, `The same design, but the field has changed from ${H.tn(old)} to ${H.tn(t)}.`); },
       figureColour(d, c) {
         const old = any([...new Set(tints(c))]), t = old && alike(old, [...tints(c), ...R.fieldT(c)]); if (!t) return null;
-        c.ords.concat(c.charges).forEach(x => { if (x.t === old) x.t = t; }); return T(`Samme motiv, men ${H.tn(old)} er skiftet til ${H.tn(t)}.`, `The same design, but ${H.tn(old)} has changed to ${H.tn(t)}.`);
+        c.ords.concat(c.charges).forEach(x => { if (x.t === old) x.t = t; if (x.t2 === old) x.t2 = t; if (x.cot && x.cot.t === old) x.cot.t = t; }); return T(`Samme motiv, men ${H.tn(old)} er skiftet til ${H.tn(t)}.`, `The same design, but ${H.tn(old)} has changed to ${H.tn(t)}.`);
       },
       invert(d, c) { const a = c.field.t[0], b = tints(c)[0]; if (!b || a === b || c.field.div !== 'plain') return null; retint(c, { [a]: b, [b]: a }); return T(`Farverne er byttet om, så ${H.tn(a)} og ${H.tn(b)} har skiftet plads.`, `The colours are reversed, so ${H.tn(a)} and ${H.tn(b)} have changed places.`); },
       parted(d, c) {
@@ -120,7 +120,7 @@ H.family = (function () {
       otherOrd(d, c) {
         const main = M.centralOrd(c), x = lone(c); if (!main || c.charges.length > 1 || c.charges.length && !x) return null;
         const id = any(ok(H.ordinaries, base.shape === 'crossflag' ? ['cross', 'fess', 'saltire'] : ['fess', 'chevron', 'bend', 'pale', 'cross', 'saltire']).filter(k => k !== main.id), 'ords'); if (!id) return null;
-        const old = ordName(main); main.id = id; main.n = Math.min(main.n, H.ordinaries[id].max); main.dx = main.dy = 0; main.free = false; if (x) room(id, x); return T(`Familiens farver, men med ${ordName(main)} i stedet for ${old}.`, `The family colours, but with a ${ordName(main)} instead of a ${old}.`);
+        const old = ordName(main); main.id = id; if (!H.ordinaries[id].cotised) delete main.cot; if (!H.ordinaries[id].two) { main.t2 = null; delete main.pat; } main.n = Math.min(main.n, H.ordinaries[id].max); main.dx = main.dy = 0; main.free = false; if (x) room(id, x); return T(`Familiens farver, men med ${ordName(main)} i stedet for ${old}.`, `The family colours, but with a ${ordName(main)} instead of a ${old}.`);
       },
       crest(d) {
         if (shape.cat !== 'shield' || P.start < 1250) return null; const n = M.crestFor(d, rnd), old = d.crest; if (old && old.id === n.id) return null;

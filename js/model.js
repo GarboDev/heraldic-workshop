@@ -10,6 +10,8 @@ H.model = (function () {
 
   // Charges that have been retired are replaced by the closest match when old designs are opened
   const OLD = { lion7: 'lionplain', lionp_s: 'lionplong', lionaxe: 'lion', lioncrowned: 'lion', liongelre: 'lion', warhammer: 'mace', crosscalatrava: 'crossflory', crossmaltese: 'crosspattee' };
+  // Charges whose earlier drawing had a detail colour. In old designs it still goes to the claws and tongue
+  const HAD_DETAIL = ['leopard'];
   const PLACES = ['field', 'ord', 'chief', 'over', 'mark'];
   const ARRS = ['auto', 'row', 'col', 'bend', 'bends', 'chevron', 'cross', 'saltire', 'circle', 'orle', 'orleout', 'semy'];
 
@@ -28,7 +30,7 @@ H.model = (function () {
   // Only parts the charge actually has, and only chosen colours. A single detail colour from older designs is spread over the parts.
   function normParts(x) {
     const D = H.charges[x.id], src = x.parts && typeof x.parts === 'object' ? x.parts : {}, r = {}; if (!D) return r;
-    const old = !('parts' in x) && D.inA.length && tinct(x.accent);
+    const old = !('parts' in x) && (D.inA.length || HAD_DETAIL.includes(x.id)) && tinct(x.accent);
     H.partKeys.forEach(k => { const t = D.parts[k] && (tinct(src[k]) || old && H.render.follows(D, k) && old); if (t) r[k] = t; });
     return r;
   }
@@ -91,9 +93,11 @@ H.model = (function () {
       field: { div, line: pick(f.line, H.lines, 'straight'), t: [tinct(t[0], 'azure'), tinct(t[1], 'or'), ...(H.divisions[div].three ? [tinct(t[2], 'argent')] : [])],
         n: Math.round(nr ? num(f.n, nr[0], nr[1], nr[2]) : 6), ...(f.free === true || fx || fy ? { free: f.free === true, dx: fx, dy: fy } : {}) }, // only when the division is or has been movable
       ords: (Array.isArray(c.ords) ? c.ords : []).filter(o => o && pick(o.id, H.ordinaries)).slice(0, 4).map(o => { const at = place(o, S), inner = deep && normInner(o); return {
-        id: o.id, t: tinct(o.t, 'or'), t2: tinct(o.t2, null), line: pick(o.line, H.lines, 'straight'),
+        id: o.id, t: tinct(o.t, 'or'), t2: H.ordinaries[o.id].two ? tinct(o.t2, null) : null, line: pick(o.line, H.lines, 'straight'),
         n: Math.round(num(o.n, 1, H.ordinaries[o.id].max, 1)), dx: at.dx, dy: at.dy, w: num(o.w, 0.4, 2, 1), free: at.free, // w: width relative to the normal width
         ...(o.id === 'label' && Math.round(num(o.pts, 2, 7, 3)) !== 3 ? { pts: Math.round(num(o.pts, 2, 7, 3)) } : {}), // pts: the points of a label, only when not the usual three
+        ...(H.ordinaries[o.id].cotised && o.cot && pick(o.cot.style, H.cotises) ? { cot: { style: o.cot.style, t: tinct(o.cot.t, 'or') } } : {}), // cot: the cotises, only when chosen
+        ...(patOf(o) && patOf(o) !== 'compony' ? { pat: patOf(o) } : {}), // pat: the pattern in t and t2, only when it is not compony
         ...(inner ? { inner } : {}), ...(Number.isFinite(o.z) ? { z: Math.round(num(o.z, 0, 99, 0)) } : {}) }; }), // z: layer, only when chosen
       charges: (Array.isArray(c.charges) ? c.charges : []).map(x => x && pick(x.id, OLD) ? Object.assign({}, x, { id: OLD[x.id] }) : x).filter(x => x && (x.id === 'custom' || pick(x.id, H.charges))).slice(0, 6).map(x => {
         const r = { id: x.id, t: tinct(x.t, 'or'), accent: H.charges[x.id] && H.charges[x.id].details ? tinct(x.accent, 'auto') : 'auto', parts: normParts(x), n: Math.round(num(x.n, 1, 12, 1)),
@@ -142,8 +146,14 @@ H.model = (function () {
     };
   }
 
+  // The cotises of an ordinary, or null. Several narrow ordinaries have no room for them, so there they are kept but not shown
+  const cot = o => H.ordinaries[o.id].cotised && o.n === 1 && o.cot || null;
+  // The pattern of an ordinary in two tinctures, or null
+  function patOf(o) { return !o.t2 || !H.ordinaries[o.id].two ? null : o.id !== 'bordure' && typeof o.pat === 'string' && Object.keys(H.patterns).includes(o.pat) ? o.pat : 'compony'; }
+  // Changes every tincture of an ordinary with the function r
+  function tintOrd(o, r) { o.t = r(o.t); o.t2 = r(o.t2); if (o.cot) o.cot.t = r(o.cot.t); }
   const centralOrd = c => c.ords.find(o => H.ordinaries[o.id].central);
-  return { clone, coat, ord, charge, design, normalize, history, centralOrd, holder, at, keys, fields, slots, fieldNos, single, plain, crestOf, crestFor, JOINS, PLACES, ARRS };
+  return { clone, coat, ord, charge, design, normalize, history, centralOrd, cot, patOf, tintOrd, holder, at, keys, fields, slots, fieldNos, single, plain, crestOf, crestFor, JOINS, PLACES, ARRS };
 })();
 
 // Sanitises imported SVG: only simple drawing elements and harmless attributes get through.

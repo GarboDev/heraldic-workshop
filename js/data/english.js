@@ -191,6 +191,7 @@ fisken|the fish
 barn|child
 sejr|victory
 horn, man og klove|horn, mane and hooves
+horn og klove|horns and hooves
 bånd|band
 økse og remme|axe and straps
 I feltet|On the field
@@ -218,6 +219,8 @@ Form|Shape
 Inddeling|Division
 Farver|Colours
 Heroldsbilleder|Ordinaries
+Stykket|Compony
+Dobbelt stykket|Counter-compony
 Figurer|Charges
 ældste søn|eldest son
 anden søn|second son
@@ -276,6 +279,13 @@ herredømme|dominion
 stræben|aspiration
 skarpsyn|keen sight
 slagkraft|striking power
+skakternet halvmåne over brystet|chequered crescent on the breast
+halvmåne og kors over brystet|crescent and cross on the breast
+hat og dragt|hat and clothes
+ærme|sleeve
+hænder og ring|hands and ring
+fjer og snore|plumes and strings
+besætning|trimmings
 magt|power
 kejsermagt|imperial power
 jagtens adel|the nobility of the hunt
@@ -680,6 +690,50 @@ ark||The chest of the Israelites with the tablets of the law. After a German Bib
 crossrecercely||The ends are rolled up into spirals. Common in French arms, for example those of the Aubusson family. After the Fenwick Roll, an English roll of arms.
 mullet16||Known from the lords of Baux in Provence. Drawn for the program.
 shieldplain||A plain shield used as a charge, often several together. Drawn for the program.
+eaglereich|eagle displayed, Hohenstaufen style|The eagle of the German king as it looked in the 13th century. Modern drawing after old models.
+eagleklee|eagle with trefoiled wing-bars|Trefoiled bars on the wings are typical of German eagles, for example in Brandenburg and Tyrol. Modern drawing after old models.
+eaglekrain|eagle with a chequered crescent on the breast|After the arms of the Duchy of Carniola. The crown is not included.
+eaglesilesia|crowned eagle with crescent and cross on the breast|The dukes of Silesia bore a black eagle on gold with a crescent and a cross. The drawing follows the arms of Czech Silesia.
+eaglestaufen|eagle displayed, Sicilian style|After the eagle of the Hohenstaufen in Sicily, a kingdom they gained in 1194.
+bearpaw||The counts of Hoya bore two bear's paws. After a Baltic calendar of arms.
+donkeyhead||The Zeppelin family bears an ass's head. After an English banner.
+goatdemi||The front half of a goat. After a German armorial of the high nobility.
+bullhorns||The horns with a piece of the forehead. After an armorial from the Arlberg.
+antlers||The Kaltental, Mirbach and Dassel families bore antlers. After a German armorial.
+antlerssaltire||Known from the Dohna family. After the Donaueschingen Armorial from the 15th century.
+antlerring|stag's attire bent into a ring|After the arms of the Summerau family in the Zurich Roll of Arms, painted around 1340.
+swanhead||Head and neck. After the Zurich Roll of Arms, painted around 1340.
+ravenhead||Raven's heads are known from the Hoheneck family among others. The neck ends in tufts. Modern drawing.
+wingedleg||A bird's leg that turns into a wing. Drawn by Otto Hupp after the armorials from the Arlberg.
+salmon||The counts of Salm bore two salmon, as canting arms. After the Zurich Roll of Arms, painted around 1340.
+barbel||A freshwater fish with barbels at the mouth. The counts of Bar and Montbéliard bore two barbels. Modern drawing.
+lady||Figure of a woman without feet. After an armorial from the Arlberg.
+ladyhead||The Abbey of Kempten bore a woman's head. The drawing is after an English banner.
+hatman|bearded man's head with a hat|Resembles the bearded head in the arms of the town of Heidenheim. After an armorial from the Arlberg.
+foot||The Barfuss family bore three feet, as canting arms ("barefoot"). The drawing is after an English armorial of the Tudor period.
+legarmour||A bent leg in armour with a spur. After a reference work by A. C. Fox-Davies from 1904.
+armring||The hand holds a ring with a stone. After the Beyeren Armorial from around 1400.
+armblessing||Known from the Bishopric of Seckau. After Valvasor's armorial from the 17th century.
+armsring||The Oertzen family bears two arms holding a ring. The drawing is after an English armorial.
+lindenthree||Three linden leaves on joined stalks. After the arms of the von Linden family in Siebmacher's armorial of 1605.
+vine||A stock with leaves and no grapes. After the stall plate of a German knight of the Order of the Garter.
+nesselblatt3|nesselblatt with three nails (nettle leaf)|The sign of the House of Schauenburg, used in Holstein and Pinneberg. After the Bellenville Armorial from the late 14th century.
+wolftrap|fer-de-loup (wolf-iron)|One half of a wolf trap. Known from Swabian families such as Stadion and Stain. After an armorial from the Arlberg.
+crampon|crampon (Wolfsangel)|A hook for catching wolves, borne by the Galen family and several German towns. The sign was misused by Nazi units in the 20th century. After the Gelre Armorial from the 14th century.
+kettlehook||A hook for hanging the pot over the fire. The Kettler family, later dukes of Courland, bore a red kettle-hook. After a Baltic armorial.
+anille|anille with scrolled arms|The iron that carries the upper millstone. Known from the Hatzfeldt and Plessen families. After an armorial from the Arlberg.
+plowshare||The cutting iron of the plough. Seen in the arms of many German families. After the Neustift Armorial.
+coulter||The knife that cuts the soil in front of the ploughshare. After the arms of the Bissing family in Siebmacher's armorial of 1605.
+pruningknife||A curved knife for vines. The Dietrichstein family bears two pruning-knives. After Valvasor's armorial from the 17th century.
+cleaver||A broad knife for meat. After an armorial from southern Germany.
+tongs||The smith's tool, common in the arms of guilds and burghers. After a tinsmith in the house books of the Nuremberg foundations.
+candlestick||A stand for a single candle. After John Bossewell's English textbook of 1572.
+tankard||A tankard with a lid and a handle. Modern drawing.
+hat|hat with strings|Resembles the hat in the arms of the Windic March. After an armorial from the Arlberg.
+mitre||The headdress of bishops and abbots, seen in the arms of Ellwangen among others. After an English armorial.
+toweropen||After the arms of the von Niederthor family in the Scheibler Armorial, a German book from the 15th century.
+stone||Used in canting arms. After the arms of the Pedrosa family in the Portuguese Livro do Armeiro-Mor of 1509.
+pentagramknot|interlaced pentagram|A five-pointed star made of an interlaced band. After the arms of the Degelin von Wangen family in Siebmacher's armorial of 1605.
 columbine||After a banner of the Care family.
 holly||Used especially in Scotland, by the Irvine family among others.
 laurel||The victor's wreath of antiquity; mostly in later arms.
@@ -965,6 +1019,7 @@ Gwynedd (Wales)|Gwynedd (Wales)|The house of Llywelyn the Great. The lions chang
 William Marshal|William Marshal|The knight who ended as regent of England, died 1219.
 Warenne|Warenne|The earls of Surrey. One of the oldest coats of arms in England, from the middle of the 12th century.
 Hastings|Hastings|The family's maunch, drawn in the clean shape of the 13th century.
+Stewart|Stewart|The stewards of Scotland, who became the royal house in 1371. The chequy fess is found on some of the oldest surviving Scottish armorial seals.
 Douglas|Douglas|The heart recalls that of Robert the Bruce, which James Douglas carried towards the Holy Land in 1330.
 Campbell|Campbell|Scottish clan. The field is divided into eight triangles.
 Richard III's vildsvin|Richard III's boar|The king's personal badge, worn by his men. It is a badge without a shield.
@@ -988,6 +1043,7 @@ Boulogne|Boulogne|Three red roundels on gold, borne by the counts on the English
 Valois|Valois|The fleurs-de-lis of France with a red bordure for Charles of Valois, a younger son of the king. His son became king in 1328.
 Châtillon|Châtillon|One of the great families of Champagne. The pallets are of vair.
 Montpensier|Montpensier|The fleurs-de-lis of France with an engrailed red bordure. The same arms were borne by John, Duke of Berry, a brother of Charles V.
+Champagne|Champagne|The counts of Champagne. The potent cotises follow the bend on both sides and are still the emblem of the region.
 Moÿ|Moÿ|A family from Picardy. The strips of the fretwork pass over and under each other in turn.
 Donzy|Donzy|Three gold pine cones. Hervé of Donzy became count of Nevers by marriage around 1200.
 Thouars|Thouars|Viscounts in Poitou. Blue fleurs-de-lis on gold, the reverse of the king's colours, with a red canton.
@@ -1011,6 +1067,7 @@ Pommern|Pomerania|The griffin of the dukes, known from around 1200.
 Schlesien|Silesia|The black eagle of the Silesian dukes with a silver crescent and cross, known from the 1220s.
 Steiermark|Styria|The fire-breathing panther, known from seals from the 1160s.
 Württemberg|Württemberg|Three antlers, known from the 13th century.
+Mark|Mark|The county in Westphalia. The chequy fess recurs in the arms of many towns in the area, such as Hamm.
 Mainz|Mainz|The wheel of the archbishopric.
 Bern|Bern|The canting arms of the city. The bear walks up the bend.
 Zürich|Zurich|The city's shield divided per bend, known from the 14th century.

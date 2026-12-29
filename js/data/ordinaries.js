@@ -1,4 +1,4 @@
-// Divisions, lines of partition and ordinaries. The geometry is in render.js.
+// Divisions, lines of partition, ordinaries and cotises. The geometry is in render.js.
 window.H = window.H || {};
 
 H.lines = {
@@ -43,20 +43,33 @@ H.divisions = {
   fretty:   { da: 'Gitterværk', bda: 'Gitterværk', en: 'Fretty', two: true, from: 1200, weight: 0.3 } // the first tincture is the field and the second the interlaced strips
 };
 
+// Narrow strips along both sides of a single ordinary marked `cotised`. The years are estimates
+H.cotises = {
+  plain:  { da: 'glatte', en: 'plain', from: 1180 },
+  potent: { da: 'krykkeformede', en: 'potent-counter-potent', from: 1180 }
+};
+
+// Patterns in two tinctures on an ordinary marked `two`. rows: how many rows of pieces. A bordure can only be compony
+H.patterns = {
+  compony: { da: 'stykket', das: 'stykkede', en: 'compony', name: 'Stykket', rows: 1, from: 1200 },
+  counter: { da: 'dobbelt stykket', das: 'dobbelt stykkede', en: 'counter-compony', name: 'Dobbelt stykket', rows: 2, from: 1200 },
+  chequy:  { da: 'skakternet', das: 'skakternede', en: 'chequy', name: 'Skakternet', rows: 3, from: 1150 }
+};
+
 // central: runs through the centre of the field and divides the space. margin: lies along the edge.
 // lax: the rule of tincture is traditionally applied less strictly (chief, bordure, label etc.)
 H.ordinaries = {
-  fess:    { central: true, da: ['en', 'bjælke', 'bjælker'], en: ['fess', 'bars'], lines: true, max: 4, from: 500, weight: 6 },
-  pale:    { central: true, da: ['en', 'pæl', 'pæle'], en: ['pale', 'pallets'], lines: true, max: 4, from: 1100, weight: 0.5 },
-  bend:    { central: true, da: ['en', 'skråbjælke', 'skråbjælker'], en: ['bend', 'bendlets'], lines: true, max: 4, from: 1130, weight: 5 },
-  bends:   { central: true, da: ['en', 'venstre skråbjælke', 'venstre skråbjælker'], en: ['bend sinister', 'bendlets sinister'], lines: true, max: 4, from: 1130, weight: 1 },
-  chevron: { central: true, da: ['en', 'sparre', 'sparrer'], en: ['chevron', 'chevronels'], lines: true, max: 3, from: 1130, weight: 5 },
-  cross:   { central: true, da: ['et', 'gennemgående kors', 'kors'], en: ['cross', 'crosses'], lines: true, max: 1, from: 500, weight: 5 },
-  saltire: { central: true, da: ['et', 'andreaskors', 'andreaskors'], en: ['saltire', 'saltires'], lines: true, max: 1, from: 1150, weight: 2.5 },
+  fess:    { central: true, cotised: true, two: true, da: ['en', 'bjælke', 'bjælker'], en: ['fess', 'bars'], lines: true, max: 4, from: 500, weight: 6 },
+  pale:    { central: true, cotised: true, two: true, da: ['en', 'pæl', 'pæle'], en: ['pale', 'pallets'], lines: true, max: 4, from: 1100, weight: 0.5 },
+  bend:    { central: true, cotised: true, two: true, da: ['en', 'skråbjælke', 'skråbjælker'], en: ['bend', 'bendlets'], lines: true, max: 4, from: 1130, weight: 5 },
+  bends:   { central: true, cotised: true, two: true, da: ['en', 'venstre skråbjælke', 'venstre skråbjælker'], en: ['bend sinister', 'bendlets sinister'], lines: true, max: 4, from: 1130, weight: 1 },
+  chevron: { central: true, cotised: true, two: true, da: ['en', 'sparre', 'sparrer'], en: ['chevron', 'chevronels'], lines: true, max: 3, from: 1130, weight: 5 },
+  cross:   { central: true, two: true, da: ['et', 'gennemgående kors', 'kors'], en: ['cross', 'crosses'], lines: true, max: 1, from: 500, weight: 5 },
+  saltire: { central: true, two: true, da: ['et', 'andreaskors', 'andreaskors'], en: ['saltire', 'saltires'], lines: true, max: 1, from: 1150, weight: 2.5 },
   pall:    { central: true, da: ['et', 'gaffelkors', 'gaffelkors'], en: ['pall', 'palls'], lines: true, max: 1, from: 1250, weight: 0.6 },
   pile:    { central: true, da: ['en', 'nedadvendt spids', 'spidser'], en: ['pile', 'piles'], lines: true, max: 1, from: 1200, weight: 0.8 },
 
-  chief:   { lax: true, da: ['et', 'skjoldhoved', 'skjoldhoveder'], en: ['chief', 'chiefs'], lines: true, max: 1, from: 1130, weight: 4 },
+  chief:   { lax: true, da: ['et', 'skjoldhoved', 'skjoldhoveder'], en: ['chief', 'chiefs'], two: true, lines: true, max: 1, from: 1130, weight: 4 },
   base:    { lax: true, da: ['en', 'skjoldfod', 'skjoldfødder'], en: ['base', 'bases'], lines: true, max: 1, from: 1300, weight: 0.7 },
   bordure: { lax: true, da: ['en', 'bort', 'borter'], en: ['bordure', 'bordures'], two: true, lines: true, max: 1, from: 1180, weight: 2.5 },
   orle:    { da: ['en', 'indre bort', 'indre borter'], en: ['orle', 'orles'], max: 1, from: 1180, weight: 0.8 },

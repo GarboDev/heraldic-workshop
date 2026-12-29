@@ -217,6 +217,28 @@ H.render = (function () {
   const thick = (fr, n) => fr.u * (n === 1 ? 0.24 : n === 2 ? 0.13 : 0.095);
   function bandSet(n, th) { const r = []; for (let i = 0; i < n; i++) r.push((i - (n - 1) / 2) * th * 1.9); return r; }
 
+  // The cotises of an ordinary: the gap to it and their own width. They stay clear of a patterned edge. reach: how far out they go from the edge of the ordinary
+  function cotSize(o, fr) {
+    const C = H.model.cot(o); if (!C) return null; const P = H.ordinaries[o.id].lines && PATTERNS[o.line], out = P ? fr.u / 8 * 0.22 * P.amp : 0, potent = C.style === 'potent';
+    const gap = out + fr.u * (potent ? 0.026 : 0.04), w = fr.u * (potent ? 0.135 : 0.045); return { gap, w, reach: gap + w };
+  }
+  const reach = (o, fr) => { const s = cotSize(o, fr); return s ? s.reach : 0; };
+  const SLOPE = 0.88; // of a chevron
+  // One cotise of the width W along the x axis, from -R to R, with its middle at the height q0. bent: it follows a chevron with its point at 0,0 instead.
+  // Potent-counter-potent: a thin line along each edge, with crutches that reach in from the two lines in turn
+  function cotise(style, W, q0, R, bent) {
+    const a = bent ? Math.atan(SLOPE) : 0, c = Math.cos(a), d = Math.sin(a), at = (s, q) => { q += q0; if (!bent) return [s, -q]; const k = Math.abs(s) - q0 * SLOPE; return [Math.sign(s) * (k * c + q * d), k * d - q * c]; }, tip = q => [0, -(q + q0) / c];
+    const strip = (q1, q2, feet) => { // from left to right along q1, and back along q2 with the crutches
+      const r = [at(-R, q1), ...(bent ? [tip(q1)] : []), at(R, q1), at(R, q2)]; let turned = !bent;
+      feet.forEach(s => { if (!turned && s < 0) { r.push(tip(q2)); turned = true; } foot(s, q2).forEach(p => r.push(at(...p))); }); if (!turned) r.push(tip(q2)); r.push(at(-R, q2)); return toPath(r);
+    };
+    const H2 = W / 2, th = W * 0.15, gap = W * 0.11, step = W * 0.485, inner = H2 - W * 0.1; // th: the thickness of a crutch, step: from one to the next on the other side
+    const foot = (s, q) => { const g = Math.sign(q), near = -g * (inner - gap - th), far = -g * (inner - gap), b = W * 0.3; return [[s + th / 2, q], [s + th / 2, near], [s + b, near], [s + b, far], [s - b, far], [s - b, near], [s - th / 2, near], [s - th / 2, q]]; };
+    if (style !== 'potent') return strip(H2, -H2, []);
+    const places = first => { const r = []; for (let s = first; s < R - W; s += 2 * step) r.push(s); return r.reverse().concat(r.map(s => -s).reverse().filter(s => s)); };
+    return bent ? strip(H2, inner, places(W * 0.55 + step)) + strip(-H2, -inner, places(W * 0.55)) : strip(H2, inner, places(0)) + strip(-H2, -inner, places(step));
+  }
+
   // The pieces along the edge grow inwards, so their outer edge stays put. Everything is measured in fr.u from the edge of the field.
   // rings: [middle, width] of each line. grown: how much further in the piece reaches than at its normal width
   const rings = (id, w) => id === 'orle' ? [[0.0775 + 0.0275 * w, 0.055 * w]] : [[0.059 + 0.011 * w, 0.022 * w], [0.059 + 0.033 * w + 0.018 * Math.max(1, w), 0.022 * w]];
@@ -416,30 +438,57 @@ H.render = (function () {
   function drawOrd(o, fr, P, at) {
     if (P.log) return logOrd(o, fr, P, at);
     const { w, h, cy, u } = fr, cx = hoisted(o, fr) ? fr.crossX : fr.cx, t = thick(fr, o.n) * (o.w || 1), fl = P.fill(o.t), sw = f(Math.max(0.6, u / 200) * (fr.pen || 1)), z = w + h, // far outside, so moved pieces still reach the edge
-      X = w + z, Y = h + z, far = w + h, unit = o.id === 'chevron' && o.n > 2 ? u / 15 : o.n > 1 ? u / 11 : u / 8; // three chevrons are close together and get a finer pattern
+      cs = cotSize(o, fr), X = w + z, Y = h + z, far = w + h, unit = o.id === 'chevron' && o.n > 2 ? u / 15 : o.n > 1 ? u / 11 : u / 8; // three chevrons are close together and get a finer pattern
     const st = H.ordinaries[o.id].lines ? o.line : 'straight';
     const path = (d, x) => `<path d="${d}" fill="${fl}" stroke="${INK}" stroke-width="${sw}" stroke-linejoin="round"${x || ''}/>`;
-    const p = (pts, only) => path(poly(pts, st, unit, only));
+    // An ordinary in two tinctures: the pieces of the second one lie on the first, and the line is drawn last. pieces(over): their outline, where over is how far they must reach outside a patterned edge
+    const rows = o.id === 'bordure' ? 0 : (H.patterns[H.model.patOf(o)] || { rows: 0 }).rows, over = st === 'straight' ? 0 : unit * 0.3 * PATTERNS[st].amp, long = th => rows === 1 ? th * (o.n > 1 ? 1.4 : 0.75) : th / rows; // long: the length of a piece
+    const p = (pts, only, pieces) => {
+      const d = poly(pts, st, unit, only); if (!rows || !pieces) return path(d);
+      const id = over && P.clip && P.clip();
+      return path(d) + (id ? `<clipPath id="${id}"><path d="${d}"/></clipPath>` : '') + `<path d="${pieces()}" fill="${P.fill(o.t2)}"${id ? ` clip-path="url(#${id})"` : ''}/><path d="${d}" fill="none" stroke="${INK}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+    };
+    const box = (x0, y0, x1, y1) => `M${f(x0)} ${f(y0)}H${f(x1)}V${f(y1)}H${f(x0)}Z`;
+    // Pieces along a band. s0: where the first piece begins, [lo, hi]: how far the band runs, q0: its first edge, up: it runs downwards instead of to the right, odd: the first piece has the second tincture, high: it also goes on upwards
+    const band = (s0, lo, hi, q0, th, L, up, odd, high) => { let d = ''; const above = !high ? 0 : rows === 1 ? 1 : 2 * Math.ceil(z * rows / th / 2);
+      for (let i = Math.floor((lo - s0) / L); s0 + i * L < hi; i++) for (let r = rows > 1 ? -above : 0; r < rows; r++) if ((i + r + (odd ? 1 : 0)) % 2) { const a = s0 + i * L, b = q0 + r * th / rows - (r ? 0 : rows === 1 && above ? z : over), c = q0 + (r + 1) * th / rows + (r === rows - 1 ? over : 0); d += up ? box(b, a, c, a + L) : box(a, b, a + L, c); }
+      return d; };
+    const along2 = o.free ? [-z, z + Math.max(w, h)] : [-over, Math.max(w, h) + over], level = (y, th) => () => band(0, ...along2, y, th, w / Math.max(1, Math.round(w / long(th))));
+    // The pieces of a cross with the arms 2k wide: the middle first, and the pattern goes on from there along each arm
+    const crossed = (x, y, k) => () => { const c = 2 * k / rows, L = long(2 * k), out = (r, far) => r === (far ? rows - 1 : 0) ? over : 0; let d = '';
+      for (let r = 0; r < rows; r++) for (let q = 0; q < rows; q++) if ((r + q) % 2) d += box(x - k + q * c, y - k + r * c, x - k + (q + 1) * c, y - k + (r + 1) * c);
+      for (let i = 0; i * L < (o.free ? 2 : 1) * far; i++) for (let r = 0; r < rows; r++) { const a = k + i * L, b = a + L, q0 = -k + r * c - out(r), q1 = -k + (r + 1) * c + out(r, true);
+        if ((r + rows + i) % 2) d += box(x + a, y + q0, x + b, y + q1) + box(x + q0, y + a, x + q1, y + b); if ((r + 1 + i) % 2) d += box(x - b, y + q0, x - a, y + q1) + box(x + q0, y - b, x + q1, y - a); }
+      return d; };
+    // The pieces of a chevron with its outer point at a and the height v. They follow the right limb, are cut at the middle and mirrored to the left
+    const bent = (a, v) => () => { const A = Math.atan(SLOPE), c = Math.cos(A), n = Math.sin(A), T = v * c, L = long(T), s0 = -T / 2 * SLOPE,
+        len = i => rows > 1 ? i < rows ? T / rows * SLOPE : L : i ? L : -s0 * 2 + L * 0.3; // the first joints meet the middle where the rows do, so only whole pieces stand at the point
+      let d = '';
+      const at = (s, q) => [s * c + q * n, a + v / 2 + s * n - q * c], cut = pts => pts.flatMap((p, i) => { const q = pts[(i + 1) % pts.length], r = p[0] >= 0 ? [p] : []; if (p[0] >= 0 !== q[0] >= 0) r.push([0, p[1] + (q[1] - p[1]) * p[0] / (p[0] - q[0])]); return r; });
+      for (let i = 0, s = s0; s < far; i++) { const e = s + len(i); for (let r = 0; r < rows; r++) if ((i + r) % 2) { const q0 = T / 2 - r * T / rows + (r ? 0 : over), q1 = T / 2 - (r + 1) * T / rows - (r === rows - 1 ? over : 0), g = cut([at(s, q0), at(e, q0), at(e, q1), at(s, q1)]); if (g.length > 2) [1, -1].forEach(m => { d += toPath(g.map(p => [cx + m * p[0], p[1]])); }); } s = e; }
+      return d || 'M0 0Z'; };
+    // The two cotises of an ordinary with its middle at x, y. half: from there to its edge, turn: its direction in degrees
+    const cots = (x, y, half, turn, bent) => !cs ? '' : `<g transform="translate(${f(x)} ${f(y)}) rotate(${turn})">` + [1, -1].map(s => `<path d="${cotise(o.cot.style, cs.w, s * (half + cs.gap + cs.w / 2), far, bent)}" fill="${P.fill(o.cot.t)}" stroke="${INK}" stroke-width="${sw}" stroke-linejoin="round"/>`).join('') + '</g>';
     const room = fr.d === H.shapes.gonfanon.d ? 28 : 0, rim = fr.ring || fr.d; // rim: the outline that bordures follow
     const ring = (k, width, col) => { const d = inward(rim, u * k, room); return `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${f(width + 2 * sw)}"/><path d="${d}" fill="none" stroke="${col}" stroke-width="${f(width)}"/>`; }; // k: the distance from the edge
     switch (o.id) {
       // A single embattled or raguly fess is only patterned along the top, as is customary.
-      case 'fess': return bandSet(o.n, t).map(y => p([[-z, cy + y - t / 2], [X, cy + y - t / 2], [X, cy + y + t / 2], [-z, cy + y + t / 2]], st === 'embattled' ? [0] : [0, 2])).join('');
-      case 'pale': return bandSet(o.n, t).map(x => p([[cx + x - t / 2, -z], [cx + x + t / 2, -z], [cx + x + t / 2, Y], [cx + x - t / 2, Y]], [1, 3])).join('');
+      case 'fess': return cots(cx, cy, t / 2, 0) + bandSet(o.n, t).map(y => p([[-z, cy + y - t / 2], [X, cy + y - t / 2], [X, cy + y + t / 2], [-z, cy + y + t / 2]], st === 'embattled' ? [0] : [0, 2], level(cy + y - t / 2, t))).join('');
+      case 'pale': return cots(cx, cy, t / 2, 90) + bandSet(o.n, t).map(x => p([[cx + x - t / 2, -z], [cx + x + t / 2, -z], [cx + x + t / 2, Y], [cx + x - t / 2, Y]], [1, 3], () => band(0, ...along2, cx + x - t / 2, t, long(t), true))).join('');
       case 'bend': case 'bends': {
-        const sg = o.id === 'bend' ? 1 : -1;
-        return bandSet(o.n, t).map(q => `<g transform="translate(${f(cx)} ${f(cy)}) rotate(${sg * 46})">${p([[-far, q - t / 2], [far, q - t / 2], [far, q + t / 2], [-far, q + t / 2]], [0, 2])}</g>`).join('');
+        const sg = o.id === 'bend' ? 1 : -1, a = 46 * Math.PI / 180, start = Math.min((sg > 0 ? cx : w - cx) / Math.cos(a), cy / Math.sin(a)), R = o.free ? far : Math.hypot(w, h); // start: from the middle to where the bend enters the shield at the top
+        return cots(cx, cy, t / 2, sg * 46) + bandSet(o.n, t).map(q => `<g transform="translate(${f(cx)} ${f(cy)}) rotate(${sg * 46})">${p([[-far, q - t / 2], [far, q - t / 2], [far, q + t / 2], [-far, q + t / 2]], [0, 2], () => band(-sg * start, -R, R, q - t / 2, t, long(t), false, sg < 0))}</g>`).join('');
       }
-      case 'chevron': return bandSet(o.n, t * (st !== 'straight' && o.n > 2 ? 1.15 : 1.05)).map(q => { const a = cy - u * 0.24 + q, v = t * 1.3, m = 0.88 * far;
-        return p([[cx - far, a + m], [cx, a], [cx + far, a + m], [cx + far, a + m + v], [cx, a + v], [cx - far, a + m + v]], [0, 1, 3, 4]); }).join('');
+      case 'chevron': return cots(cx, cy - u * 0.24 + t * 0.65, t * 0.65 * Math.cos(Math.atan(SLOPE)), 0, true) + bandSet(o.n, t * (st !== 'straight' && o.n > 2 ? 1.15 : 1.05)).map(q => { const a = cy - u * 0.24 + q, v = t * 1.3, m = SLOPE * far;
+        return p([[cx - far, a + m], [cx, a], [cx + far, a + m], [cx + far, a + m + v], [cx, a + v], [cx - far, a + m + v]], [0, 1, 3, 4], bent(a, v)); }).join('');
       case 'cross': { const k = t * 0.46;
-        return p([[cx - k, -z], [cx + k, -z], [cx + k, cy - k], [X, cy - k], [X, cy + k], [cx + k, cy + k], [cx + k, Y], [cx - k, Y], [cx - k, cy + k], [-z, cy + k], [-z, cy - k], [cx - k, cy - k]], [1, 2, 4, 5, 7, 8, 10, 11]); }
+        return p([[cx - k, -z], [cx + k, -z], [cx + k, cy - k], [X, cy - k], [X, cy + k], [cx + k, cy + k], [cx + k, Y], [cx - k, Y], [cx - k, cy + k], [-z, cy + k], [-z, cy - k], [cx - k, cy - k]], [1, 2, 4, 5, 7, 8, 10, 11], crossed(cx, cy, k)); }
       case 'saltire': { const k = t * 0.42;
-        return `<g transform="translate(${f(cx)} ${f(cy)}) rotate(46)">` + p([[-k, -far], [k, -far], [k, -k], [far, -k], [far, k], [k, k], [k, far], [-k, far], [-k, k], [-far, k], [-far, -k], [-k, -k]], [1, 2, 4, 5, 7, 8, 10, 11]) + '</g>'; }
+        return `<g transform="translate(${f(cx)} ${f(cy)}) rotate(46)">` + p([[-k, -far], [k, -far], [k, -k], [far, -k], [far, k], [k, k], [k, far], [-k, far], [-k, k], [-far, k], [-far, -k], [-k, -k]], [1, 2, 4, 5, 7, 8, 10, 11], crossed(0, 0, k)) + '</g>'; }
       case 'pall': { const k = t * 0.45, q = k * 1.414, m = far;
         return p([[cx, cy - q], [cx + m, cy - q - m], [cx + m, cy + q - m], [cx + k, cy + q - k], [cx + k, Y], [cx - k, Y], [cx - k, cy + q - k], [cx - m, cy + q - m], [cx - m, cy - q - m]], [0, 2, 3, 5, 6, 8]); }
       case 'pile': return p([[cx - w * 0.9, -2 - h * 1.68], [cx + w * 0.9, -2 - h * 1.68], [cx, h * 0.84]], [1, 2]);
-      case 'chief': return p([[-z, -z], [X, -z], [X, h * 0.28], [-z, h * 0.28]], [2]);
+      case 'chief': return p([[-z, -z], [X, -z], [X, h * 0.28], [-z, h * 0.28]], [2], () => band(0, ...along2, 0, h * 0.28, w / Math.max(1, Math.round(w / long(h * 0.28))), false, false, o.free));
       case 'base': return p([[-z, h * 0.78], [X, h * 0.78], [X, Y], [-z, Y]], [0]);
       case 'bordure': {
         const b = u * 0.2 * (o.w || 1); // half of it lies outside the edge
@@ -548,14 +597,14 @@ H.render = (function () {
   const nearest = pts => { let m = Infinity; pts.forEach((p, i) => { for (let j = 0; j < i; j++) m = Math.min(m, Math.hypot(p[0] - pts[j][0], p[1] - pts[j][1])); }); return m; };
   // The distance from x, y to the central ordinary; negative on the ordinary itself
   function fromOrd(o, fr, x, y) {
-    const { u, w, h } = fr, move = o.free ? 1 / 200 : 0, X = x - fr.cx - (o.dx || 0) * move * w, Y = y - fr.cy - (o.dy || 0) * move * h, A = Math.abs(X), t = thick(fr, o.n) * (o.w || 1), T = t * (1 + (o.n - 1) * 1.9) / 2, a = 46 * Math.PI / 180;
+    const { u, w, h } = fr, move = o.free ? 1 / 200 : 0, X = x - fr.cx - (o.dx || 0) * move * w, Y = y - fr.cy - (o.dy || 0) * move * h, A = Math.abs(X), t = thick(fr, o.n) * (o.w || 1), T = t * (1 + (o.n - 1) * 1.9) / 2, more = reach(o, fr), a = 46 * Math.PI / 180;
     const down = Math.abs(Y * Math.cos(a) - X * Math.sin(a)), up = Math.abs(Y * Math.cos(a) + X * Math.sin(a));
     switch (o.id) {
-      case 'fess': return Math.abs(Y) - T;
-      case 'pale': return A - T;
-      case 'bend': return down - T;
-      case 'bends': return up - T;
-      case 'chevron': { const v = t * 1.3; return (Math.abs(Y + u * 0.24 - 0.88 * A - v / 2) - v / 2 - (o.n - 1) * t) / 1.33; }
+      case 'fess': return Math.abs(Y) - T - more;
+      case 'pale': return A - T - more;
+      case 'bend': return down - T - more;
+      case 'bends': return up - T - more;
+      case 'chevron': { const v = t * 1.3; return (Math.abs(Y + u * 0.24 - 0.88 * A - v / 2) - v / 2 - (o.n - 1) * t) / 1.33 - more; }
       case 'cross': return Math.min(A, Math.abs(Y)) - t * 0.46;
       case 'saltire': return Math.min(down, up) - t * 0.42;
       case 'pall': return Math.min(Y > 0 ? A : Infinity, Math.abs(Y + A) / Math.SQRT2) - t * 0.45;
@@ -623,15 +672,20 @@ H.render = (function () {
   }
   const SHAPED = ['chevron', 'cross', 'saltire', 'circle'], EDGE = ['orle', 'orleout'];
   // Positions in the field around a central ordinary: [fields], [order of distribution]
+  // When cotises take nearly all the room, the charges become small instead of vanishing
   function around(o, fr) {
-    const [x, y, w, h] = fr.area, { cx, cy, u } = fr, t = thick(fr, o.n) * (o.w || 1), T = (o.n === 1 ? t : t * (1 + (o.n - 1) * 1.9)) / 2 + u * 0.025, b = y + h, r = x + w;
+    const a = zones(o, fr); if (a && reach(o, fr)) a.z.forEach(z => { z[2] = Math.max(z[2], fr.u * 0.05); z[3] = Math.max(z[3], fr.u * 0.05); }); return a;
+  }
+  function zones(o, fr) {
+    const [x, y, w, h] = fr.area, { cx, cy, u } = fr, t = thick(fr, o.n) * (o.w || 1), T = (o.n === 1 ? t : t * (1 + (o.n - 1) * 1.9)) / 2 + u * 0.025 + reach(o, fr), out = reach(o, fr), b = y + h, r = x + w;
     const L = cx - T - x, R = r - cx - T, U = cy - T - y, D = b - cy - T;
     switch (o.id) {
       case 'fess': return { z: [[x, y, w, U], [x + w * 0.12, cy + T, w * 0.76, D]], n: [0, 1, 0, 1, 0, 1] };
       case 'pale': return { z: [[x, y, L, h * 0.9], [cx + T, y, R, h * 0.9]], n: [0, 1] };
-      case 'bend': return { z: [[cx + w * 0.08, y, r - cx - w * 0.08, h * 0.42], [x + w * 0.06, cy + h * 0.1, w * 0.4, h * 0.4]], n: [0, 1] };
-      case 'bends': return { z: [[x, y, w * 0.42, h * 0.42], [cx + w * 0.04, cy + h * 0.1, w * 0.4, h * 0.4]], n: [0, 1] };
-      case 'chevron': return { z: [[x, y, w * 0.33, h * 0.32], [r - w * 0.33, y, w * 0.33, h * 0.32], [cx - w * 0.2, cy + t * 0.75, w * 0.4, b - cy - t * 0.75]], n: [0, 1, 2], one: 2 };
+      // out: cotises push the charges into the corners
+      case 'bend': return { z: [[cx + w * 0.08 + out * 1.1, y, r - cx - w * 0.08 - out * 1.1, h * 0.42 - out * 0.8], [x + w * 0.06, cy + h * 0.1 + out, w * 0.4 - out * 1.1, h * 0.4 - out]], n: [0, 1] };
+      case 'bends': return { z: [[x, y, w * 0.42 - out * 1.1, h * 0.42 - out * 0.8], [cx + w * 0.04 + out * 1.1, cy + h * 0.1 + out, w * 0.4 - out * 1.1, h * 0.4 - out]], n: [0, 1] };
+      case 'chevron': return { z: [[x, y, w * 0.33 - out * 0.6, h * 0.32 - out * 0.6], [r - w * 0.33 + out * 0.6, y, w * 0.33 - out * 0.6, h * 0.32 - out * 0.6], [cx - w * 0.2, cy + t * 0.75 + out * 1.33, w * 0.4, b - cy - t * 0.75 - out * 1.33]], n: [0, 1, 2], one: 2 };
       case 'cross': { const q = T * 0.95; return { z: [[x, y, cx - q - x, cy - q - y], [cx + q, y, r - cx - q, cy - q - y], [x + (fr.taper ? w * 0.08 : 0), cy + q, cx - q - x - (fr.taper ? w * 0.08 : 0), (b - cy - q) * (fr.taper ? 0.8 : 1)], [cx + q, cy + q, r - cx - q - (fr.taper ? w * 0.08 : 0), (b - cy - q) * (fr.taper ? 0.8 : 1)]], n: [0, 1, 2, 3] }; }
       case 'saltire': return { z: [[cx - w * 0.17, y, w * 0.34, h * 0.28], [x, cy - h * 0.14, w * 0.27, h * 0.28], [r - w * 0.27, cy - h * 0.14, w * 0.27, h * 0.28], [cx - w * 0.17, b - h * 0.28, w * 0.34, h * 0.28]], n: [0, 1, 2, 3] };
       case 'pall': return { z: [[cx - w * 0.2, y, w * 0.4, h * 0.3], [x, cy, w * 0.34, h * 0.36], [r - w * 0.34, cy, w * 0.34, h * 0.36]], n: [0, 1, 2] };
@@ -961,7 +1015,7 @@ o => !o.free || !movable(o) ? pickable(P, fr, 'ords.' + coat.ords.indexOf(o), dr
   function related(design, key) {
     const hold = H.model.holder(design, key), coat = H.model.at(design, key), cs = coat.charges;
     if (cs.length < 2 || !cs.some(c => c.place === 'over' || c.z !== null || c.dx || c.dy || c.pos.length)) return cs.map(() => ({ host: -1, role: null }));
-    const id = JSON.stringify([design.shape, !!hold.quarter, hold.join, key, !!coat.tight, coat.ords.map(o => [o.id, o.n, o.w, o.free]), cs.map(c => [c.id, c.n, c.place, c.arr, c.scale, c.dx, c.dy, c.pos, c.z])]);
+    const id = JSON.stringify([design.shape, !!hold.quarter, hold.join, key, !!coat.tight, coat.ords.map(o => [o.id, o.n, o.w, o.free, H.model.cot(o) && [o.cot.style, o.line]]), cs.map(c => [c.id, c.n, c.place, c.arr, c.scale, c.dx, c.dy, c.pos, c.z])]);
     if (!known.has(id)) {
       const homes = measure(design), at = cs.map((c, i) => spots(design, key, i, homes)), order = layers(coat), r = cs.map(() => ({ host: -1, role: null }));
       order.forEach((i, k) => { for (let m = k - 1; m >= 0 && r[i].host < 0; m--) { const j = order[m], role = roleOf(cs[i], cs[j], at[i], at[j]); if (role) { r[i] = { host: j, role }; continue; }
@@ -1051,7 +1105,7 @@ o => !o.free || !movable(o) ? pickable(P, fr, 'ords.' + coat.ords.indexOf(o), dr
     [...(F ? division(F, fr, P) : drawOrd(e.ord, fr, P, '')).matchAll(/<(\/?g|path)\b[^>]*>/g)].forEach(([s, tag]) => {
       const at = k => (s.match(new RegExp(' ' + k + '="([^"]*)"')) || [])[1], by = at('transform') || '', part = k => num((by.match(new RegExp(k + '\\(([^)]*)')) || [])[1] || '0 0');
       if (tag === '/g') { turn = 0; move = [0, 0]; return; }
-      const a = part('rotate')[0] * Math.PI / 180, m = part('translate'); if (tag === 'g') { turn = a; move = m; return; }
+      const a = part('rotate')[0] * Math.PI / 180, m = part('translate'); if (tag === 'g') { turn = a; move = m; return; } if (at('fill') === 'none') return; // the line around an ordinary in two tinctures
       const r = [], A = turn + a, M = by ? m : move; let x = 0, y = 0;
       at('d').replace(/([MLHVlhvZ])([^A-Za-z]*)/g, (all, c, n) => {
         if (c === 'Z') return; if (c === 'M') r.push([]); const v = num(n), rel = c > 'Z', C = c.toUpperCase();
@@ -1062,5 +1116,5 @@ o => !o.free || !movable(o) ? pickable(P, fr, 'ords.' + coat.ords.indexOf(o), dr
     return out;
   }
 
-  return { svg, outline, flat, chargeIcon, swatch, accentOf, partOf, follows, measure, plan, spots, position, moveTo, shift, touched, arrange, duplicate, remove, layers, moveLayer, hosts, roles, snap, movable, homeX, halfFrame };
+  return { svg, outline, flat, chargeIcon, swatch, accentOf, partOf, follows, measure, plan, cotSize, spots, position, moveTo, shift, touched, arrange, duplicate, remove, layers, moveLayer, hosts, roles, snap, movable, homeX, halfFrame };
 })();

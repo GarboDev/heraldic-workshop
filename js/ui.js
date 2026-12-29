@@ -67,6 +67,11 @@
   // "@" in a path is the arms being edited (the main arms, the second when quartered, or one in the inescutcheon)
   function setPath(d, path, v) { const k = path.split('.'), last = k.pop(), own = k[0] === '@' && k.shift() ? M.at(d, part()) : d; let o = own; k.forEach(x => { o = o[x]; });
     if (last === 'arr') { R.arrange(d, part(), +k[1], v); return; }
+    if (last === 'pat') { // the second tincture is a metal against a colour and the other way round, and not that of the field
+      if (v === 'none') o.t2 = null; else if (!o.t2) { const f = own.field.t, first = xs => xs.find(t => !f.includes(t) && t !== o.t) || xs.find(t => t !== o.t); o.t2 = H.tin(o.t).kind === 'metal' ? first(['gules', 'azure', 'sable']) : first(['argent', 'or']); }
+      if (v === 'none' || v === 'compony') delete o.pat; else o.pat = v; return;
+    }
+    if (last === 'cot') { if (v === 'none') delete o.cot; else o.cot = { style: v, t: o.cot ? o.cot.t : o.t }; return; }
     if (last === 'div') { const t = o.t; if (!H.divisions[v].three) t.length = 2; else if (!t[2]) t[2] = ['argent', 'or', 'gules', 'azure'].find(x => !t.includes(x)); } // the third tincture only exists when the field has three parts
     if (k[k.length - 1] !== 'parts') { o[last] = v; return; }
     const ch = own.charges[+k[1]], D = H.charges[ch.id], ks = last === '*' ? Object.keys(D.parts).filter(q => q !== 'eye' && q !== 'teeth') : [last];
@@ -182,8 +187,8 @@
     const list = (kind, html) => `<div${c[kind].length > 1 ? ' class="sorts"' : ''}>${html}</div>`;
     const ords = () => R.layers(c, 'ords').reverse().map(i => { const o = c.ords[i], O = H.ordinaries[o.id], p = `@.ords.${i}.`;
       return item(i, mini(x => x.ords.push(Object.assign({}, o, { inner: null, free: false }))), cap(o.pts ? T('turnerkrave', 'label') : H.noun(O, 1)), o.n > 1 ? '× ' + o.n : '', () => `<div class="bar"><button class="small" data-act="delord" data-i="${i}">${T('Fjern', 'Remove')}</button></div>${o.inner ? '' : swatches(T('Tinktur', 'Tincture'), p + 't', o.t)}` +
-        (O.two ? `<div class="row"><span></span><label><input type="checkbox" data-act="compony" data-i="${i}"${o.t2 ? ' checked' : ''}> ${T('Stykket i to tinkturer', 'Compony in two tinctures')}</label></div>` + (o.t2 ? swatches(T('Anden tinktur', 'Second tincture'), p + 't2', o.t2) : '') : '') +
-        (O.lines ? row(T('Kant', 'Edge'), p + 'line', select(p + 'line', H.lines, o.line, lineLabel)) : '') + (O.max > 1 ? range(T('Antal', 'Number'), p + 'n', o.n, 1, O.max, 1) : '') + (o.id === 'label' ? range(T('Flige', 'Points'), p + 'pts', o.pts || 3, 2, 7, 1) : '') + (O.central && o.id !== 'pile' || ['bordure', 'orle', 'tressure'].includes(o.id) ? range(T('Tykkelse', 'Thickness'), p + 'w', o.w || 1, 0.4, 2, 0.05) : o.id === 'escutcheon' ? range(T('Størrelse', 'Size'), p + 'w', o.w || 1, 0.4, 2, 0.05) : '') + (R.movable(o) ? freeRows(o, i, p, 200, O.central || o.id === 'escutcheon') : '') + shieldRows(o, i), c.ords.length > 1); }).join('');
+        (O.two ? row(T('Mønster', 'Pattern'), p + 'pat', select(p + 'pat', Object.assign({ none: { name: 'Ensfarvet' } }, o.id === 'bordure' ? { compony: H.patterns.compony } : H.patterns), M.patOf(o) || 'none', x => tr(x.name))) + (o.t2 ? swatches(T('Anden tinktur', 'Second tincture'), p + 't2', o.t2) : '') : '') +
+        (O.lines ? row(T('Kant', 'Edge'), p + 'line', select(p + 'line', H.lines, o.line, lineLabel)) : '') + (O.max > 1 ? range(T('Antal', 'Number'), p + 'n', o.n, 1, O.max, 1) : '') + (o.id === 'label' ? range(T('Flige', 'Points'), p + 'pts', o.pts || 3, 2, 7, 1) : '') + (O.central && o.id !== 'pile' || ['bordure', 'orle', 'tressure'].includes(o.id) ? range(T('Tykkelse', 'Thickness'), p + 'w', o.w || 1, 0.4, 2, 0.05) : o.id === 'escutcheon' ? range(T('Størrelse', 'Size'), p + 'w', o.w || 1, 0.4, 2, 0.05) : '') + (O.cotised && o.n === 1 ? row(T('Ledsagende lister', 'Cotises'), p + 'cot', select(p + 'cot', Object.assign({ none: { da: 'ingen', en: 'none' } }, H.cotises), o.cot ? o.cot.style : 'none', x => T(x.da, x.en))) + (o.cot ? swatches(T('Listernes tinktur', 'Tincture of the cotises'), p + 'cot.t', o.cot.t) : '') : '') + (R.movable(o) ? freeRows(o, i, p, 200, O.central || o.id === 'escutcheon') : '') + shieldRows(o, i), c.ords.length > 1); }).join('');
     const charges = () => R.layers(c).reverse().map(i => { const x = c.charges[i], p =`@.charges.${i}.`, D2 = H.charges[x.id], nm = D2 ? tr(D2.lab) : H.ownLabel(x);
       const icon = D2 ? R.chargeIcon(x.id, x.t, d.palette) : R.svg(Object.assign(M.design({ shape: 'badge', palette: d.palette }), { coat: Object.assign(M.coat(), { charges: [Object.assign({}, x, { n: 1, scale: 1, dx: 0, dy: 0, arr: 'auto' })] }) }));
       const semy = x.arr === 'semy' && x.place !== 'mark';
@@ -438,7 +443,6 @@
     addord(b) { ui.sel = M.at(cur(), part()).ords.length; edit((d, c) => c.ords.push(M.ord(b.dataset.id, newChargeTincture(d, c)))); reveal(); }, delord(b) { ui.stash = {}; ui.sel = null; edit((d, c) => c.ords.splice(+b.dataset.i, 1)); },
     setfree(b) { const on = !!b.dataset.on, i = b.dataset.i; 
       edit((d, c) => { const o = i === 'felt' ? c.field : c.ords[+i]; o.free = on; o.dx = o.dx || 0; o.dy = o.dy || 0; }); },
-    compony(b) { edit((d, c) => { const o = c.ords[+b.dataset.i]; o.t2 = b.checked ? (o.t === 'argent' ? 'gules' : 'argent') : null; }); },
     crest(b) { edit(d => { if (!b.checked) { ui.stash.crest = d.crest; d.crest = null; } else d.crest = ui.stash.crest || M.crestFor(d); }); },
     addcharge() { openPicker(-1); }, swapcharge(b) { openPicker(+b.dataset.i); }, dupcharge(b) { const i = +b.dataset.i, n = M.at(cur(), part()).charges.length; if (n >= 6) return; ui.sel = n; edit(d => R.duplicate(d, part(), i)); reveal(); }, delcharge(b) { ui.sel = null; ui.copy = {}; ui.dele = {}; edit(d => R.remove(d, part(), [+b.dataset.i])); }, closepicker() { $('picker').close(); },
     pickpart(b) { ui.dele[part() + '.' + b.dataset.i] = b.dataset.del; keepFocus(drawLeft); },
@@ -523,7 +527,7 @@
     else if (s.copy) { ui.copy[part() + '.' + s.copy] = t.value === '' ? null : +t.value; keepFocus(drawLeft); }
     else if (s.display) { display = S.display(Object.assign({}, display, { [s.display]: valueOf(t) }), display); S.saveDisplay(display); views[ui.view](); }
     else if (s.set) edit(d => setPath(d, s.set, valueOf(t)));
-    else if (s.act === 'compony') acts.compony(t); else if (s.act === 'crest') acts.crest(t);
+    else if (s.act === 'crest') acts.crest(t);
     else if ('guide' in s) readGuide(t.value); else if ('exgroup' in s) goGroup(t.value);
     else if (s.gen) ui.gen[s.gen] = t.value; else if (s.lock) ui.gen.locks[s.lock] = t.checked;
     else if (t.id === 'theme') { ui.theme = t.value; keepFocus(drawRight); }

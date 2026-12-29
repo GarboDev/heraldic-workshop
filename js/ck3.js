@@ -26,6 +26,8 @@ H.ck3 = (function () {
   // The same along the bend: [emblem, height of the band]
   const SLANTS = { wavy: [['ps_ord_bend_undy', 0.25]], nebuly: [['ps_ord_bend_undy', 0.25]], linden: [['ps_ord_bend_undy', 0.25]], engrailed: [['ps_ord_bend_engrailed', 0.34], ['bend_engrailed', 0.35]], indented: [['ps_ord_bend_dancetty', 0.25]], dancetty: [['ps_ord_bend_dancetty', 0.25]], sapine: [['ps_ord_bend_dancetty', 0.25]],
     embattled: [['ps_ord_bend_embattled_counter', 0.34], ['bend_embattled', 0.27]], raguly: [['ps_ord_bend_embattled_counter', 0.34], ['bend_embattled', 0.27]] };
+  // Whole emblems for ordinaries in two tinctures: [emblem, rows, height, colours swapped, middle]. The first one the chosen mods have with the right number of rows is used, otherwise the first one there is
+  const LEVEL = [['ps_ord_fess_checky_of_3_variant', 3, 0.305, true, 0.4725], ['fess_checky', 2, 0.25, true, 0.5]], SLOPING = [['ps_ord_bend_compony', 1, 0.37], ['ps_ord_bend_checky_of_3', 3, 0.46], ['bend_checky', 2, 0.375]], CHECKED = { chevron: 'ps_ord_chevron_checky', cross: 'ps_ord_cross_checky', saltire: 'ps_ord_saltire_checky' };
   const SQUARE = ['embattled', 'potenty', 'grady']; // lines of right angles only, drawn with blocks
   const LIKE = { nebuly: 'wavy', linden: 'wavy', sapine: 'dancetty', raguly: 'embattled' }; // the nearest line, for those the game does not have. It is reported
   const MOST = 40; // blocks in one line of right angles
@@ -197,6 +199,7 @@ H.ck3 = (function () {
       function ord(o) {
         const D = H.ordinaries[o.id], t = o.t, cx = X(e.cx), cy = Y(e.cy), th = L(e.t), u = L(fr.u), dy = L(e.dy), line = D.lines ? o.line : 'straight', plain = line === 'straight', say = () => rough.add(H.tr(cap(D.da[1])));
         const fur = isFur(t) && (isVair(t) ? 'vair' : 'ermine'), cols = fur ? fur === 'vair' ? ['azure', 'argent'] : [H.tin(t).spot, t] : [t], moved = !!(e.dx || e.dy), wide = (o.w || 1) !== 1;
+        if (H.model.cot(o)) cotises();
         // The colour under it, if nothing but a plain field lies there
         const under = plan[index - 1].kind === 'field' && plan[index - 1].field, ground = under && under.div === 'plain' && !isFur(under.t[0]) ? under.t[0] : null;
         if (o.id === 'escutcheon') {
@@ -205,8 +208,9 @@ H.ck3 = (function () {
           else if (fur) rough.add(cap(H.tn(t)));
           return fill('escutcheon', [o.inner ? (o.inner.quarter ? H.model.at(o.inner, 'coat') : o.inner.coat).field.t[0] : t], [x, y, x + w, y + h]);
         }
+        if (o.t2 && o.id !== 'bordure') { [t, o.t2].filter(isFur).forEach(x => rough.add(cap(H.tn(x)))); if (!plain) say(); if (nested || !checked()) { say(); ord(Object.assign({}, o, { t2: null, cot: null })); } return; }
         if (fur) { if (ps && !nested && !moved && furred()) return; rough.add(cap(H.tn(t))); }
-        const as = line => Object.assign({}, e, { ord: Object.assign({}, o, { line }) }), near = LIKE[line];
+        const as = line => Object.assign({}, e, { ord: Object.assign({}, o, { line, cot: null }) }), near = LIKE[line];
         const bands = Array.from({ length: o.n }, (_, i) => (i - (o.n - 1) / 2) * th * 1.9);
         if (o.id === 'label') { if (nested) return say(); if (o.pts && o.pts !== 3) say(); // the game only has three points
           const a = X(fr.area[0] + fr.area[2] * 0.06) + L(e.dx), y = Y(fr.labelY) + dy; return fill('label_03', [t], [a, y, a + L(fr.area[2] * 0.88), y + u * 0.15]); }
@@ -237,6 +241,13 @@ H.ck3 = (function () {
           case 'pile': if (!nested) cover('pile_mask', false, 180); return;
         }
 
+        // The cotises as plain bands. Neither the game nor the mods have a potent band, and it must not be pieced together from small blocks. In a part of the arms there are no slanting bands that fit
+        function cotises() {
+          const { style, t } = o.cot, s = H.render.cotSize(o, fr), name = H.T('Ledsagende lister', 'Cotises'), potent = style === 'potent', w = L(s.w) * (potent ? 0.5 : 1), off = th / 2 + L(s.gap + s.w / 2);
+          if (!['fess', 'pale'].includes(o.id) && !whole) { missing.add(name); return; } if (potent || isFur(t)) rough.add(name);
+          if (o.id === 'chevron') { const c = Math.cos(Math.atan(0.88)), mid = cy - u * 0.24 + th * 0.65, far = (th * 0.65 * c + L(s.gap + s.w / 2)) / c; [-1, 1].forEach(k => vee(t, cx, mid + k * far - w / c / 2, w / c, 0.88)); return; }
+          [-1, 1].forEach(k => { const q = k * off; if (o.id === 'fess') rect(t, 0, cy + q - w / 2, 1, cy + q + w / 2); else if (o.id === 'pale') rect(t, cx + q - w / 2, 0, cx + q + w / 2, 1); else { const d = o.id === 'bend' ? 46 : -46; bar(t, cx - Math.sin(d * rad) * q, cy + Math.cos(d * rad) * q, d, w); } });
+        }
         // Patterned lines with whole emblems. Returns false if the mods and the game have none that fits
         function lined() {
           const other = line === 'invected' && ground, sub = line === 'invected' && !other ? 'engrailed' : line; if (line === 'invected' && !other) say();
@@ -277,6 +288,22 @@ H.ck3 = (function () {
             else { if (wide || o.id !== 'orle') say(); const outer = box(rings[0].r[0]); fill('orle', [t], outer); if (rings[1]) { const q = box(rings[1].r[0]); fill('orle', [t], q); } }
           } else rings.forEach(({ r }) => { const p = r.length > 1 && box(r[0]).map((v, i) => i < 2 ? Math.max(v, B[i]) : Math.min(v, B[i])), q = box(r[1]); rect(t, p[0], p[1], p[2], q[1]); rect(t, p[0], q[3], p[2], p[3]); rect(t, p[0], p[1], q[0], p[3]); rect(t, q[2], p[1], p[2], p[3]); });
           list.filter(x => x.lily && (whole || [[X(x.lily[0]) - B[0], B[2] - X(x.lily[0])], [Y(x.lily[1]) - B[1], B[3] - Y(x.lily[1])]].some(d => Math.min(...d) < u * 0.12))).forEach(({ lily: [x, y, turn, size] }) => { const b = visible('fleur'), s = L(size) / (b[3] - b[1]), a = turn * rad, ox = ((b[0] + b[2]) / 2 - 0.5) * s, oy = ((b[1] + b[3]) / 2 - 0.5) * s; put('fleur', [t], X(x) - (ox * Math.cos(a) - oy * Math.sin(a)), Y(y) - (ox * Math.sin(a) + oy * Math.cos(a)), s, s, turn); });
+        }
+        // An ordinary in two tinctures. One row of upright pieces is drawn with a few blocks, and the rest with whole emblems. Returns false if there is none
+        function checked() {
+          const n = H.patterns[H.model.patOf(o)].rows, cols = swap => swap ? [o.t2, t] : [t, o.t2], best = list => { const xs = list.filter(x => EMBLEMS[x[0]]), hit = xs.find(x => x[1] === n) || xs[xs.length - 1]; if (hit && hit[1] !== n) say(); return hit; };
+          const bands = Array.from({ length: o.n }, (_, i) => (i - (o.n - 1) / 2) * th * 1.9);
+          if (n === 1 && exact(Object.assign({}, e, { ord: Object.assign({}, o, { line: 'straight', cot: null }) }), MOST)) return true;
+          if (['fess', 'pale', 'chief'].includes(o.id)) {
+            const [tex, , size, swap, mid] = best(LEVEL), off = z => (0.5 - mid) * z / size, high = Math.max(0.01, bh * 0.28 + dy);
+            if (o.id === 'chief') put(tex, cols(swap), mx, B[1] + high / 2 + off(high), bw, high / size); else bands.forEach(q => o.id === 'fess' ? put(tex, cols(swap), mx, cy + q + off(th), bw, th / size) : put(tex, cols(swap), cx + q - off(th), my, th / size, bh, 90));
+            return true;
+          }
+          if (['bend', 'bends'].includes(o.id)) {
+            const s = o.id === 'bend' ? 1 : -1, [tex, , size, swap] = best(SLOPING), v = th * Math.SQRT2, z = Math.max(1, v / size); if (o.n > 1 || moved || z * size > v * 1.6) return false;
+            put(tex, cols(swap), whole ? cx : mx, whole ? cy : my, s * bw * z, bh * z); return true;
+          }
+          const tex = CHECKED[o.id]; if (!EMBLEMS[tex] || o.n > 1 || moved) return false; if (n !== 2 || wide || o.id === 'chevron') say(); all(tex, cols()); return true; // the chevron is steeper than ours
         }
         // The furs in Patrum Scuta. Returns true if one was drawn
         function furred() {

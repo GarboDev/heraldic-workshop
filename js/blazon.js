@@ -51,9 +51,15 @@ H.blazon = (function () {
     const body = !o.inner.quarter ? say('coat') : (da ? (q ? 'firdelt, ' : 'kløvet, ') : q ? 'quarterly, ' : 'impaled, ') + M.fields(o.inner).map(k => `${nos(o.inner, k, l)}: ${say(k)}`).join('; ');
     return `${da ? O.da[0] + ' ' + O.da[1] : an(O.en[0])} (${body})`;
   }
-  function ordText(o, l, at) {
+  // The cotises. Those of a pale are called endorses in English
+  function cotText(o, l) {
+    const c = M.cot(o); if (!c) return ''; const potent = c.style === 'potent';
+    return l === 'da' ? ` ledsaget af to ${potent ? 'krykkeformede' : 'smalle'} lister ${af(c.t, l)}` : ` ${o.id === 'pale' ? 'endorsed' : 'cotised'} ${potent ? H.cotises.potent.en + ' ' : ''}${tin(c.t, l)}`;
+  }
+  const ordText = (o, l, at) => ordOnly(o, l, at) + cotText(o, l);
+  function ordOnly(o, l, at) {
     if (o.inner && at) return innerText(o, l, at);
-    const O = H.ordinaries[o.id], line = O.lines && o.line !== 'straight' ? H.lines[o.line][l] : '', two = o.t2 ? { da: `stykket af ${tin(o.t, l)} og ${tin(o.t2, l)}`, en: `compony ${tin(o.t, l)} and ${tin(o.t2, l)}` }[l] : af(o.t, l);
+    const O = H.ordinaries[o.id], line = O.lines && o.line !== 'straight' ? H.lines[o.line][l] : '', pat = H.patterns[M.patOf(o)], two = pat ? { da: `${o.n > 1 ? pat.das : pat.da} af ${tin(o.t, l)} og ${tin(o.t2, l)}`, en: `${pat.en} ${tin(o.t, l)} and ${tin(o.t2, l)}` }[l] : af(o.t, l);
     if (o.pts && o.pts !== 3) return l === 'da' ? `en turnerkrave med ${NUM.da[o.pts]} flige ${two}` : `a label of ${NUM.en[o.pts]} points ${two}`;
     if (l === 'da') return (o.n > 1 ? NUM.da[o.n] + (line ? ` ${line.replace(/(et|ede)$/, 'ede')}` : '') + ' ' + O.da[2] : O.da[0] + (line ? ' ' + line : '') + ' ' + O.da[1]) + ' ' + two;
     return (o.n > 1 ? NUM.en[o.n] + ' ' + O.en[1] : an(O.en[0])) + (line ? ' ' + line : '') + ' ' + two;
@@ -90,10 +96,10 @@ H.blazon = (function () {
     if (!chief) { field = field.concat(onChief); onChief = []; }
     if (!main && !field.length) { field = over; over = []; }
     if (main) {
-      const solo = field.length === 1 && field[0].n === 1; let s = ordText(main, l);
+      const solo = field.length === 1 && field[0].n === 1; let s = da ? ordOnly(main, l) : ordText(main, l);
       if (da) {
-        if (onOrd.length) s += ' belagt med ' + T(onOrd);
-        if (field.length) s += (solo ? ', ledsaget af ' : onOrd.length ? ', mellem ' : ' mellem ') + T(field);
+        if (onOrd.length) s += ' belagt med ' + T(onOrd); const cot = cotText(main, l); if (cot) s += (onOrd.length ? ',' : '') + cot; // last, so the charges are not read as lying on the cotises
+        if (field.length) s += (solo ? cot ? ' og af ' : ', ledsaget af ' : onOrd.length || cot ? ', mellem ' : ' mellem ') + T(field);
       } else {
         if (field.length) s += (solo ? ' accompanied by ' : ' between ') + T(field);
         if (onOrd.length) s = 'on ' + s + (field.length ? ', ' : ' ') + T(onOrd);

@@ -30,7 +30,7 @@ attire: attire ~staghead ~stagheadcouped
 goat: goat ~goatramp ~ram ~goathead ~ramhead
 bull_passant: bull
 bull_head: bullhead ~bisonhead
-bulls_massacre: ~buffalohorns
+bulls_massacre: ~buffalohorns bullhorns
 fox: ~enfield
 greyhound_courant: ~greyhound
 hound: talbot
@@ -51,7 +51,7 @@ frog: frog
 panther: panther panthermodern panthersteyr pantherlandhaus
 tiger: ~leopardstat
 religion_custom_faith_9: ~cat
-eagle: eagle eagle17 eagle19 eagle21 eagle13 eagle14 eagle23 ~eaglespread ~eagleslim ~eaglewide ~eagletirol ~eaglezurich ~eagleswept ~eaglefleur ~eaglestat ~eaglejohn ~eaglechild ~frauenadler ~eagledemi
+eagle: eagle eagle17 eagle19 eagle21 eagle13 eagle14 eagle23 ~eaglespread ~eagleslim ~eaglewide ~eagletirol ~eaglezurich ~eagleswept ~eaglefleur ~eaglestat ~eaglejohn ~eaglechild ~frauenadler ~eagledemi eaglereich ~eaglestaufen
 eagle_crown: eaglepolandc eaglec
 eagle_small: eagle_k
 eagle_double: eagle2 eagleimperial eagle2_k eagle2rays eagle2berry ~eagle3
@@ -69,7 +69,7 @@ ibis: ~heron ~stork ~crane ~ostrich
 norse_bird_alstad: ~dove ~dovevolant
 peacock: peacock
 bee: bee
-fish: fish fish_k ~lucy ~chabot ~eel ~whale
+fish: fish fish_k ~lucy ~chabot ~eel ~whale ~barbel
 dolphin: dolphin dolphinup
 lobster: ~crayfish ~crab
 ant: ~stagbeetle ~grasshopper ~scorpion
@@ -89,7 +89,7 @@ arm_holding_sword: ~armembowed ~armarmour
 hand: hand ~gauntlet
 vol: vol
 demi_vol: wing
-bear_claw: ~lionjambe
+bear_claw: ~lionjambe bearpaw
 manx_triskele: triskelion
 
 fleur: lily lily_s lilynavarre ~lilybergs ~lilybeyeren ~lilytudor ~lilyscheibler ~lilygorrevod ~lilyscroll ~lilybara ~gardenlily
@@ -108,7 +108,7 @@ grapes: grapes ~vineleaf
 pomegranate: pomegranate ~apple ~pear ~turnip
 thistle: thistle
 laurels: ~laurel ~olive ~chaplet
-nettle_leaf: nesselblatt
+nettle_leaf: nesselblatt ~nesselblatt3
 ragged_staff: raggedstaff@90
 kamon_feather: ~feather ~feathers
 
@@ -211,6 +211,11 @@ religion_christianity_catholic: crossbottonylatin
 annulet_cross: ~crossceltic
 cross_asturias: crossasturias
 
+eagle_crown_boned: eaglesilesia ~eagleklee ~eaglekrain
+antlers_attire: antlers
+tongs: ~tongs
+butcher_knife!: cleaver
+jumping_fish: ~salmon
 # Used by the export itself for divisions, ordinaries and furs
 block_02: -
 triangle_mask: -
@@ -250,6 +255,8 @@ ordinary_saltire_5: -
 ordinary_pall_5: -
 border_shield: -
 border_shield_compony: -
+fess_checky: -
+bend_checky: -
 orle: -
 label_03: -
 checkers_diagonal_6x6: -

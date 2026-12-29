@@ -42,7 +42,7 @@ squirrel_wappen: *squirrel
 rabbit_wappen: rabbit
 monkey_wappen: ~*monkey
 
-eagle13_wappen: eagle17+eagle_boned_wappen
+eagle13_wappen: eagle17+eagle_boned_wappen *eagleklee+eagle_boned_wappen ~eaglekrain+eagle_boned_wappen
 eagle_crown: eaglepolandc eaglec
 eagle21: ~*eaglespread
 germany_eagle: ~*eagleslim
@@ -170,6 +170,13 @@ cross_alcantara: crosscalatrava_s
 cross_bolnisi: ~crossswallow
 celtic_cross: *crossceltic
 
+german_eagle2: *eaglereich
+foot_wappen: *foot
+armed_leg1_wappen: *legarmour
+goat_half2_wappen: *goatdemi
+donkey_head3_wappen: *donkeyhead
+man_head_hat1: ~*hatman
+slovenia_hat_wappen: *hat
 # Used by the export itself: the crescent on the eagle above
 eagle_boned_wappen: -
 waves_one: -

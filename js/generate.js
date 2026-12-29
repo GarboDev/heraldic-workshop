@@ -47,6 +47,7 @@ H.generate = (function () {
     const third = () => onMetal ? colour(G) : (G === 'or' ? 'argent' : 'or');
     const coat = d.coat = M.coat(F, G);
 
+    const other = () => onMetal ? (F === 'or' ? 'argent' : 'or') : colour(F); // the second tincture of an ordinary in two
     const plan = pick(rnd, ['charge', 'ord', 'both', 'div'], k => ({ charge: 5, ord: lvl === 1 ? 2.5 : 1.5, both: lvl === 1 ? 0 : 3 * lvl, div: P.pre ? 0.4 : 1.6 })[k] * (reg.plan && reg.plan[k] !== undefined ? reg.plan[k] : 1));
     const usual = kind => k => H.usage(kind, k, o.region), furs = Object.keys(reg.furs || {}).filter(t => t !== 'chance' && H.rules.fits(H.tinctures[t], o.period));
 
@@ -62,12 +63,13 @@ H.generate = (function () {
     } else if (!P.pre && !L.colours && furs.length && chance(reg.furs.chance)) { const fur = pick(rnd, furs, t => reg.furs[t]); coat.field.t = [fur, 'or']; G = fur === 'kursch' ? metal() : colour(H.tinctures[fur].spot); }
 
     // Ordinaries
-    if (L.ords && base) coat.ords = M.clone(base.coat.ords).map(x => L.colours ? x : Object.assign(x, { t: G }));
+    if (L.ords && base) coat.ords = M.clone(base.coat.ords).map(x => L.colours ? x : Object.assign(x, { t: G }, x.t2 && { t2: x.id === 'bordure' ? F : other() }, x.cot && { cot: { style: x.cot.style, t: G } }));
     else {
       if (plan === 'ord' || plan === 'both') {
         const id = pick(rnd, fit(H.ordinaries).filter(k => H.ordinaries[k].central && (d.shape !== 'crossflag' || ['cross', 'fess', 'saltire'].includes(k))), k => H.usage('ords', k, o.region) * (d.shape === 'crossflag' && k === 'cross' ? 6 : 1) * (o.theme === 'tro' && (k === 'cross' || k === 'saltire') ? 3 : 1)), O = H.ordinaries[id];
         const x = M.ord(id, G); if (O.max > 1 && plan === 'ord' && chance(0.3)) x.n = 2 + Math.floor(rnd() * (O.max - 1));
-        if (O.lines && lvl > 1 && chance(0.16 * lvl)) x.line = pick(rnd, fit(H.lines), usual('lines')); coat.ords.push(x);
+        if (O.lines && lvl > 1 && chance(0.16 * lvl)) x.line = pick(rnd, fit(H.lines), usual('lines'));
+        else if (O.two && plan === 'ord' && x.n < 3 && !P.pre && chance(0.07)) { x.t2 = other(); const pat = pick(rnd, fit(H.patterns), () => 1); if (pat && pat !== 'compony') x.pat = pat; } coat.ords.push(x);
       }
       if (!P.pre && chance([0, 0.05, 0.16, 0.42][lvl] * (reg.edge === undefined ? 1 : reg.edge))) {
         const id = pick(rnd, fit(H.ordinaries).filter(k => !H.ordinaries[k].central && !['label', 'escutcheon'].includes(k)), usual('ords')), x = M.ord(id, chance(0.6) ? G : third());

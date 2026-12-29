@@ -21,7 +21,7 @@ H.suggest = function (design, opts) {
         const main = M.centralOrd(x), two = H.divisions[x.field.div].two;
         x.field.t = [f, g]; if (two && (x.charges.length || main)) x.field.t = [f, metals.includes(f) ? metals.find(q => q !== f) : cols.find(q => q !== f)];
         if (H.divisions[x.field.div].three) x.field.t = [f, g, metals.includes(f) ? metals.find(q => q !== f) : cols.find(q => q !== f)];
-        x.ords.forEach(o => { o.t = g; if (o.t2) o.t2 = f; });
+        x.ords.forEach(o => { o.t = g; if (o.t2) o.t2 = o.id === 'bordure' ? f : metals.includes(f) ? metals.find(q => q !== f) : cols.find(q => q !== f); if (o.cot) o.cot.t = g; });
         const base = q => q.place === 'ord' && main || q.place === 'chief' && x.ords.some(o => o.id === 'chief') ? f : g, tone = i => on[i] < 0 ? base(x.charges[i]) : tone(on[i]) === f ? g : f; // a stacked charge must stand out from the one beneath
         x.charges.forEach((q, i) => { if (role[i]) return; q.t = tone(i); q.accent = 'auto'; q.parts = {}; });
       }) });
