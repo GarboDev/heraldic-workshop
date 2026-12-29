@@ -341,7 +341,7 @@ H.render = (function () {
     }
     return rooms[key] = best || r;
   }
-  const inside = (fr, r, n, gap) => roomIn(fr.d, fr.w, fr.h, r, n || 1, gap === undefined ? fr.u * 0.02 : gap);
+  const inside = (fr, r, n, gap) => roomIn(fr.room || fr.d, fr.w, fr.h, r, n || 1, gap === undefined ? fr.u * 0.02 : gap);
   // The outline d moved k inwards, at an equal distance from the edge all the way round. d runs clockwise. Parts narrower than 2 * room (the tails of the gonfanon) are skipped.
   const inner = {}, traced = {};
   // Points along the outline d with their directions. Measuring a path is slow in the browser, and the same outline is moved inwards by many distances, so it is only done once.
@@ -590,8 +590,8 @@ H.render = (function () {
   }
   // The outline charges can follow: the edge of the field without chief, base, label and tails. y: where it begins, k: the width of a bordure or the like along it
   function hem(coat, fr) {
-    const has = id => coat.ords.some(o => o.id === id), G = H.shapes.gonfanon, rim = fr.ring || (fr.d === G.d ? cutout(G.d, 0, 0, G.w, G.tails) : fr.d);
-    const y = has('label') ? fr.labelY + fr.u * 0.16 : has('chief') ? fr.h * 0.28 : 0, low = has('base') ? fr.h * 0.78 : fr.h;
+    const has = id => coat.ords.some(o => o.id === id), G = H.shapes.gonfanon, rim = fr.room || fr.ring || (fr.d === G.d ? cutout(G.d, 0, 0, G.w, G.tails) : fr.d);
+    const y = Math.max(fr.under || 0, has('label') ? fr.labelY + fr.u * 0.16 : has('chief') ? fr.h * 0.28 : 0), low = has('base') ? fr.h * 0.78 : fr.h;
     return { d: y || low < fr.h ? cutout(rim, 0, y, fr.w, low - y) : rim, y, k: fr.u * (has('bordure') ? 0.1 + grown(coat, 'bordure') : has('tressureflory') ? 0.17 : has('orle') || has('tressure') ? 0.135 + Math.max(...['orle', 'tressure'].filter(has).map(id => grown(coat, id))) : 0) };
   }
   const nearest = pts => { let m = Infinity; pts.forEach((p, i) => { for (let j = 0; j < i; j++) m = Math.min(m, Math.hypot(p[0] - pts[j][0], p[1] - pts[j][1])); }); return m; };
@@ -780,7 +780,7 @@ H.render = (function () {
   }
   // Only arms whose ordinaries lie along the edges. With an ordinary through the middle the charges are placed around it as before.
   // tight: older arms with charges placed by hand keep the layout they were made for, see model.normalize
-  const AT_EDGE = ['chief', 'base', 'label', 'bordure', 'orle', 'tressure', 'tressureflory'], snug = c => !c.tight && c.ords.every(o => AT_EDGE.includes(o.id));
+  const AT_EDGE = ['chief', 'base', 'label', 'bordure', 'orle', 'tressure', 'tressureflory'], snug = c => !c.tight && c.ords.every(o => o.over || AT_EDGE.includes(o.id));
   const inGroup = (c, coat) => c.place !== 'mark' && c.arr !== 'semy' && !(c.place === 'chief' && coat.ords.some(o => o.id === 'chief'));
   // Slightly enlarged charges are fitted too. Beyond 1.3 they are meant to be larger than the field allows, and smaller ones keep their place while being resized.
   function groupFit(coat, fr, up) {
@@ -829,7 +829,7 @@ H.render = (function () {
   /* ---------- Complete arms ---------- */
   const movable = o => !['bordure', 'orle', 'tressure', 'tressureflory'].includes(o.id); // bordures always follow the edge
   // Where an ordinary stands when dx is 0, measured from the centre as in position()
-  function homeX(design, key, o) { const S = H.shapes[design.shape]; return key === 'coat' && !design.quarter && hoisted(o, S) ? (S.crossX - S.area[0] - S.area[2] / 2) / S.w * 200 : 0; }
+  function homeX(design, key, o) { const S = H.shapes[design.shape]; return key === 'coat' && !design.quarter && hoisted(o, S) ? (S.crossX - middle(soloFrame(S, design.point && pointOf(S)))[0]) / S.w * 200 : 0; }
   // The frame with the room that is left when the ordinaries along the edges have taken theirs
   function roomFor(coat, fr0) {
     const fr = Object.assign({}, fr0, { area: fr0.area.slice() }), has = id => coat.ords.some(o => o.id === id);
@@ -841,7 +841,7 @@ H.render = (function () {
     if (has('base')) shrink(0, 0, Math.max(0, fr.area[1] + fr.area[3] - fr.h * 0.77));
     if (has('label') && !H.model.centralOrd(coat)) shrink(0, Math.max(0, fr.labelY + fr.u * 0.16 - fr.area[1]), 0);
     if (fr.split && line.length) { // in halves and quarters: clear of the bordure, also in notches and points
-      const gap = take(has('bordure') ? 0.13 : 0.16), rim = fr.ring || fr.d;
+      const gap = take(has('bordure') ? 0.13 : 0.16), rim = fr.room || fr.ring || fr.d;
       if (Math.min(fr.area[2], fr.area[3]) < fr.u * 0.12) fr.area = roomIn(rim, fr.w, fr.h, fr0.area, 1, gap * 0.8); else if (!H.model.centralOrd(coat)) fr.area = roomIn(rim, fr.w, fr.h, fr.area, 1, gap);
     }
     fr.cy = fr.area[1] + fr.area[3] / 2; fr.cx = fr.area[0] + fr.area[2] / 2; return fr;
@@ -856,7 +856,7 @@ H.render = (function () {
       if (P.log) { const D = ch.id === 'custom' ? { w: 100, h: 100 } : H.charges[ch.id], q = fr.k || 1; cs.forEach((c, i) => { const p = !semy && ch.pos && ch.pos[i] || [0, 0], k = Math.min(c.w / D.w, c.h / D.h) * 0.94 * (D.fit || 1) * ch.scale;
         P.log.push({ kind: 'charge', charge: ch, coat, at: P.at, fr, x: c.x + (ch.dx + p[0]) / 200 * fr.w * q, y: c.y + (ch.dy + p[1]) / 200 * fr.h * q, w: D.w * k, h: D.h * k, rot: (c.rot || 0) + (ch.rot || 0) }); }); return ''; }
       const all = cs.map((c, i) => { const p = !semy && ch.pos && ch.pos[i] || [0, 0], s = stamp(ch, coat, P, c, fr); return semy ? s : handle(P, fr, `charges.${at}.${i}`, name + (ch.n > 1 ? ' ' + (i + 1) : ''), p[0], p[1], s); }).join(''); return semy ? pickable(P, fr, 'charges.' + at, all) : all; };
-    const ords = os => os.filter(o => !P.homes || o.inner).map( // when measuring, only the arms inside an inescutcheon matter
+    const ords = os => os.filter(o => (!P.homes || o.inner) && !(o.over && P.spread && !within(fr.key))).map( // when measuring, only the arms inside an inescutcheon matter
 o => !o.free || !movable(o) ? pickable(P, fr, 'ords.' + coat.ords.indexOf(o), drawOrd(o, fr, P, `${fr.key}/${coat.ords.indexOf(o)}/`)) : handle(P, fr, 'ords.' + coat.ords.indexOf(o), H.noun(H.ordinaries[o.id], 1), o.dx || 0, o.dy || 0, drawOrd(o, fr, P, `${fr.key}/${coat.ords.indexOf(o)}/`))).join('');
     // Ordinaries are drawn just before the first charge that must lie on top of them, together with any layers below them
     const todo = layers(coat, 'ords').map(i => coat.ords[i]), STAGE = { field: 1, ord: 1, chief: 2, over: 2, mark: 3 }; let out = '', done = 0;
@@ -880,33 +880,84 @@ o => !o.free || !movable(o) ? pickable(P, fr, 'ords.' + coat.ords.indexOf(o), dr
     const q = frame(w, S.h, right && S.half || [right ? gap : out, S.area[1], w - gap - out, S.area[3]], cutout(S.d, right ? w : 0, 0, w, S.h));
     q.u = Math.min(w * 1.4, S.h); q.taper = tapers(S); q.split = true; q.ring = aboveTails(S, right ? w : 0, 0, w, S.h); return q;
   }
+  /* ---------- The small field in the base ---------- */
+  // Two curves that begin upright at a tip on the middle line and end at the lower corners of the shape. y(x): the height of the line at x.
+  // They are quarter ellipses, but in flags and shapes with a flat bottom they are straighter and begin higher up, or there would be no room for charges between them
+  const pointsOf = {};
+  function pointOf(S) {
+    if (pointsOf[S.d]) return pointsOf[S.d]; const p = flat(S.d), mid = S.w / 2, h = S.area[1] + S.area[3] / 2, base = S.tails || S.h;
+    const cross = (a, v) => p.flatMap((q, i) => { const r = p[(i || p.length) - 1]; return (r[a] > v) !== (q[a] > v) ? [r[1 - a] + (q[1 - a] - r[1 - a]) * (v - r[a]) / (q[a] - r[a])] : []; });
+    const deep = Math.min(base, Math.max(...cross(0, mid + 0.01))), low = cross(1, base * 0.9), wide = S.cat === 'flag' || Math.max(...low) - Math.min(...low) > S.w * 0.9;
+    const top = h + (deep - h) * (wide ? 0.08 : 0.3), e = wide ? 1.4 : 2, y = x => top + (base - top) * Math.pow(1 - Math.pow(1 - Math.min(1, Math.abs(x - mid) / mid), e), 1 / e);
+    const half = Array.from({ length: 49 }, (_, i) => mid * (i / 48) ** 2), xs = half.slice(1).reverse().map(v => mid - v).concat(half.map(v => mid + v)); // closer together at the tip
+    return pointsOf[S.d] = { top, y, line: toPath(xs.map(x => [x, y(x)])).slice(0, -1) };
+  }
+  // The part of the outline d above the line y(x), or below it. It is measured column by column, and closer together at the tip, where the line is steep
+  const carved = {};
+  function carve(d, y, mid, below) {
+    const key = [d, f(y(mid)), f(y(0)), f(mid), below].join('|'); if (carved[key]) return carved[key];
+    const p = flat(d), X = p.map(q => q[0]), a = Math.min(...X) + 0.01, b = Math.max(...X) - 0.01, xs = X.flatMap(x => [x - 0.01, x + 0.01]);
+    for (let i = 0; i <= 60; i++) { const u = i / 60; xs.push(a + (b - a) * u, mid + (b - a) * u * u, mid - (b - a) * u * u); }
+    const cols = [...new Set(xs.filter(x => x >= a && x <= b))].sort((m, n) => m - n).map(x => { const c = []; p.forEach((q, i) => { const r = p[(i || p.length) - 1]; if ((r[0] > x) !== (q[0] > x)) c.push(r[1] + (q[1] - r[1]) * (x - r[0]) / (q[0] - r[0])); });
+      const lo = Math.min(...c), hi = Math.max(...c); return below ? [x, Math.max(lo, y(x)), hi] : [x, lo, Math.min(hi, y(x))]; }).filter(c => c[2] - c[1] > 0.01);
+    const ring = cols.map(c => [c[0], c[1]]).concat(cols.reverse().map(c => [c[0], c[2]]));
+    return carved[key] = toPath(ring.filter((q, i) => { const r = ring[(i || ring.length) - 1]; return Math.hypot(q[0] - r[0], q[1] - r[1]) > 0.05; }));
+  }
+  const abovePoint = (S, pt, d, x, y) => pt && d ? carve(d, v => pt.y(v + x) - y, S.w / 2 - x) : d;
+  // The frame of arms that have the shield to themselves, apart from the small field in the base
+  function soloFrame(S, pt) {
+    const fr = frame(S.w, S.h, S.area, S.d, S.crossX); if (!pt) return fr;
+    // room: the outline for the charges. Bordures follow the edge of the shield and pass under the small field. In flags all the room lies above the tip, or the charges would end up beside it
+    fr.room = abovePoint(S, pt, aboveTails(S, 0, 0, S.w, S.h) || S.d, 0, 0); fr.split = true; const [x, y, w, h] = S.area;
+    fr.area = roomIn(fr.room, S.w, S.h, S.cat === 'flag' ? [x, y, w, Math.min(h, pt.top - y)] : S.area, 1, fr.u * 0.04); fr.cx = fr.area[0] + fr.area[2] / 2; fr.cy = fr.area[1] + fr.area[3] / 2; return fr;
+  }
   // One or more coats of arms in the shape S. design: the whole design or the inside of an inescutcheon. at: the key prefix before "coat" and "quarter".
   function marshal(S, design, P, at, pen) {
-    const fr = frame(S.w, S.h, S.area, S.d, S.crossX); fr.taper = tapers(S); fr.key = at + 'coat'; fr.pen = pen;
+    if (!at) P.spread = H.model.spread(design); const all = fieldsOf(S, design, P, at, pen); if (at) return all;
+    return all + H.model.overs(design).map(({ key, i, o }) => { // on the middle line of the whole shield
+      const fr = frame(S.w, S.h, S.area, S.d); fr.cx = S.w / 2; fr.pen = pen; fr.key = key; const svg = drawOrd(o, fr, P, `${key}/${i}/`), path = 'ords.' + i;
+      return o.free ? handle(P, fr, path, H.noun(H.ordinaries[o.id], 1), o.dx || 0, o.dy || 0, svg) : pickable(P, fr, path, svg); }).join('');
+  }
+  function fieldsOf(S, design, P, at, pen) {
+    const pt = design.point && pointOf(S), fr = soloFrame(S, pt); fr.taper = tapers(S); fr.key = at + 'coat'; fr.pen = pen;
     // In the workshop each field can be selected with a click. d: the field's own edge, x and y: where the field begins in the shape
     const field = (key, d, x, y, svg) => !P.pick ? svg : `<g data-field="${at + key}"${P.part === at + key ? ' class="on"' : ''}>${svg}<g class="sel" fill="none" stroke="none" pointer-events="none">${d ? `<path vector-effect="non-scaling-stroke" d="${d}"/>` : ''}<path vector-effect="non-scaling-stroke" transform="translate(${f(-x)} ${f(-y)})" d="${S.d}"/></g></g>`;
-    if (!design.quarter) return field('coat', '', 0, 0, drawField(design.coat, fr, P) + drawCoat(design.coat, fr, P));
+    // The small field in the base lies on top of the others, and their charges stay clear of it
+    const above = (d, x, y) => abovePoint(S, pt, d, x, y);
+    const point = () => { if (!pt) return '';
+      const mid = S.w / 2, all = carve(S.d, pt.y, mid, true), n = flat(all), X = n.map(p => p[0]), Y = n.map(p => p[1]), x = Math.min(...X), y = Math.min(...Y), w = Math.max(...X) - x, h = Math.max(...Y) - y;
+      const d = cutout(all, x, y, w, h), ring = S.tails ? cutout(all, x, y, w, S.tails - y) : null, u = Math.min(w * 0.7, h), m = u * 0.09, q = frame(w, h, roomIn(ring || d, w, h, [m, m, w - 2 * m, h - 2 * m], 1, m), d), k = P.clip();
+      Object.assign(q, { u, split: true, ring, key: at + 'point', pen, point: { x: mid - x, slope: (pt.y(mid + w / 4) - pt.top) / (w / 4) } });
+      // under: the charges stay below an inescutcheon over all, as far as there is room
+      const o = !at && H.model.overs(design).map(x => x.o).filter(x => !x.free).sort((a, b) => b.w - a.w)[0]; if (o) q.under = Math.max(0, Math.min(h * 0.5, S.area[1] + S.area[3] / 2 + Math.min(S.w, S.h) * 0.34 * 0.6 * o.w - y));
+      if (snug(design.point)) { // the charges are laid out in the whole box and fitted into the outline as a group
+        const up = Object.assign({}, q, { area: [0, 0, w, h], cx: w / 2, cy: h / 2 }), r = fitInto(q.under ? { d: cutout(ring || d, 0, q.under, w, h - q.under), y: q.under, k: 0 } : { d: ring || d, y: 0, k: 0 }, w, h, OCTAGON.map(p => [w * (p[0] + 0.5), h * (p[1] + 0.5)]), u * 0.05);
+        if (r) { q.up = up; q.area = [r.x, r.y, w * r.s, h * r.s]; q.cx = r.x + w * r.s / 2; q.cy = r.y + h * r.s / 2; q.k = r.s; }
+      }
+      const c = design.point; return `<clipPath id="${k}"><path transform="translate(${f(-x)} ${f(-y)})" d="${pt.line}V${S.h}H0Z"/></clipPath><g transform="translate(${f(x)} ${f(y)})" clip-path="url(#${k})">${field('point', d, x, y, shifted(P, x, y, 1, () => drawField(c, q, P) + drawCoat(c, q, P)))}</g><path d="${pt.line}" stroke="${INK}" stroke-width="${f(1.2 * pen)}" fill="none"/>`; };
+    if (!design.quarter) return field('coat', fr.room || '', 0, 0, drawField(design.coat, fr, P) + drawCoat(design.coat, fr, P)) + point();
     // Impaled: each coat gets half of the shape, and bordures follow the edge of that half
     if (design.join === 'pale') {
       const w = S.w / 2, half = (key, x) => { const q = halfFrame(S, x > 0), k = P.clip(); q.key = at + key; q.pen = pen;
+        if (pt) { q.d = above(q.d, x, 0); q.ring = above(q.ring, x, 0); q.area = roomIn(q.ring || q.d, w, S.h, q.area, 1, w * 0.04); q.cx = q.area[0] + q.area[2] / 2; q.cy = q.area[1] + q.area[3] / 2; }
         return `<clipPath id="${k}"><rect width="${f(w)}" height="${S.h}"/></clipPath><g transform="translate(${f(x)} 0)" clip-path="url(#${k})">${field(key, `M0 0H${f(w)}V${S.h}H0Z`, x, 0, shifted(P, x, 0, 1, () => drawField(design[key], q, P) + drawCoat(design[key], q, P)))}</g>`; };
-      return half('coat', 0) + half('quarter', w) + `<path d="M${f(w)} 0V${S.h}" stroke="${INK}" stroke-width="${f(1.2 * pen)}" fill="none"/>`;
+      return half('coat', 0) + half('quarter', w) + `<path d="M${f(w)} 0V${S.h}" stroke="${INK}" stroke-width="${f(1.2 * pen)}" fill="none"/>` + point();
     }
     // Quartering: see slots in model.js for which arms appear in which field. The charges get the room there is inside the outline, so equal fields give equal sizes.
     const w = S.w / 2, w2 = S.w - w, h = (S.area[1] * 2 + S.area[3]) / 2, h2 = S.h - h, m = Math.min(w, h) * 0.09;
     const slot = H.model.slots(design), tops = [], sub = (n, x, y, sw, sh) => {
       const key = slot[n], c = design[key];
-      const d = cutout(S.d, x, y, sw, sh), a = roomIn(d, sw, sh, [m, m, sw - 2 * m, sh - 2 * m], 1, m), q = frame(sw, sh, a, d), k = P.clip();
+      const d = above(cutout(S.d, x, y, sw, sh), x, y), a = roomIn(d, sw, sh, [m, m, sw - 2 * m, sh - 2 * m], 1, m), q = frame(sw, sh, a, d), k = P.clip();
       q.k = Math.min(1, Math.sqrt(a[2] * a[3] / ((sw - 2 * m) * (h - 2 * m)))); // moves scale along when there is less room for the charges
-      q.u = Math.min(sw, h); q.split = true; q.ring = aboveTails(S, x, y, sw, sh); q.key = at + key; q.pen = pen; tops[n] = q;
-      if (n > 1 && tapers(S) && snug(c)) { // the centre is where a group that fills the quarter above would lie
+      q.u = Math.min(sw, h); q.split = true; q.ring = above(aboveTails(S, x, y, sw, sh), x, y); q.key = at + key; q.pen = pen; tops[n] = q;
+      if (n > 1 && (tapers(S) || pt) && snug(c)) { // the centre is where a group that fills the quarter above would lie
         const up = tops[n - 2], [ax, ay, aw, ah] = up.area, r = fitInto({ d, y: 0, k: 0 }, sw, sh, OCTAGON.map(p => [ax + aw * (p[0] + 0.5), ay + ah * (p[1] + 0.5)]), q.u * 0.035);
         if (r) { q.up = up; q.area = [ax * r.s + r.x, ay * r.s + r.y, aw * r.s, ah * r.s]; q.cx = q.area[0] + q.area[2] / 2; q.cy = q.area[1] + q.area[3] / 2; q.k = (up.k || 1) * r.s; }
       }
       return `<clipPath id="${k}"><rect width="${f(sw)}" height="${f(sh)}"/></clipPath><g transform="translate(${f(x)} ${f(y)})" clip-path="url(#${k})">${field(key, `M0 0H${f(sw)}V${f(sh)}H0Z`, x, y, shifted(P, x, y, 1, () => drawField(c, q, P) + drawCoat(c, q, P)))}</g>`;
     };
     return sub(0, 0, 0, w, h) + sub(1, w, 0, w2, h) + sub(3, 0, h, w, h2) + sub(2, w, h, w2, h2) +
-      `<path d="M${f(w)} 0V${S.h}M0 ${f(h)}H${S.w}" stroke="${INK}" stroke-width="${f(1.2 * pen)}" fill="none"/>`;
+      `<path d="M${f(w)} 0V${S.h}M0 ${f(h)}H${S.w}" stroke="${INK}" stroke-width="${f(1.2 * pen)}" fill="none"/>` + point();
   }
 
   function decor(design, S) {
@@ -1015,7 +1066,7 @@ o => !o.free || !movable(o) ? pickable(P, fr, 'ords.' + coat.ords.indexOf(o), dr
   function related(design, key) {
     const hold = H.model.holder(design, key), coat = H.model.at(design, key), cs = coat.charges;
     if (cs.length < 2 || !cs.some(c => c.place === 'over' || c.z !== null || c.dx || c.dy || c.pos.length)) return cs.map(() => ({ host: -1, role: null }));
-    const id = JSON.stringify([design.shape, !!hold.quarter, hold.join, key, !!coat.tight, coat.ords.map(o => [o.id, o.n, o.w, o.free, H.model.cot(o) && [o.cot.style, o.line]]), cs.map(c => [c.id, c.n, c.place, c.arr, c.scale, c.dx, c.dy, c.pos, c.z])]);
+    const id = JSON.stringify([design.shape, !!hold.quarter, hold.join, !!hold.point, key, !!coat.tight, coat.ords.map(o => [o.id, o.n, o.w, o.free, !!o.over, H.model.cot(o) && [o.cot.style, o.line]]), cs.map(c => [c.id, c.n, c.place, c.arr, c.scale, c.dx, c.dy, c.pos, c.z])]);
     if (!known.has(id)) {
       const homes = measure(design), at = cs.map((c, i) => spots(design, key, i, homes)), order = layers(coat), r = cs.map(() => ({ host: -1, role: null }));
       order.forEach((i, k) => { for (let m = k - 1; m >= 0 && r[i].host < 0; m--) { const j = order[m], role = roleOf(cs[i], cs[j], at[i], at[j]); if (role) { r[i] = { host: j, role }; continue; }

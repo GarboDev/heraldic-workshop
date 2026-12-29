@@ -45,7 +45,7 @@ H.blazon = (function () {
   }
   // Arms in an inescutcheon are put in parentheses so they are not mixed up with the rest
   let whole = null; // the design being described
-  const nos = (h, k, l) => M.fieldNos(h, k).join(l === 'da' ? ' og ' : ' and ');
+  const nos = (h, k, l) => k === 'point' ? l === 'da' ? 'i en buet spids i skjoldfoden' : 'enté en point' : M.fieldNos(h, k).join(l === 'da' ? ' og ' : ' and ');
   function innerText(o, l, at) {
     const say = k => coatText(unstack(whole, at + k), l, at + k), da = l === 'da', O = H.ordinaries[o.id], q = o.inner.join === 'quarter';
     const body = !o.inner.quarter ? say('coat') : (da ? (q ? 'firdelt, ' : 'kløvet, ') : q ? 'quarterly, ' : 'impaled, ') + M.fields(o.inner).map(k => `${nos(o.inner, k, l)}: ${say(k)}`).join('; ');
@@ -106,7 +106,7 @@ H.blazon = (function () {
       }
       parts.push(s);
     } else field.forEach(x => parts.push(chargeText(x, l, c)));
-    c.ords.filter(o => o !== main && o !== chief && o.id !== 'label').forEach(o => parts.push(ordText(o, l, `${key}/${c.ords.indexOf(o)}/`)));
+    c.ords.filter(o => o !== main && o !== chief && o.id !== 'label' && !(o.over && M.spread(whole) && !key.includes('/'))).forEach(o => parts.push(ordText(o, l, `${key}/${c.ords.indexOf(o)}/`)));
     if (chief) parts.push(onChief.length ? (da ? `${ordText(chief, l)} belagt med ${T(onChief)}` : `on ${ordText(chief, l)} ${T(onChief)}`) : ordText(chief, l));
     c.ords.filter(o => o.id === 'label').forEach(o => parts.push(ordText(o, l)));
     over.forEach(x => parts.push((da ? 'over det hele ' : 'over all ') + chargeText(x, l, c)));
@@ -123,8 +123,9 @@ H.blazon = (function () {
   function shieldText(d, l) {
     onto = new Map(); whole = d; d = Object.assign({}, d, Object.fromEntries(M.fields(d).map(k => [k, unstack(d, k)])));
     if (H.shapes[d.shape].bare) { const s = d.coat.charges.filter(c => c.arr !== 'semy').map(c => chargeText(c, l, d.coat)); return s.length ? cap(list(s, l)) + '.' : (l === 'da' ? 'Ingen figur valgt.' : 'No charge.'); }
-    if (!d.quarter) return coatText(d.coat, l, 'coat') + '.';
-    const pale = d.join === 'pale', xs = M.fields(d).map(k => `${nos(d, k, l)}: ${coatText(d[k], l, k)}`); return l === 'da' ? `${pale ? 'Kløvet' : 'Firdelt'}. ${xs.join('. ')}.` : `${pale ? 'Impaled' : 'Quarterly'}, ${xs.join('; ')}.`;
+    const on = list(M.overs(whole).map(({ key, i, o }) => ordText(o, l, `${key}/${i}/`)), l), over = !on ? '' : l === 'da' ? ` Over det hele ${on}.` : `; over all ${on}`;
+    if (!d.quarter) { const main = coatText(d.coat, l, 'coat'), base = d.point && `: ${coatText(d.point, l, 'point')}`; return l === 'da' ? main + '.' + (base ? ` ${cap(nos(d, 'point', l))}${base}.` : '') + over : main + (base ? '; ' + nos(d, 'point', l) + base : '') + over + '.'; }
+    const pale = d.join === 'pale', xs = M.fields(d).map(k => `${l === 'da' ? cap(nos(d, k, l)) : nos(d, k, l)}: ${coatText(d[k], l, k)}`); return l === 'da' ? `${pale ? 'Kløvet' : 'Firdelt'}. ${xs.join('. ')}.${over}` : `${pale ? 'Impaled' : 'Quarterly'}, ${xs.join('; ')}${over}.`;
   }
   return { da: d => text(d, 'da'), en: d => text(d, 'en'), now: d => text(d, H.lang.get()) }; // now: in the selected language
 })();

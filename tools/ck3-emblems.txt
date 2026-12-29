@@ -59,7 +59,7 @@ byzantine_eagle: ~eaglerising ~eaglerisingj ~harpy
 eagle_head: eaglehead eagleheadc eagleheadt
 eagle_claw: eagleleg eaglelegfish
 falcon: falcon ~poppinjay ~chough
-norse_raven: ~raven ~ravenring
+norse_raven: ~raven ~ravenring ~ravenbanner
 owl: owl
 martlet: martlet martlet_s ~swallow
 cockerel: cock ~cockhead

@@ -518,7 +518,8 @@ H.credits = [
   { id: "pentagramknot", name: "Mullet Voided and Interlaced (2)", page: "https://heraldicart.org/mullet/#mullet-voided-and-interlaced-2", source: "Siebmacher's Wappenbuch of 1605", artist: "Johann Siebmacher", license: "CC BY-SA 4.0" },
   { id: "armring", name: "Arm Vested Fesswise Maintaining a Gemmed Ring", page: "https://heraldicart.org/arm/#arm-vested-fesswise-maintaining-a-gemmed-ring", source: "Beyeren Armorial", artist: "Claes Heinenzoon", license: "CC BY-SA 4.0" },
   { id: "armblessing", name: "Arm Vested Fesswise With A Hand Of Benediction", page: "https://heraldicart.org/arm/#arm-vested-fesswise-with-a-hand-of-benediction", source: "Opus Insignium Armorumque", artist: "Johann Weikhard von Valvasor", license: "CC BY-SA 4.0" },
-  { id: "armsring", name: "Pair of Arms Vested Maintaining an Annulet", page: "https://heraldicart.org/arm/#pair-of-arms-vested-maintaining-an-annulet", source: "Insignia Anglica", artist: "Ukendt, bearbejdet af Forveleth Dunde", license: "CC BY-SA 4.0" }
+  { id: "armsring", name: "Pair of Arms Vested Maintaining an Annulet", page: "https://heraldicart.org/arm/#pair-of-arms-vested-maintaining-an-annulet", source: "Insignia Anglica", artist: "Ukendt, bearbejdet af Forveleth Dunde", license: "CC BY-SA 4.0" },
+  { id: "ravenbanner", name: "Raven from raven banner", page: "https://commons.wikimedia.org/wiki/File:Raven_from_raven_banner.svg", source: "Wikimedia Commons", artist: "Skydrake", license: "CC BY-SA 3.0" }
 ];
 H.licenseUrl = 'https://creativecommons.org/licenses/by-sa/4.0/';
 // Link to a CC licence from its name, e.g. CC BY 4.0

@@ -48,10 +48,19 @@ H.model = (function () {
   // repeats field 1, and field 4 repeats field 2, unless they have their own arms. NB: "fourth" is field 3 and "third" is field 4; the names are part of saved designs.
   // These two only exist in the design once chosen, and are dormant while the shield is impaled.
   const slots = h => !h.quarter ? ['coat'] : h.join === 'pale' ? ['coat', 'quarter'] : ['coat', 'quarter', h.fourth ? 'fourth' : 'coat', h.third ? 'third' : 'quarter'];
-  const fields = h => [...new Set(slots(h))];
+  // point: arms in a small field in the base of the shield, between curved lines ("enté en point"). It exists only once chosen, and lies on top of the other fields.
+  const fields = h => [...new Set(slots(h))].concat(h.point ? 'point' : []);
   const fieldNos = (h, key) => slots(h).map((k, i) => k === key.split('/').pop() ? i + 1 : 0).filter(Boolean); // the fields the arms appear in
-  function single(h) { h.quarter = null; delete h.join; delete h.third; delete h.fourth; }
-  const extra = (x, deep) => Object.fromEntries(['third', 'fourth'].filter(k => x.quarter && x[k]).map(k => [k, normCoat(x[k], deep)]));
+  function single(h) { h.quarter = null; delete h.join; delete h.third; delete h.fourth; delete h.point; }
+  const extra = (x, deep) => Object.fromEntries(['third', 'fourth', 'point'].filter(k => (x.quarter || k === 'point') && x[k]).map(k => [k, normCoat(x[k], deep)]));
+  // over: an inescutcheon that belongs to one field but lies in the middle of the whole main shield, over all the fields. It only matters while the shield has more than one field.
+  // overs lists them as { key: the field, i: the number of the ordinary, o }
+  const spread = d => !!(d.quarter || d.point), overs = d => !spread(d) ? [] : fields(d).flatMap(key => d[key].ords.map((o, i) => ({ key, i, o })).filter(x => x.o.over));
+  // For a short while such an inescutcheon was stored on its own as "heart". It becomes an ordinary in the first field with room for it
+  function fromHeart(r, x) {
+    const o = x && Array.isArray(x.ords) && x.ords[0], key = o && fields(r).find(k => r[k].ords.length < 4); if (!key) return r;
+    r[key].ords.push(...normCoat({ ords: [Object.assign({}, o, { over: true })] }, true).ords); return r;
+  }
   function keys(d, pre) {
     return fields(d).flatMap(k => [(pre || '') + k].concat(d[k].ords.flatMap((o, i) => o.inner ? keys(o.inner, `${pre || ''}${k}/${i}/`) : [])));
   }
@@ -70,7 +79,7 @@ H.model = (function () {
     return { id, t: metal, m: [colour, metal] };
   }
   // Copy without arms in the inescutcheon, for use inside an inescutcheon
-  function plain(c) { const r = clone(c); r.ords.forEach(o => { delete o.inner; }); return r; }
+  function plain(c) { const r = clone(c); r.ords.forEach(o => { delete o.inner; delete o.over; }); return r; }
   function normInner(o) {
     const x = o.id === 'escutcheon' && o.inner; if (!x || typeof x !== 'object' || !x.coat) return null;
     return { coat: normCoat(x.coat), quarter: x.quarter ? normCoat(x.quarter) : null, join: pick(x.join, JOINS, 'pale'), ...extra(x) };
@@ -98,7 +107,7 @@ H.model = (function () {
         ...(o.id === 'label' && Math.round(num(o.pts, 2, 7, 3)) !== 3 ? { pts: Math.round(num(o.pts, 2, 7, 3)) } : {}), // pts: the points of a label, only when not the usual three
         ...(H.ordinaries[o.id].cotised && o.cot && pick(o.cot.style, H.cotises) ? { cot: { style: o.cot.style, t: tinct(o.cot.t, 'or') } } : {}), // cot: the cotises, only when chosen
         ...(patOf(o) && patOf(o) !== 'compony' ? { pat: patOf(o) } : {}), // pat: the pattern in t and t2, only when it is not compony
-        ...(inner ? { inner } : {}), ...(Number.isFinite(o.z) ? { z: Math.round(num(o.z, 0, 99, 0)) } : {}) }; }), // z: layer, only when chosen
+        ...(inner ? { inner } : {}), ...(deep && o.id === 'escutcheon' && o.over === true ? { over: true } : {}), ...(Number.isFinite(o.z) ? { z: Math.round(num(o.z, 0, 99, 0)) } : {}) }; }), // z: layer, only when chosen
       charges: (Array.isArray(c.charges) ? c.charges : []).map(x => x && pick(x.id, OLD) ? Object.assign({}, x, { id: OLD[x.id] }) : x).filter(x => x && (x.id === 'custom' || pick(x.id, H.charges))).slice(0, 6).map(x => {
         const r = { id: x.id, t: tinct(x.t, 'or'), accent: H.charges[x.id] && H.charges[x.id].details ? tinct(x.accent, 'auto') : 'auto', parts: normParts(x), n: Math.round(num(x.n, 1, 12, 1)),
           place: PLACES.includes(x.place) ? x.place : 'field', arr: ARRS.includes(x.arr) ? x.arr : 'auto',
@@ -128,11 +137,11 @@ H.model = (function () {
     const g = d.gen && typeof d.gen === 'object' ? {
       seed: text(d.gen.seed, 80), period: pick(d.gen.period, H.periods, 'p3'), region: pick(d.gen.region, H.regions, 'nor'),
       theme: pick(d.gen.theme, H.themes, 'any'), complexity: Math.round(num(d.gen.complexity, 1, 3, 2)), kind: text(d.gen.kind, 20) } : null;
-    return {
+    return fromHeart({
       v: 2, name: text(d.name, 80), shape: pick(d.shape, H.shapes, 'heater'), palette: pick(d.palette, H.palettes, 'klar'),
       period: pick(d.period, H.periods, 'p3'), region: pick(d.region, H.regions, 'nor'), pole: d.pole !== false, shade: !!d.shade,
       coat: normCoat(d.coat, true, !d.quarter && H.shapes[pick(d.shape, H.shapes, 'heater')]), quarter: d.quarter ? normCoat(d.quarter, true) : null, crest: normCrest(d.crest), supporters: null, gen: g, ...(d.quarter && d.join === 'pale' ? { join: 'pale' } : {}), ...extra(d, true)
-    };
+    }, d.heart);
   }
 
   function history(initial) {
@@ -153,7 +162,7 @@ H.model = (function () {
   // Changes every tincture of an ordinary with the function r
   function tintOrd(o, r) { o.t = r(o.t); o.t2 = r(o.t2); if (o.cot) o.cot.t = r(o.cot.t); }
   const centralOrd = c => c.ords.find(o => H.ordinaries[o.id].central);
-  return { clone, coat, ord, charge, design, normalize, history, centralOrd, cot, patOf, tintOrd, holder, at, keys, fields, slots, fieldNos, single, plain, crestOf, crestFor, JOINS, PLACES, ARRS };
+  return { clone, coat, ord, charge, design, normalize, history, centralOrd, cot, patOf, tintOrd, holder, at, keys, fields, spread, overs, slots, fieldNos, single, plain, crestOf, crestFor, JOINS, PLACES, ARRS };
 })();
 
 // Sanitises imported SVG: only simple drawing elements and harmless attributes get through.

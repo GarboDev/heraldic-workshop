@@ -663,6 +663,7 @@ panthermodern|heraldic panther, modern style (Styria)|The panther as it is drawn
 panthersteyr|heraldic panther (city of Steyr)|After the arms of the city of Steyr in Upper Austria. The panther is seen on the city's seal from 1304, and Styria is named after the city.
 pantherlandhaus|heraldic panther, angular style (Graz)|After a painting on the gate of the Landhaus in Graz, where the parliament of Styria meets.
 ravenring|raven with a ring in its beak|The sign of the Hunyadi family, after the arms of John Hunyadi from 1453. His son Matthias was given the byname Corvinus after the raven.
+ravenbanner|raven in Viking style (raven banner)|Modern drawing after the raven on a coin associated with Olaf Cuaran, Viking king in York and Dublin in the 10th century.
 lionholding|lion rampant holding up a crown|From the arms of John Hunyadi. The lion with the crown was added in 1453, because he had guarded the crown of Hungary.
 wolfdemi|demi-wolf|Only the upper half of the animal is seen. After the arms of the Zápolya family, where the wolf rises from a mount.
 eagledemi|demi-eagle|Only the upper half of the bird is seen. After the arms of Transylvania, where the eagle rises from a fess.
@@ -1010,7 +1011,7 @@ Norge|Norway|The lion was given its crown and axe when Eirik Magnusson became ki
 Sverige, Tre Kroner|Sweden, Three Crowns|The royal arms since the 14th century.
 Folkungaætten|House of Bjälbo (Folkung)|The lion of the Swedish royal house from the 13th century. It is still in the greater coat of arms of Sweden.
 Brahe|Brahe|The Scanian noble family to which the astronomer Tycho Brahe belonged.
-Ravnebanner|Raven banner|Free reconstruction from mentions in written sources. Its appearance is not known.
+Ravnebanner|Raven banner|Free reconstruction from mentions in written sources. Its appearance is not known, nor is the shape of the banner. The raven is drawn after a coin from the Viking Age.
 England|England|Three leopards, known from Richard the Lionheart's seal in the 1190s.
 England 1406-1603|England 1406-1603|France and England quartered, a political claim to the French throne.
 Skotland|Scotland|The lion is known from Alexander II's seal in the 1220s, the border of fleurs-de-lis from the middle of the 13th century.
@@ -1022,11 +1023,11 @@ Hastings|Hastings|The family's maunch, drawn in the clean shape of the 13th cent
 Stewart|Stewart|The stewards of Scotland, who became the royal house in 1371. The chequy fess is found on some of the oldest surviving Scottish armorial seals.
 Douglas|Douglas|The heart recalls that of Robert the Bruce, which James Douglas carried towards the Holy Land in 1330.
 Campbell|Campbell|Scottish clan. The field is divided into eight triangles.
-Richard III's vildsvin|Richard III's boar|The king's personal badge, worn by his men. It is a badge without a shield.
-Tudorrosen|Tudor rose|The red rose of Lancaster with the white rose of York in the middle, after the houses were united in 1486. The stamens in the middle are gold.
+Richard III's vildsvin|Richard III's boar|The king's personal badge, worn by his men. The badge was used without a shield; here it stands on a banner in the colours of the house of York, dark red and blue.
+Tudorrosen|Tudor rose|The red rose of Lancaster with the white rose of York in the middle, after the houses were united in 1486. The stamens in the middle are gold. The badge was used without a shield; here it stands on a banner in the Tudor colours, white and green.
 Frankrig, ældre|France, ancient|The fleurs-de-lis strewn over the field, before their number was set at three in the late 14th century.
 Frankrig, yngre|France, modern|Three fleurs-de-lis, common from the late 14th century.
-Geoffroy af Anjou|Geoffrey of Anjou|One of the first known coats of arms. The picture on the tomb plaque in Le Mans dates from about 1160. It shows only half of the shield; six lions is the usual interpretation.
+Geoffroy af Anjou|Geoffrey of Anjou|One of the first known coats of arms. The picture on the tomb plaque in Le Mans dates from about 1160. It shows only half of the shield; six lions is the usual interpretation. The real shield is tall and almond-shaped.
 Bretagne|Brittany|Plain ermine from 1316.
 Bourgogne, ældre|Burgundy, ancient|The older dukes of Burgundy.
 Toulouse|Toulouse|The counts' cross with twelve balls, known from seals from the second half of the 12th century.

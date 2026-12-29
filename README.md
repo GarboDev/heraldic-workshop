@@ -10,12 +10,12 @@ The program starts in English. Danish can be selected at the top right.
 
 ### Design
 - **20 shapes:** shields, flags, banners and emblems
-- **542 charges:** searchable, from lions and eagles to crosses and geometric shapes
+- **543 charges:** searchable, from lions and eagles to crosses and geometric shapes
 - **20 field divisions, 18 ordinaries and 13 line styles**
 - **Helm and crest** above the shield, with torse and mantling
 - **Classic tinctures and free colours**, with three palettes
 - **Colour individual parts** of many charges, such as claws, tongue or crown
-- **Combine several arms** by impaling, quartering or adding an inescutcheon
+- **Combine several arms** by impaling, quartering or adding an inescutcheon, with an optional small field in the base (enté en point) and an inescutcheon over all, as in the arms of Spain
 - **12 arrangements** for repeated charges, such as in a cross, in a circle or along the edge of the shield
 - **Import your own SVG** as a charge
 - **Move charges** with the mouse or arrow keys, with snap-to-grid and undo/redo

@@ -119,23 +119,27 @@
   const thumb = (c, more) => R.svg(Object.assign(M.design({ shape: 'heater', palette: cur().palette }), { coat: c }, more));
   // The name of a field in the shield it belongs to, e.g. "Field 1 and 3". Empty when the shield has only one coat of arms
   function sideLabel(d, key) {
-    const h = M.holder(d, key), nos = M.fieldNos(h, key); if (!h.quarter) return '';
+    const h = M.holder(d, key), nos = M.fieldNos(h, key); if (tail(key) === 'point') return T('Skjoldfoden', 'Base'); if (!h.quarter) return '';
     return h.join === 'pale' ? (tail(key) === 'coat' ? T('Venstre', 'Left') : T('Højre', 'Right')) : T('Felt ', nos.length > 1 ? 'Quarters ' : 'Quarter ') + nos.join(T(' og ', ' and '));
   }
-  const shieldLabel = (d, key) => T('Hjerteskjold', 'Inescutcheon') + (d.quarter ? T(' i felt ', ' in ') + M.fieldNos(d, key.split('/')[0]).join(T(' og ', ' and ')) : '');
+  const shieldLabel = (d, key) => T('Hjerteskjold', 'Inescutcheon') + (M.overs(d).some(x => key.startsWith(`${x.key}/${x.i}/`)) ? T(' i midten', ' over all') : key.startsWith('point/') ? T(' i skjoldfoden', ' in base') : !d.quarter ? '' : T(' i felt ', ' in ') + M.fieldNos(d, key.split('/')[0]).join(T(' og ', ' and ')));
   const partLabel = (d, key) => [key.includes('/') && shieldLabel(d, key), sideLabel(d, key)].filter(Boolean).join(', ') || T('Hovedvåben', 'Main arms');
 
   const LAYOUTS = { one: ['Ét våben', 'One coat'], pale: ['To side om side', 'Two side by side'], two: ['To våben i fire felter', 'Two coats in four quarters'], four: ['Fire våben', 'Four coats'] };
   const layoutOf = h => !h.quarter ? 'one' : h.join === 'pale' ? 'pale' : h.third || h.fourth ? 'four' : 'two';
   function layoutTiles(h) {
-    const icon = k => thumb(M.coat('azure'), k === 'one' ? {} : { quarter: M.coat('or'), join: k === 'pale' ? 'pale' : 'quarter', ...(k === 'four' ? { third: M.coat('gules'), fourth: M.coat('argent') } : {}) });
-    return `<div class="tiles four">${Object.keys(LAYOUTS).map(k => `<button id="opdel-${k}" data-act="layout" data-id="${k}" aria-pressed="${layoutOf(h) === k}">${icon(k)}${T(...LAYOUTS[k])}</button>`).join('')}</div>`;
+    const icon = (k, more) => thumb(M.coat('azure'), Object.assign(k === 'one' ? {} : { quarter: M.coat('or'), join: k === 'pale' ? 'pale' : 'quarter', ...(k === 'four' ? { third: M.coat('gules'), fourth: M.coat('argent') } : {}) }, more));
+    const now = layoutOf(h), d = cur(), mark = M.coat(now === 'four' ? 'vert' : 'gules'), add = (id, on, more, name) => `<button id="opdel-${id}" data-act="${id}" aria-pressed="${on}">${icon(now, more)}${name}</button>`; // this one can be added to any of the layouts
+    return `<div class="tiles four">${Object.keys(LAYOUTS).map(k => `<button id="opdel-${k}" data-act="layout" data-id="${k}" aria-pressed="${layoutOf(h) === k}">${icon(k)}${T(...LAYOUTS[k])}</button>`).join('')}</div>` +
+      `<div class="tiles four" style="margin-top:6px">${add('point', !!h.point, { point: mark }, T('Felt i skjoldfoden', 'Field in the base'))}</div>`;
   }
   // Changes the fields of the shield being edited. Arms that are removed are remembered, so they return if the user switches back
   function change(next, fn) {
-    const d = M.clone(cur()), key = part(), pre = before(key), h = M.holder(d, key), kept = ui.stash[pre] = Object.assign({}, ui.stash[pre]);
-    ['quarter', 'third', 'fourth'].forEach(k => { if (h[k]) kept[k] = M.clone(h[k]); });
-    fn(h, (k, other) => { if (!h[k]) h[k] = kept[k] ? M.clone(kept[k]) : other(); }); d.gen = null; ui.sel = null; ui.part = pre + next; ui.copy = {}; ui.dele = {}; commit(d);
+    const d = M.clone(cur()), key = part(), pre = before(key), h = M.holder(d, key), over = pre ? [] : M.overs(d);
+    over.forEach(x => { d[x.key].ords = d[x.key].ords.filter(o => o !== x.o); }); // set aside, so it is neither copied nor removed along with a field
+    const kept = ui.stash[pre] = Object.assign({}, ui.stash[pre]);
+    ['quarter', 'third', 'fourth', 'point'].forEach(k => { if (h[k]) kept[k] = M.clone(h[k]); });
+    fn(h, (k, other) => { if (!h[k]) h[k] = kept[k] ? M.clone(kept[k]) : other(); }); over.forEach(x => { const to = [x.key, ...M.fields(d)].find(k => d[k] && M.fields(d).includes(k) && d[k].ords.length < 4); if (to) d[to].ords.push(x.o); }); d.gen = null; ui.sel = null; ui.part = pre + next; ui.copy = {}; ui.dele = {}; commit(d);
   }
 
   // Which field is being edited. The line stays at the top together with the tabs when the panel is scrolled
@@ -159,17 +163,18 @@
   function openInner(i, key) { ui.part = `${key}/${i}/coat`; ui.copy = {}; ui.dele = {}; ui.tab = 'field'; ui.sel = null; }
   function toParts() { reveal(); const b = $('parts') && $('parts').querySelector('[aria-pressed=true]'); if (b) b.focus({ preventScroll: true }); }
   // The small shield shown large while it is being edited
-  function closeUp(d) { const h = M.holder(d, part()); return R.svg(Object.assign(M.design({ shape: 'heater', palette: d.palette }), h), { pick: !!h.quarter, part: tail(part()) }); }
+  function closeUp(d) { const h = M.holder(d, part()); return R.svg(Object.assign(M.design({ shape: 'heater', palette: d.palette }), h), { pick: !!(h.quarter || h.point), part: tail(part()) }); }
   function shieldRows(o, i) {
     if (o.id !== 'escutcheon' || inShield()) return '';
-    return o.inner ? `<div class="bar"><button class="primary" data-act="editinner" data-i="${i}">${T('Redigér våbnet i skjoldet', 'Edit the arms on the shield')}</button><button data-act="delinner" data-i="${i}">${T('Fjern våbnet', 'Remove the arms')}</button></div>`
-      : `<h3>${T('Våben i skjoldet', 'Arms on the shield')}</h3><div class="bar"><button data-act="newinner" data-i="${i}">${T('Lav nyt våben', 'Create new arms')}</button><button data-act="fetchinner" data-i="${i}">${T('Hent færdigt våben …', 'Fetch existing arms …')}</button></div>`;
+    const l = T('Ligger på', 'Lies on'), on = (v, t) => `<button id="over-${i}-${v ? 1 : 0}" data-act="setover" data-i="${i}" data-on="${v ? 1 : ''}" aria-pressed="${!!o.over === v}">${t}</button>`;
+    return (M.spread(cur()) ? `<div class="row"><span>${l}</span><div class="chips" role="group" aria-label="${l}">${on(true, T('Hele skjoldet', 'The whole shield'))}${on(false, T('Kun dette felt', 'This field only'))}</div></div>` : '') + (o.inner ? `<div class="bar"><button class="primary" data-act="editinner" data-i="${i}">${T('Redigér våbnet i skjoldet', 'Edit the arms on the shield')}</button><button data-act="delinner" data-i="${i}">${T('Fjern våbnet', 'Remove the arms')}</button></div>`
+      : `<h3>${T('Våben i skjoldet', 'Arms on the shield')}</h3><div class="bar"><button data-act="newinner" data-i="${i}">${T('Lav nyt våben', 'Create new arms')}</button><button data-act="fetchinner" data-i="${i}">${T('Hent færdigt våben …', 'Fetch existing arms …')}</button></div>`);
   }
   // Picker with examples and library. ui.arms: { key } for a field or { key, i } for an inescutcheon that gets the complete arms
   function openArms(to) { ui.arms = to; $('asearch').value = ''; $('arms').showModal(); $('arms').scrollTop = 0; drawArms(); $('asearch').focus(); }
   function drawArms() {
     const q = $('asearch').value.trim().toLowerCase(), whole = ui.arms.i !== undefined;
-    const tiles = (title, xs) => { const hits = xs.filter(x => x.name.toLowerCase().includes(q)); return hits.length ? `<h3>${title}</h3><div class="tiles">${hits.map(x => `<button data-act="pickarms" data-src="${esc(x.id)}">${later(() => R.svg(Object.assign(shown(x.design), { shape: 'heater', pole: false }, whole ? {} : { quarter: null })))}${esc(x.name)}</button>`).join('')}</div>` : ''; };
+    const tiles = (title, xs) => { const hits = xs.filter(x => x.name.toLowerCase().includes(q)); return hits.length ? `<h3>${title}</h3><div class="tiles">${hits.map(x => `<button data-act="pickarms" data-src="${esc(x.id)}">${later(() => R.svg(Object.assign(shown(x.design), { shape: 'heater', pole: false }, whole ? {} : { quarter: null, point: null })))}${esc(x.name)}</button>`).join('')}</div>` : ''; };
     const lib = S.list().map(x => ({ id: 'l' + x.id, design: x.design, name: x.design.name || T('Uden navn', 'Untitled') })), ex = H.examples.map((e, i) => ({ id: 'e' + i, design: e.design, name: tr(e.design.name) })).filter(x => !H.shapes[x.design.shape].bare && (whole || !x.design.quarter));
     fill('alist', tiles(T('Dit bibliotek', 'Your library'), lib) + tiles(T('Eksempler', 'Examples'), ex) || `<p class="muted">${T('Ingen våben matcher søgningen.', 'No arms match the search.')}</p>`, $('arms'));
   }
@@ -440,9 +445,10 @@
     json() { S.download(S.pack([cur()]), S.fileName(cur().name, 'json'), 'application/json'); },
     // While the panel is out of date its designs lack the latest edit, so they must not be used
     fix(b) { if (!waiting) commit(ui.fixes[+b.dataset.i]); }, sugg(b) { if (waiting) return; const d = M.clone(ui.sugg[+b.dataset.i]); d.gen = null; commit(d); },
-    addord(b) { ui.sel = M.at(cur(), part()).ords.length; edit((d, c) => c.ords.push(M.ord(b.dataset.id, newChargeTincture(d, c)))); reveal(); }, delord(b) { ui.stash = {}; ui.sel = null; edit((d, c) => c.ords.splice(+b.dataset.i, 1)); },
+    addord(b) { ui.sel = M.at(cur(), part()).ords.length; edit((d, c) => c.ords.push(M.ord(b.dataset.id, newChargeTincture(d, c), b.dataset.id === 'escutcheon' && !inShield() && M.spread(d) ? { over: true } : {}))); reveal(); }, delord(b) { ui.stash = {}; ui.sel = null; edit((d, c) => c.ords.splice(+b.dataset.i, 1)); },
     setfree(b) { const on = !!b.dataset.on, i = b.dataset.i; 
       edit((d, c) => { const o = i === 'felt' ? c.field : c.ords[+i]; o.free = on; o.dx = o.dx || 0; o.dy = o.dy || 0; }); },
+    setover(b) { edit((d, c) => { const o = c.ords[+b.dataset.i]; if (b.dataset.on) o.over = true; else delete o.over; }); },
     crest(b) { edit(d => { if (!b.checked) { ui.stash.crest = d.crest; d.crest = null; } else d.crest = ui.stash.crest || M.crestFor(d); }); },
     addcharge() { openPicker(-1); }, swapcharge(b) { openPicker(+b.dataset.i); }, dupcharge(b) { const i = +b.dataset.i, n = M.at(cur(), part()).charges.length; if (n >= 6) return; ui.sel = n; edit(d => R.duplicate(d, part(), i)); reveal(); }, delcharge(b) { ui.sel = null; ui.copy = {}; ui.dele = {}; edit(d => R.remove(d, part(), [+b.dataset.i])); }, closepicker() { $('picker').close(); },
     pickpart(b) { ui.dele[part() + '.' + b.dataset.i] = b.dataset.del; keepFocus(drawLeft); },
@@ -453,18 +459,20 @@
     layout(b) {
       const to = b.dataset.id, h0 = M.holder(cur(), part()), from = layoutOf(h0), k = tail(part()); if (to === from && !(to === 'four' && !(h0.third && h0.fourth))) return;
       change(to === 'one' ? 'coat' : from === 'one' ? 'quarter' : to === 'four' ? (h0.fourth ? 'third' : 'fourth') : k === 'third' ? 'quarter' : k === 'fourth' ? 'coat' : k, (h, fill) => {
-        if (to === 'one') return M.single(h);
+        if (to === 'one') { const { point } = h; M.single(h); if (point) h.point = point; return; }
         fill('quarter', () => M.coat('argent')); if (to === 'pale') h.join = 'pale'; else if (inShield()) h.join = 'quarter'; else delete h.join;
         if (to === 'two') { delete h.third; delete h.fourth; }
         if (to === 'four') { fill('third', () => from === 'one' ? M.coat('or') : M.clone(h.quarter)); fill('fourth', () => M.clone(h.coat)); } // begins as the field they repeated
       });
     },
+    point() { const k = tail(part()), on = !M.holder(cur(), part()).point; change(on ? 'point' : k === 'point' ? 'coat' : k, (h, fill) => { if (on) fill('point', () => M.coat('argent')); else delete h.point; }); },
     ownfield(b) { const k = b.dataset.key; change(k, (h, fill) => fill(k, () => M.clone(k === 'third' ? h.quarter : h.coat))); },
     repeat(b) { const k = b.dataset.key; change(k === 'third' ? 'quarter' : 'coat', h => { delete h[k]; }); },
     fetchfield() { openArms({ key: part() }); }, fetchinner(b) { openArms({ key: part(), i: +b.dataset.i }); }, closearms() { $('arms').close(); },
     pickarms(b) { const src = source(b.dataset.src), { key, i } = ui.arms; $('arms').close(); if (!src) return;
-      edit(d => { if (i === undefined) { M.holder(d, key)[tail(key)] = key.includes('/') ? M.plain(src.coat) : M.clone(src.coat); return; }
-        const n = M.at(d, key).ords[i].inner = { coat: M.plain(src.coat), quarter: src.quarter ? M.plain(src.quarter) : null, join: src.quarter && src.join !== 'pale' ? 'quarter' : 'pale' }; ['third', 'fourth'].forEach(k => { if (src[k]) n[k] = M.plain(src[k]); }); }); },
+      edit(d => { if (i === undefined) { // an inescutcheon over all belongs to the whole shield and stays
+          const over = M.overs(d).filter(x => x.key === key).map(x => x.o), c = M.holder(d, key)[tail(key)] = key.includes('/') ? M.plain(src.coat) : M.clone(src.coat); c.ords = c.ords.filter(o => !o.over).slice(0, 4 - over.length).concat(over); return; }
+        const n = M.at(d, key).ords[i].inner = { coat: M.plain(src.coat), quarter: src.quarter ? M.plain(src.quarter) : null, join: src.quarter && src.join !== 'pale' ? 'quarter' : 'pale' }; ['third', 'fourth', 'point'].forEach(k => { if (src[k]) n[k] = M.plain(src[k]); }); }); },
     newinner(b) { const i = +b.dataset.i, key = part(); edit((d, c) => { c.ords[i].inner = { coat: M.coat(c.ords[i].t), quarter: null, join: 'pale' }; }); openInner(i, key); draw(); toParts(); },
     editinner(b) { openInner(+b.dataset.i, part()); draw(); toParts(); },
     delinner(b) { ui.stash = {}; edit((d, c) => { delete c.ords[+b.dataset.i].inner; }); },

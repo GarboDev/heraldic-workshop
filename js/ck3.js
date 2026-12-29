@@ -132,6 +132,13 @@ H.ck3 = (function () {
         const s = Math.sign(deg), c = (s * (x - 0.5) - (y - 0.5)) / 2, z = Math.max(1 + 2 * Math.abs(c), v / p[1]); if (z * p[1] > v * 1.4) return false;
         put(p[0], [t], 0.5 + s * c, 0.5 - c, s * z, z); return true;
       };
+      // The small field in the base has curved sides, which the game cannot draw. It becomes one large block with straight sides instead, and its ordinaries are left out
+      if (fr.point) {
+        const name = H.T('Felt i skjoldfoden', 'Field in the base'), { x, slope } = fr.point; if (nested) { missing.add(name); return; }
+        if (e.kind === 'field') { rough.add(name); return wedge(e.field.t[0], X(x), Y(0), slope, 'down'); }
+        if (e.kind === 'ord') { missing.add(H.tr(cap(H.ordinaries[e.ord.id].da[1]))); return; }
+        if (e.charge.arr === 'semy' && Y(e.y - e.h / 2) < Y(0) + slope * (Math.abs(X(e.x) - X(x)) + L(e.w / 2))) return;
+      }
       if (e.kind === 'field') return field(e.field);
       if (e.kind === 'ord') return ord(e.ord);
       return charge(e.charge);

@@ -48,7 +48,7 @@ H.rules = (function () {
   // All coats of arms in the design, including those in inescutcheons. They are judged separately.
   const coatsOf = d => M.keys(d).filter(k => !k.includes('/') || !H.shapes[d.shape].bare).map(key => ({ key, c: M.at(d, key), name: partName(d, key) }));
   function partName(d, key) {
-    const h = M.holder(d, key), nos = M.fieldNos(h, key), side = !h.quarter ? '' : h.join === 'pale' ? (nos[0] === 1 ? T('venstre halvdel', 'left half') : T('højre halvdel', 'right half')) : T('felt ', nos.length > 1 ? 'quarters ' : 'quarter ') + nos.join(T(' og ', ' and '));
+    const h = M.holder(d, key), nos = M.fieldNos(h, key), side = key.split('/').pop() === 'point' ? T('feltet i skjoldfoden', 'field in the base') : !h.quarter ? '' : h.join === 'pale' ? (nos[0] === 1 ? T('venstre halvdel', 'left half') : T('højre halvdel', 'right half')) : T('felt ', nos.length > 1 ? 'quarters ' : 'quarter ') + nos.join(T(' og ', ' and '));
     return key.includes('/') ? `${T('Hjerteskjoldet', 'Inescutcheon')}${side && ', ' + side}: ` : side && cap(side) + ': ';
   }
   // The colours of an ordinary. A shield with its own arms has no colour of its own.
@@ -100,7 +100,7 @@ H.rules = (function () {
       };
       if (c.field.div === 'fretty' && ft[0] !== ft[1]) verdict('fret', clash(ft[1], [ft[0]]), ft[1], [ft[0]], T('gitterværket', 'fretwork'), FIELD(), false, (n, t) => { n.field.t[1] = t; });
       c.ords.forEach((o, i) => {
-        if (o.inner) return; // complete arms are exempt from the rule of tincture, as with quartering
+        if (o.inner || o.over && M.spread(d)) return; // complete arms are exempt from the rule of tincture, as with quartering, and an inescutcheon over all does not lie on this field alone
         if (o.t2) {
           const edge = o.id === 'bordure', gone = !edge && ft.length === 1 && [o.t2, o.t].find(t => t === ft[0]);
           if (o.t === o.t2) add('ord-same', 3, name + (edge ? T('Borten er ensfarvet', 'The bordure is a single colour') : T('Mønstret kan ikke ses', 'The pattern cannot be seen')), edge ? T('De to tinkturer i borten er ens.', 'The two tinctures in the bordure are the same.') : T('De to tinkturer er ens.', 'The two tinctures are the same.') + ` (${cap(ordName(o))})`, () => [recolour(T('Skift den ene til', 'Change one of them to'), (n, t) => { M.at(n, key).ords[i].t2 = t; }, o.t)]);
