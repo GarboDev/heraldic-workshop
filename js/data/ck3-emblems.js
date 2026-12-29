@@ -252,6 +252,8 @@ H.ck3Emblems = {
   fess_checky: [2, 0, 375, 1000, 625],
   bend_checky: [2, 0, 0, 1000, 1000],
   orle: [1, 187, 109, 812, 890],
+  chain: [1, 320, 54, 679, 953],
+  chains: [2, 179, 101, 820, 878],
   label_03: [1, 0, 113, 1000, 355],
   checkers_diagonal_6x6: [2, 0, 0, 1000, 1000],
   checkers_diagonal_6x3: [2, 0, 0, 1000, 1000]

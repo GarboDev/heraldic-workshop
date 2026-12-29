@@ -12,7 +12,7 @@ H.model = (function () {
   const OLD = { lion7: 'lionplain', lionp_s: 'lionplong', lionaxe: 'lion', lioncrowned: 'lion', liongelre: 'lion', warhammer: 'mace', crosscalatrava: 'crossflory', crossmaltese: 'crosspattee' };
   // Charges whose earlier drawing had a detail colour. In old designs it still goes to the claws and tongue
   const HAD_DETAIL = ['leopard'];
-  const PLACES = ['field', 'ord', 'chief', 'over', 'mark'];
+  const PLACES = ['field', 'ord', 'chief', 'bordure', 'over', 'mark'];
   const ARRS = ['auto', 'row', 'col', 'bend', 'bends', 'chevron', 'cross', 'saltire', 'circle', 'orle', 'orleout', 'semy'];
 
   function coat(t1, t2) {
@@ -162,7 +162,9 @@ H.model = (function () {
   // Changes every tincture of an ordinary with the function r
   function tintOrd(o, r) { o.t = r(o.t); o.t2 = r(o.t2); if (o.cot) o.cot.t = r(o.cot.t); }
   const centralOrd = c => c.ords.find(o => H.ordinaries[o.id].central);
-  return { clone, coat, ord, charge, design, normalize, history, centralOrd, cot, patOf, tintOrd, holder, at, keys, fields, spread, overs, slots, fieldNos, single, plain, crestOf, crestFor, JOINS, PLACES, ARRS };
+  // The bordure a charge lies on, like the castles of Portugal, or null. Without a bordure the charge is placed as in the field
+  const bordureOf = (x, c) => x.place === 'bordure' && c.ords.find(o => o.id === 'bordure' && !o.inner) || null;
+  return { clone, coat, ord, charge, design, normalize, history, centralOrd, bordureOf, cot, patOf, tintOrd, holder, at, keys, fields, spread, overs, slots, fieldNos, single, plain, crestOf, crestFor, JOINS, PLACES, ARRS };
 })();
 
 // Sanitises imported SVG: only simple drawing elements and harmless attributes get through.

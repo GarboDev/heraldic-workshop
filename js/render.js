@@ -241,12 +241,63 @@ H.render = (function () {
 
   // The pieces along the edge grow inwards, so their outer edge stays put. Everything is measured in fr.u from the edge of the field.
   // rings: [middle, width] of each line. grown: how much further in the piece reaches than at its normal width
-  const rings = (id, w) => id === 'orle' ? [[0.0775 + 0.0275 * w, 0.055 * w]] : [[0.059 + 0.011 * w, 0.022 * w], [0.059 + 0.033 * w + 0.018 * Math.max(1, w), 0.022 * w]];
+  const INNER = ['orle', 'tressure', 'chain', 'chains'], RIMS = ['bordure', 'tressureflory'].concat(INNER); // the ordinaries that follow the edge. INNER: those that can be made thicker and leave the edge itself free
+  const rings = (id, w) => id === 'chain' || id === 'chains' ? [[0.065 + 0.035 * w, 0.07 * w]] : id === 'orle' ? [[0.0775 + 0.0275 * w, 0.055 * w]] : [[0.059 + 0.011 * w, 0.022 * w], [0.059 + 0.033 * w + 0.018 * Math.max(1, w), 0.022 * w]];
   const trimUnit = w => Math.max(0.5, Math.min(1, w)) / 8; // the size of the pattern on a bordure
   function grown(coat, id) {
     const o = coat.ords.find(x => x.id === id), w = o && o.w || 1, end = w => { const r = rings(id, w).pop(); return r[0] + r[1] / 2; };
     if (id === 'bordure' && o && o.line !== 'straight') return 0.1 * (w - 1) + trimUnit(w) * 0.22 * PATTERNS[o.line].amp;
-    return w === 1 ? 0 : id === 'bordure' ? 0.1 * (w - 1) : id === 'orle' || id === 'tressure' ? end(w) - end(1) : 0;
+    return w === 1 ? 0 : id === 'bordure' ? 0.1 * (w - 1) : INNER.includes(id) ? end(w) - end(1) : 0;
+  }
+
+  /* ---------- Chains ---------- */
+  // Everything is measured in fr.u and grows with the thickness of the chain. len, wide: a link seen from the front, band: its thickness, bar: a link seen from the side, gap: what is seen of that one, joint: the radius of the round links, hub: of the one in the middle
+  const LINK = { len: 0.1, wide: 0.07, band: 0.02, bar: 0.026, gap: 0.045, joint: 0.046, hub: 0.055 };
+  // A bar with round ends and its middle at x, y. a: its direction, back: drawn the other way round, so it becomes a hole
+  function pill(x, y, a, len, wide, back) {
+    const r = wide / 2, h = Math.max(0.01, len / 2 - r), c = Math.cos(a), s = Math.sin(a), at = (p, q) => `${f(x + p * c - q * s)} ${f(y + p * s + q * c)}`, arc = p => `A${f(r)} ${f(r)} 0 0 ${back ? 0 : 1} ${p}`;
+    return back ? `M${at(-h, r)}L${at(h, r)}${arc(at(h, -r))}L${at(-h, -r)}${arc(at(-h, r))}Z` : `M${at(-h, -r)}L${at(h, -r)}${arc(at(h, r))}L${at(-h, r)}${arc(at(-h, -r))}Z`;
+  }
+  // The links of a chain along the edge, and with arms also from the middle out to it. A round link sits in every corner and where an arm ends, and the rest are spread evenly between them.
+  // Returns layers: the paths from bottom to top, and nodes: the middle of every link along the edge seen from the front, in order
+  const chained = {};
+  function chainOf(fr, w, arms) {
+    const rim = fr.ring || fr.d, room = fr.d === H.shapes.gonfanon.d ? 28 : 0, u = fr.u, key = [rim, u, w, room, arms ? [fr.cx, fr.cy] : ''].join('|'); if (chained[key]) return chained[key];
+    const K = Object.fromEntries(Object.entries(LINK).map(([k, v]) => [k, v * u * w])), pitch = K.len + K.gap, pts = flat(inward(rim, u * rings('chain', w)[0][0], room)), N = pts.length, from = [0];
+    pts.forEach((p, i) => { const q = pts[(i + 1) % N]; from.push(from[i] + Math.hypot(q[0] - p[0], q[1] - p[1])); });
+    const L = from[N], at = s => { s = (s % L + L) % L; let i = 0; while (i < N - 1 && from[i + 1] < s) i++; const p = pts[i], q = pts[(i + 1) % N], k = (s - from[i]) / (from[i + 1] - from[i] || 1); return [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k]; };
+    const apart = (a, b) => { const d = Math.abs(a - b) % L; return Math.min(d, L - d); }, angle = (p, q) => Math.atan2(q[1] - p[1], q[0] - p[0]), diff = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
+    // Where a line from c in the direction a first meets the chain
+    const hit = (c, a) => { let best = null; const x = Math.cos(a), y = Math.sin(a); pts.forEach((p, i) => { const q = pts[(i + 1) % N], vx = q[0] - p[0], vy = q[1] - p[1], det = vx * y - vy * x; if (Math.abs(det) < 1e-9) return; const px = p[0] - c[0], py = p[1] - c[1], t = (vx * py - vy * px) / det, k = (x * py - y * px) / det; if (t > 0 && k >= -1e-6 && k <= 1 + 1e-6 && (!best || t < best.t)) best = { a, t, s: from[i] + k * (from[i + 1] - from[i]) }; }); return best; };
+    const reach = u * 0.05, corners = pts.map((p, i) => ({ p, s: from[i], turn: diff(angle(at(from[i] - reach), p), angle(p, at(from[i] + reach))) })).filter(c => c.turn > 0.6).sort((a, b) => b.turn - a.turn).reduce((r, c) => r.some(o => apart(o.s, c.s) < pitch * 0.9) ? r : r.concat(c), []);
+    // The least angle between the links that meet at s. a: the direction of an arm that ends there
+    const least = (s, a) => { const p = at(s), d = [angle(p, at(s - reach)), angle(p, at(s + reach))].concat(a === undefined ? [] : a + Math.PI); return Math.min(...d.flatMap((x, i) => d.slice(0, i).map(y => diff(x, y)))); };
+    const c = [fr.cx, fr.cy], spokes = [];
+    if (arms) { // the slanting arms go to the corners of the chain, if there are any and the links have room there
+      const add = a => { let h = hit(c, a); const tip = h && corners.find(o => apart(o.s, h.s) < pitch * 0.9 && diff(angle(c, o.p), a) < 0.15); if (tip) h = { a: angle(c, tip.p), t: Math.hypot(tip.p[0] - c[0], tip.p[1] - c[1]), s: tip.s }; if (h && !spokes.some(o => apart(o.s, h.s) < pitch * 0.9)) spokes.push(h); }, q = Math.PI / 4;
+      [0, 2, 4, 6].forEach(i => add(i * q)); [1, 3, 5, 7].forEach(i => { const near = corners.filter(o => least(o.s, angle(c, o.p)) > 0.5).map(o => angle(c, o.p)).filter(a => diff(a, i * q) < 0.45).sort((a, b) => diff(a, i * q) - diff(b, i * q)); add(near.length ? near[0] : i * q); });
+    }
+    const joints = spokes.map(o => o.s); corners.forEach(o => { if (!joints.some(s => apart(s, o.s) < pitch * 0.9)) joints.push(o.s); });
+    if (!joints.length) { const X = pts.map(p => p[0]), Y = pts.map(p => p[1]), top = hit([(Math.min(...X) + Math.max(...X)) / 2, (Math.min(...Y) + Math.max(...Y)) / 2], -Math.PI / 2); joints.push(top ? top.s : 0); }
+    joints.sort((a, b) => a - b);
+    let front = '', spoke = '', round = '', side = '', top = ''; const nodes = [], tuck = K.band * 1.75; // tuck: how far a link seen from the side reaches into its neighbours
+    const ringAt = (p, r) => pill(p[0], p[1], 0, 2 * r, 2 * r) + pill(p[0], p[1], 0, 2 * (r - K.band), 2 * (r - K.band), true), oval = (x, y, a) => pill(x, y, a, K.len, K.wide) + pill(x, y, a, K.len - 2 * K.band, K.wide - 2 * K.band, true), bar = (p, q) => pill((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, angle(p, q), Math.hypot(q[0] - p[0], q[1] - p[1]), K.bar);
+    // The round links. The links along the edge go through them, and the arms end hidden beneath them, as there is no room for more in the hole. In a very narrow corner the links along the edge end beneath too (over).
+    // A round link is a little larger when the angle is small. r: its radius, from: how far from its middle the links along the edge begin
+    const ends = joints.map(s => { const o = spokes.find(o => o.s === s), turn = least(s, o && o.a), over = least(s) < 1.1, r = o || over ? Math.max(K.joint, Math.min(K.joint * 1.35, K.bar * 0.6 / Math.sin(turn / 2))) : K.joint; return { s, turn, over, r, from: over ? r - K.band / 2 : K.len / 2 - tuck + r - K.joint }; });
+    ends.forEach((e, i) => {
+      const next = ends[(i + 1) % ends.length], s = e.s, len = i + 1 < ends.length ? next.s - s : next.s + L - s, n = Math.max(1, Math.round(len / pitch)), step = len / n;
+      for (let k = 0; k < n; k++) { const m = s + k * step, a = at(m - K.len / 2), b = at(m + K.len / 2);
+        if (k) { front += oval((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, angle(a, b)); nodes.push([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]); } else { const p = at(m), d = ringAt(p, e.r); if (e.over) top += d; else round += d; nodes.push(p); }
+        side += bar(at(m + (k ? K.len / 2 - tuck : e.from)), at(m + step - (k < n - 1 ? K.len / 2 - tuck : next.from))); }
+    });
+    // On the arms the first and last link seen from the front stand so far from the ends that they are clear of those on the neighbours
+    const turns = spokes.map(o => o.a), tight = Math.min(...turns.flatMap((a, i) => turns.slice(0, i).map(b => diff(a, b))), Math.PI / 2), lead = Math.max(K.hub, K.wide * 0.56 / Math.sin(tight / 2) - K.gap);
+    spokes.forEach(({ a, t, s }) => {
+      const e = ends.find(x => x.s === s), end = t - Math.max(e.r, K.wide / Math.sin(Math.min(e.turn, Math.PI / 2)) - K.gap), last = t - e.r + K.band / 2, m = Math.max(0, Math.round((end - lead - K.gap) / pitch)), gap = (end - lead - m * K.len) / (m + 1), on = r => [c[0] + Math.cos(a) * r, c[1] + Math.sin(a) * r]; if (last <= K.hub) return;
+      let r = K.hub - K.band / 2; for (let i = 0; i <= m; i++) { const far = lead + (i + 1) * gap + i * K.len; spoke += bar(on(r), on(i < m ? far + tuck : last)); if (i < m) { front += oval(...on(far + K.len / 2), a); r = far + K.len - tuck; } }
+    });
+    return chained[key] = { layers: [front, spoke, round + (spokes.length ? ringAt(c, K.hub) : ''), side, top].filter(Boolean), nodes };
   }
 
   // Only used by plan(). shifted: what fn logs lies at x, y in the current frame, scaled by k
@@ -380,10 +431,14 @@ H.render = (function () {
   const compony = {};
   function componyPath(d, b, cell) {
     const key = [d, b, cell].join('|'); if (compony[key]) return compony[key];
-    const R = ruler(d), L = R.L, at = s => R.at(((s % L) + L) % L), angle = (p, q) => Math.atan2(q[1] - p[1], q[0] - p[0]), dir = (s, r) => angle(at(s), at(r));
-    const diff = (p, q) => Math.atan2(Math.sin(q - p), Math.cos(q - p)), win = b * 0.7, bend = s => { const p = at(s); return Math.abs(diff(angle(at(s - win), p), angle(p, at(s + win)))); };
+    // Measuring a point is slow, and most of the points are the same for every width, so they are remembered while the width is being changed
+    const R = ruler(d), L = R.L, seen = R.seen && R.seen.size < 20000 ? R.seen : R.seen = new Map(), at = s => { s = ((s % L) + L) % L; let p = seen.get(s); if (!p) seen.set(s, p = R.at(s)); return p; }, angle = (p, q) => Math.atan2(q[1] - p[1], q[0] - p[0]), dir = (s, r) => angle(at(s), at(r));
+    const diff = (p, q) => Math.atan2(Math.sin(q - p), Math.cos(q - p)), win = b * 0.7, turned = (o, p, q) => Math.abs(diff(angle(o, p), angle(p, q))), bend = s => turned(at(s - win), at(s), at(s + win));
     // 1. Corners: sharp bends, and outward rounded corners that are tighter than the bordure
-    const N = Math.ceil(L), B = Array.from({ length: N }, (_, i) => bend(i * L / N)), W = Math.ceil(win * N / L), corners = [];
+    // Only bends of at least 0.7 matter below. The points in between are first guessed from the nearest two in G, which is at most 0.5 wrong, and only measured if the bend could be that large
+    const N = Math.ceil(L), G = Array.from({ length: N }, (_, i) => at(i * L / N)), guess = i => { const j = Math.floor(i), k = i - j, p = G[(j % N + N) % N], q = G[((j + 1) % N + N) % N]; return [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k]; };
+    const wrong = (p, q) => Math.asin(Math.min(1, 0.5 / Math.hypot(p[0] - q[0], p[1] - q[1]))), flatAt = i => { const p = G[i], o = guess(i - win * N / L), q = guess(i + win * N / L); return turned(o, p, q) + wrong(o, p) + wrong(p, q) < 0.69; };
+    const B = G.map((_, i) => flatAt(i) ? 0 : bend(i * L / N)), W = Math.ceil(win * N / L), corners = [];
     B.forEach((v, i) => {
       if (v < 0.7) return;
       for (let k = 1; k <= W; k++) if (B[(i + k) % N] > v || B[(i + N - k) % N] >= v) return;
@@ -503,6 +558,7 @@ H.render = (function () {
         return `<clipPath id="${id}"><path d="${rim}"/></clipPath><g clip-path="url(#${id})">${band}</g><path d="${rim}" fill="none" stroke="${INK}" stroke-width="${sw}"/>`;
       }
       case 'orle': case 'tressure': return rings(o.id, o.w || 1).map(r => ring(r[0], u * r[1], fl)).join('');
+      case 'chain': case 'chains': { const c = chainOf(fr, o.w || 1, o.id === 'chains'); return c.layers.map(d => path(d)).join(''); }
       case 'tressureflory': { // the lilies alternately point outwards and inwards
         const q = f(u * 0.0016 * 100) / 100;
         return along(inward(rim, u * 0.09, room), 16).map((a, i) => `<path d="${FLEUR}" fill="${fl}" stroke="${INK}" stroke-width="${f(sw / q)}" transform="translate(${f(a[0])} ${f(a[1])}) rotate(${f(a[2] + (i % 2 ? 180 : 0))}) scale(${q})"/>`).join('') + ring(0.07, u * 0.022, fl) + ring(0.11, u * 0.022, fl);
@@ -524,7 +580,7 @@ H.render = (function () {
   /* ---------- Charges ---------- */
   const accentOf = (ch, coat) => ch.accent !== 'auto' ? ch.accent : autoAccent(ch, coat);
   function autoAccent(ch, coat) {
-    const D = H.charges[ch.id], like = H.nearest(ch.t), under = H.nearest(ch.place === 'ord' ? (H.model.centralOrd(coat) || {}).t : ch.place === 'chief' ? (coat.ords.find(o => o.id === 'chief') || {}).t : coat.field.t[0]);
+    const D = H.charges[ch.id], like = H.nearest(ch.t), under = H.nearest(ch.place === 'ord' ? (H.model.centralOrd(coat) || {}).t : ch.place === 'chief' ? (coat.ords.find(o => o.id === 'chief') || {}).t : (H.model.bordureOf(ch, coat) || {}).t || coat.field.t[0]);
     if (D.acc === 'gules') return like === 'gules' || under === 'gules' ? (like === 'azure' || under === 'azure' ? 'or' : 'azure') : 'gules';
     if (D.acc === like) return like === 'or' ? 'gules' : 'or';
     return D.acc;
@@ -592,7 +648,7 @@ H.render = (function () {
   function hem(coat, fr) {
     const has = id => coat.ords.some(o => o.id === id), G = H.shapes.gonfanon, rim = fr.room || fr.ring || (fr.d === G.d ? cutout(G.d, 0, 0, G.w, G.tails) : fr.d);
     const y = Math.max(fr.under || 0, has('label') ? fr.labelY + fr.u * 0.16 : has('chief') ? fr.h * 0.28 : 0), low = has('base') ? fr.h * 0.78 : fr.h;
-    return { d: y || low < fr.h ? cutout(rim, 0, y, fr.w, low - y) : rim, y, k: fr.u * (has('bordure') ? 0.1 + grown(coat, 'bordure') : has('tressureflory') ? 0.17 : has('orle') || has('tressure') ? 0.135 + Math.max(...['orle', 'tressure'].filter(has).map(id => grown(coat, id))) : 0) };
+    return { d: y || low < fr.h ? cutout(rim, 0, y, fr.w, low - y) : rim, y, k: fr.u * (has('bordure') ? 0.1 + grown(coat, 'bordure') : has('tressureflory') ? 0.17 : INNER.some(has) ? 0.135 + Math.max(...INNER.filter(has).map(id => grown(coat, id))) : 0) };
   }
   const nearest = pts => { let m = Infinity; pts.forEach((p, i) => { for (let j = 0; j < i; j++) m = Math.min(m, Math.hypot(p[0] - pts[j][0], p[1] - pts[j][1])); }); return m; };
   // The distance from x, y to the central ordinary; negative on the ordinary itself
@@ -613,8 +669,10 @@ H.render = (function () {
     return Infinity;
   }
   // n points along the outline d, clear of the central ordinary. The longest free stretches get the most charges.
-  function beside(d, n, s, main, E, fr) {
-    const M = 240, all = along(d, M), open = all.map(p => fromOrd(main, fr, p[0], p[1] + E.y) >= s * 0.5 + fr.u * 0.015), from = open.indexOf(false); if (from < 0) return along(d, n);
+  function beside(d, n, s, main, E, fr) { return among(d, n, s, p => fromOrd(main, fr, p[0], p[1] + E.y) >= s * 0.5 + fr.u * 0.015); }
+  // The same where only the points that pass the test free can be used
+  function among(d, n, s, free) {
+    const M = 240, all = along(d, M), open = all.map(free), from = open.indexOf(false); if (from < 0) return along(d, n);
     const runs = []; for (let i = 1, r = null; i <= M; i++) { const k = (from + i) % M; if (open[k]) { if (!r) runs.push(r = { at: [], n: 0 }); r.at.push(k); } else r = null; }
     if (!runs.length) return along(d, n);
     const step = Math.hypot(all[1][0] - all[0][0], all[1][1] - all[0][1]) || 1, room = r => (r.at.length * step + s) / (r.n + 1);
@@ -636,6 +694,29 @@ H.render = (function () {
     const at = s => { const d = inward(E.d, E.k + fr.u * 0.02 + s * 0.52); return mirrored(main ? beside(d, n, s, main, E, fr) : along(d, n), fr.w / 2, fr.u * 0.03); }, fits = s => nearest(at(s)) >= s;
     let s = fr.u * 0.21; if (!fits(s)) { let lo = fr.u * 0.03, hi = s; for (let i = 0; i < 6; i++) { s = (lo + hi) / 2; if (fits(s)) lo = s; else hi = s; } s = lo; }
     return orles[key] = { depth: E.k + fr.u * 0.04 + s, E, cells: at(s).map(p => ({ x: p[0], y: p[1] + E.y, w: s, h: s, out: p[2] })) };
+  }
+  // n points along the outline d: one at the top centre, one in each sharp corner when there are enough of them, and the rest evenly between. The two sides mirror each other
+  function cornered(d, n, mid, tol) {
+    const M = 480, H2 = M / 2, all = along(d, M), at = i => all[((Math.round(i) % M) + M) % M], turn = i => { const a = at(i - 3), b = at(i), c = at(i + 3), t = Math.atan2(c[1] - b[1], c[0] - b[0]) - Math.atan2(b[1] - a[1], b[0] - a[0]); return Math.atan2(Math.sin(t), Math.cos(t)); };
+    if (all.some((p, i) => Math.hypot(p[0] + at(M - i)[0] - 2 * mid, p[1] - at(M - i)[1]) > tol)) return along(d, n);
+    const bends = all.map((_, i) => turn(i)), corners = []; for (let i = 6; i < H2 - 6; i++) if (bends[i] > 0.5 && ![-4, -3, -2, -1, 1, 2, 3, 4].some(k => bends[i + k] > bends[i] + (k < 0 ? 1e-6 : 0) || k < 0 && corners.includes(i + k))) corners.push(i);
+    const low = n % 2 ? 0 : 1, side = (n - 1 - low) / 2; if (side < 1) return along(d, n);
+    // stops: the corners in use on one side. The last stretch ends at the bottom centre, with a charge there only when the number is even
+    const lay = stops => {
+      const ends = [0, ...stops, H2], runs = stops.concat(H2).map((e, i) => ({ from: ends[i], len: e - ends[i], n: 0, tail: i === stops.length && !low ? 0.5 : 1 })), step = r => r.len / (r.n + r.tail);
+      for (let i = stops.length; i < side; i++) runs.reduce((a, b) => step(b) > step(a) + 0.5 ? b : a).n++;
+      const half = stops.concat(runs.flatMap(r => Array.from({ length: r.n }, (_, j) => r.from + (j + 1) * step(r)))); return [0, ...(low ? [H2] : []), ...half, ...half.map(i => M - i)].sort((a, b) => a - b);
+    };
+    const gap = r => Math.min(...r.map((v, i) => (i + 1 < r.length ? r[i + 1] : M) - v)), pick = [corners, corners.slice(0, 1)].filter(c => c.length && c.length <= side).map(lay).find(r => gap(r) >= M / n * 0.6);
+    return (pick || lay([])).map(i => { const p = at(i); return [p[0], p[1], p[2]]; });
+  }
+  // n charges on the bordure o itself, along its middle and as large as its width allows. A chief or base on top of the bordure hides that part of it
+  const onEdges = {};
+  function onBordure(o, n, coat, fr) {
+    const b = fr.u * (0.1 * (o.w || 1) - (o.line === 'straight' ? 0 : trimUnit(o.w || 1) * 0.22 * PATTERNS[o.line].amp)), rim = fr.ring || fr.d, os = layers(coat, 'ords').map(i => coat.ords[i]), above = id => os.findIndex(x => x.id === id) > os.indexOf(o), y0 = above('chief') ? fr.h * 0.28 : -Infinity, y1 = above('base') ? fr.h * 0.78 : Infinity;
+    const key = [rim, fr.u, b, n, y0, y1].join('|'); if (onEdges[key]) return onEdges[key];
+    const d = inward(rim, b / 2, fr.d === H.shapes.gonfanon.d ? 28 : 0), full = b * 0.8, some = y0 > 0 || y1 < Infinity, pts = mirrored(some ? among(d, n, full, p => p[1] - full * 0.6 >= y0 && p[1] + full * 0.6 <= y1) : cornered(d, n, fr.w / 2, fr.u * 0.03), fr.w / 2, fr.u * 0.03), s = Math.min(full, n > 1 ? Math.max(fr.u * 0.02, nearest(pts) * 0.95) : full);
+    return onEdges[key] = pts.map(p => ({ x: p[0], y: p[1], w: s, h: s, out: p[2] }));
   }
   // Points for n charges in the shape of a chevron, cross, saltire or circle, measured from the centre. w and h: the room
   function figureOf(n, arr, w, h) {
@@ -708,11 +789,15 @@ H.render = (function () {
     }
     return r;
   }
+  // Charges cs that share the positions all take turns: the ones that belong to ch
+  function turns(ch, cs, all) { const order = cs.flatMap((c, j) => seq(c.n, u => ({ c, j, u: u + 0.5 / c.n }))).sort((a, b) => a.u - b.u || a.j - b.j); return all.filter((_, i) => order[i].c === ch); }
   function cells(ch, coat, fr) {
     const aspect = ch.id === 'custom' ? 1 : H.charges[ch.id].w / H.charges[ch.id].h, main = H.model.centralOrd(coat);
     if (ch.place !== 'mark') fr = Object.assign({}, fr, hoisted(main, fr) ? { cx: fr.crossX } : { crossX: 0 }); // the charges follow the cross
     if (ch.place === 'mark') return [{ x: fr.cx, y: fr.area[1] + fr.u * 0.09, w: fr.u * 0.17, h: fr.u * 0.17 }];
     if (ch.place === 'chief' && coat.ords.some(o => o.id === 'chief')) { const q = fr.h * 0.28; return grid(ch.n, inside(fr, [fr.area[0], q * 0.12, fr.area[2], q * 0.76], ch.n), 'row'); }
+    const rim = H.model.bordureOf(ch, coat); // several kinds on the bordure take turns
+    if (rim) { const cs = coat.charges.filter(c => H.model.bordureOf(c, coat)); return turns(ch, cs, onBordure(rim, cs.reduce((s, c) => s + c.n, 0), coat, fr)).map(c => ch.arr === 'orleout' ? Object.assign({ rot: c.out }, c) : c); }
     if (ch.arr === 'semy') {
       const q = fr.u / 4.4, r = [];
       for (let j = 0, y = q * 0.35; y < fr.h + q; j++, y += q * 0.95) for (let x = fr.w / 2 - Math.ceil(fr.w / q) * q + (j % 2 ? q / 2 : 0); x < fr.w + q; x += q) if (x > -q && y > -q) r.push({ x, y, w: q * 0.68, h: q * 0.68 });
@@ -720,21 +805,21 @@ H.render = (function () {
     }
     if (ch.place === 'ord' && main) return onOrd(main, ch.n, fr);
     // Charges along the edge or in a circle leave the middle to the others. Several kinds along the edge take turns.
-    const rounds = arrs => coat.charges.filter(c => c.n > 1 && arrs.includes(c.arr) && c.place !== 'mark' && !(c.place === 'ord' && main) && !(c.place === 'chief' && coat.ords.some(o => o.id === 'chief')));
+    const rounds = arrs => coat.charges.filter(c => c.n > 1 && arrs.includes(c.arr) && c.place !== 'mark' && !H.model.bordureOf(c, coat) && !(c.place === 'ord' && main) && !(c.place === 'chief' && coat.ords.some(o => o.id === 'chief')));
     const edge = rounds(EDGE), wheel = rounds(['circle']), ring = edge.length ? orle(edge.reduce((s, c) => s + c.n, 0), coat, fr, main) : null;
-    const turns = (cs, all) => { const order = cs.flatMap((c, j) => seq(c.n, u => ({ c, j, u: u + 0.5 / c.n }))).sort((a, b) => a.u - b.u || a.j - b.j); return all.filter((_, i) => order[i].c === ch); };
-    if (edge.includes(ch)) return turns(edge, ring.cells).map(c => ch.arr === 'orleout' ? Object.assign({ rot: c.out }, c) : c);
+    if (edge.includes(ch)) return turns(ch, edge, ring.cells).map(c => ch.arr === 'orleout' ? Object.assign({ rot: c.out }, c) : c);
     if (!main && (ch.place !== 'over' || fr.bare || ch.arr === 'circle')) {
       if (ring) { const a = fr.area, r = roomIn(ring.E.d, fr.w, fr.h, [a[0], a[1] - ring.E.y, a[2], a[3]], 1, ring.depth); fr.area = [r[0], r[1] + ring.E.y, r[2], r[3]]; }
       if (wheel.length) {
-        const all = shaped(wheel.reduce((s, c) => s + c.n, 0), 'circle', fr.area, coat, fr); if (wheel.includes(ch)) return turns(wheel, all);
+        const all = shaped(wheel.reduce((s, c) => s + c.n, 0), 'circle', fr.area, coat, fr); if (wheel.includes(ch)) return turns(ch, wheel, all);
         const x = fr.area[0] + fr.area[2] / 2, y = fr.area[1] + fr.area[3] / 2, q = Math.max(fr.u * 0.08, Math.hypot(all[0].x - x, all[0].y - y) - all[0].w * 0.55) * 0.78; fr.area = [x - q, y - q, 2 * q, 2 * q];
       }
-    } else if (wheel.includes(ch)) return turns(wheel, shaped(wheel.reduce((s, c) => s + c.n, 0), 'circle', fr.area, coat, fr));
+    } else if (wheel.includes(ch)) return turns(ch, wheel, shaped(wheel.reduce((s, c) => s + c.n, 0), 'circle', fr.area, coat, fr));
     const lay = r => ch.n > 1 && SHAPED.includes(ch.arr) ? shaped(ch.n, ch.arr, r, coat, fr) : ch.n > 1 && ch.arr === 'bends' ? sinister(ch.n, r, coat, fr) : grid(ch.n, r, ch.arr, aspect);
-    const inField = c => c.arr !== 'semy' && !edge.includes(c) && !wheel.includes(c) && (c.place === 'field' || (c.place === 'ord' && !main) || (c.place === 'chief' && !coat.ords.some(o => o.id === 'chief')));
+    const loose = c => c.place === 'field' || c.place === 'bordure' && !H.model.bordureOf(c, coat);
+    const inField = c => c.arr !== 'semy' && !edge.includes(c) && !wheel.includes(c) && (loose(c) || (c.place === 'ord' && !main) || (c.place === 'chief' && !coat.ords.some(o => o.id === 'chief')));
     const peers = coat.charges.filter(inField), nth = peers.indexOf(ch);
-    if (ch.place === 'field' && main && ch.arr === 'auto') {
+    if (loose(ch) && main && ch.arr === 'auto') {
       // Several kinds of charges share the positions around the ordinary
       const auto = peers.filter(c => c.arr === 'auto'), total = auto.reduce((s, c) => s + c.n, 0), from = auto.slice(0, auto.indexOf(ch)).reduce((s, c) => s + c.n, 0);
       const a = around(main, fr), cnt = a.z.map(() => 0);
@@ -780,8 +865,8 @@ H.render = (function () {
   }
   // Only arms whose ordinaries lie along the edges. With an ordinary through the middle the charges are placed around it as before.
   // tight: older arms with charges placed by hand keep the layout they were made for, see model.normalize
-  const AT_EDGE = ['chief', 'base', 'label', 'bordure', 'orle', 'tressure', 'tressureflory'], snug = c => !c.tight && c.ords.every(o => o.over || AT_EDGE.includes(o.id));
-  const inGroup = (c, coat) => c.place !== 'mark' && c.arr !== 'semy' && !(c.place === 'chief' && coat.ords.some(o => o.id === 'chief'));
+  const AT_EDGE = ['chief', 'base', 'label', 'bordure', 'orle', 'tressure', 'tressureflory', 'chain'], snug = c => !c.tight && c.ords.every(o => o.over || AT_EDGE.includes(o.id));
+  const inGroup = (c, coat) => c.place !== 'mark' && !H.model.bordureOf(c, coat) && c.arr !== 'semy' && !(c.place === 'chief' && coat.ords.some(o => o.id === 'chief'));
   // Slightly enlarged charges are fitted too. Beyond 1.3 they are meant to be larger than the field allows, and smaller ones keep their place while being resized.
   function groupFit(coat, fr, up) {
     const all = coat.charges.filter(c => inGroup(c, coat)), own = all.filter(c => c.place !== 'over'), use = own.length ? own : all; if (!use.length || all.some(c => c.n > 1 && EDGE.includes(c.arr))) return null;
@@ -791,7 +876,7 @@ H.render = (function () {
 
   /* ---------- Layers ---------- */
   // The charges from bottom to top. Without chosen layers (z) they follow the placement and then the list.
-  const PLACE = ['field', 'ord', 'chief', 'over', 'mark'], isSemy = c => c.arr === 'semy' && c.place !== 'mark';
+  const PLACE = H.model.PLACES, isSemy = c => c.arr === 'semy' && c.place !== 'mark';
   // The ordinaries (kind 'ords') have layers of their own: normally the central ones, then those along the edges, then the label.
   const ordStage = o => H.ordinaries[o.id].central ? 0 : o.id === 'label' ? 2 : 1;
   function layers(coat, kind) {
@@ -827,7 +912,7 @@ H.render = (function () {
   }
 
   /* ---------- Complete arms ---------- */
-  const movable = o => !['bordure', 'orle', 'tressure', 'tressureflory'].includes(o.id); // bordures always follow the edge
+  const movable = o => !RIMS.includes(o.id); // bordures always follow the edge
   // Where an ordinary stands when dx is 0, measured from the centre as in position()
   function homeX(design, key, o) { const S = H.shapes[design.shape]; return key === 'coat' && !design.quarter && hoisted(o, S) ? (S.crossX - middle(soloFrame(S, design.point && pointOf(S)))[0]) / S.w * 200 : 0; }
   // The frame with the room that is left when the ordinaries along the edges have taken theirs
@@ -835,7 +920,7 @@ H.render = (function () {
     const fr = Object.assign({}, fr0, { area: fr0.area.slice() }), has = id => coat.ords.some(o => o.id === id);
     const shrink = (l, t, b) => { fr.area = [fr.area[0] + l, fr.area[1] + t, fr.area[2] - 2 * l, fr.area[3] - t - b]; };
     fr.labelY = (has('chief') ? fr.h * 0.28 : fr.area[1] * 0.7) + fr.u * 0.03;
-    const line = ['bordure', 'orle', 'tressure', 'tressureflory'].filter(has), more = !line.length ? 0 : has('bordure') ? grown(coat, 'bordure') : Math.max(...line.map(id => grown(coat, id))), take = v => fr.u * Math.max(0, v + more);
+    const line = RIMS.filter(has), more = !line.length ? 0 : has('bordure') ? grown(coat, 'bordure') : Math.max(...line.map(id => grown(coat, id))), take = v => fr.u * Math.max(0, v + more);
     if (has('bordure')) { shrink(take(0.05), take(0.07), take(0.05)); fr.labelY += take(0.06); } else if (line.length) shrink(take(0.1), take(0.13), take(0.1));
     if (has('chief')) { const top = fr.h * 0.28 + fr.u * 0.03; shrink(0, Math.max(0, top - fr.area[1]), 0); }
     if (has('base')) shrink(0, 0, Math.max(0, fr.area[1] + fr.area[3] - fr.h * 0.77));
@@ -859,7 +944,7 @@ H.render = (function () {
     const ords = os => os.filter(o => (!P.homes || o.inner) && !(o.over && P.spread && !within(fr.key))).map( // when measuring, only the arms inside an inescutcheon matter
 o => !o.free || !movable(o) ? pickable(P, fr, 'ords.' + coat.ords.indexOf(o), drawOrd(o, fr, P, `${fr.key}/${coat.ords.indexOf(o)}/`)) : handle(P, fr, 'ords.' + coat.ords.indexOf(o), H.noun(H.ordinaries[o.id], 1), o.dx || 0, o.dy || 0, drawOrd(o, fr, P, `${fr.key}/${coat.ords.indexOf(o)}/`))).join('');
     // Ordinaries are drawn just before the first charge that must lie on top of them, together with any layers below them
-    const todo = layers(coat, 'ords').map(i => coat.ords[i]), STAGE = { field: 1, ord: 1, chief: 2, over: 2, mark: 3 }; let out = '', done = 0;
+    const todo = layers(coat, 'ords').map(i => coat.ords[i]), STAGE = { field: 1, ord: 1, chief: 2, bordure: 2, over: 2, mark: 3 }; let out = '', done = 0;
     const upTo = n => { let end = todo.length; while (end > done && ordStage(todo[end - 1]) >= n) end--; out += ords(todo.slice(done, end)); done = end; };
     layers(coat).forEach(i => { const c = coat.charges[i]; upTo(isSemy(c) ? 0 : STAGE[c.place]); out += put(c); });
     upTo(3); return out + (P.grid && isActive(P, fr0.key) ? gridSvg(fr0) : '');
@@ -1069,9 +1154,9 @@ o => !o.free || !movable(o) ? pickable(P, fr, 'ords.' + coat.ords.indexOf(o), dr
     const id = JSON.stringify([design.shape, !!hold.quarter, hold.join, !!hold.point, key, !!coat.tight, coat.ords.map(o => [o.id, o.n, o.w, o.free, !!o.over, H.model.cot(o) && [o.cot.style, o.line]]), cs.map(c => [c.id, c.n, c.place, c.arr, c.scale, c.dx, c.dy, c.pos, c.z])]);
     if (!known.has(id)) {
       const homes = measure(design), at = cs.map((c, i) => spots(design, key, i, homes)), order = layers(coat), r = cs.map(() => ({ host: -1, role: null }));
-      order.forEach((i, k) => { for (let m = k - 1; m >= 0 && r[i].host < 0; m--) { const j = order[m], role = roleOf(cs[i], cs[j], at[i], at[j]); if (role) { r[i] = { host: j, role }; continue; }
+      order.forEach((i, k) => { if (H.model.bordureOf(cs[i], coat)) return; for (let m = k - 1; m >= 0 && r[i].host < 0; m--) { const j = order[m], role = roleOf(cs[i], cs[j], at[i], at[j]); if (role) { r[i] = { host: j, role }; continue; }
         if (at[i].length && at[i].every(a => at[j].some(b => [0, 1].every(q => Math.abs(a[q] - b[q]) + a[q + 2] / 2 <= b[q + 2] / 2 * 1.05)))) r[i] = { host: j, role: null }; } });
-      if (known.size > 300) known.clear(); known.set(id, r);
+      if (known.size > 3000) known.clear(); known.set(id, r); // one round of suggestions asks about every charge, so there must be room for several rounds
     }
     return known.get(id);
   }
@@ -1144,7 +1229,7 @@ o => !o.free || !movable(o) ? pickable(P, fr, 'ords.' + coat.ords.indexOf(o), dr
   // The outline of one entry from plan(), measured in its own field: a list of { t: the tincture, r: polygons as lists of points }, drawn in that order. The lilies of the tressure are { t, lily: [x, y, degrees, height] }. A point is inside if it lies in an odd number of the polygons
   function outline(e) {
     const P = { fill: t => t }, { fr } = e, out = [], num = s => (s || '').match(/-?[\d.]+/g).map(Number);
-    if (e.kind === 'ord' && ['bordure', 'orle', 'tressure', 'tressureflory'].includes(e.ord.id)) {
+    if (e.kind === 'ord' && RIMS.includes(e.ord.id)) { // a chain counts as a plain line of the same width
       const o = e.ord, w = o.w || 1, rim = fr.ring || fr.d, room = fr.d === H.shapes.gonfanon.d ? 28 : 0, edge = k => flat(inward(rim, fr.u * k, room)), far = fr.w + fr.h;
       const compony = () => componyPath(rim, fr.u * 0.1 * w, fr.u * 0.14).split('M').slice(1).map(s => ({ t: o.t2, r: [s.replace('Z', '').split('L').map(p => p.split(' ').map(Number))] }));
       if (o.id === 'bordure') return [{ t: o.t, r: [[[-far, -far], [far, -far], [far, far], [-far, far]], edge(0.1 * w)] }].concat(o.t2 ? compony() : []);
@@ -1167,5 +1252,5 @@ o => !o.free || !movable(o) ? pickable(P, fr, 'ords.' + coat.ords.indexOf(o), dr
     return out;
   }
 
-  return { svg, outline, flat, chargeIcon, swatch, accentOf, partOf, follows, measure, plan, cotSize, spots, position, moveTo, shift, touched, arrange, duplicate, remove, layers, moveLayer, hosts, roles, snap, movable, homeX, halfFrame };
+  return { svg, outline, chainOf, RIMS, flat, chargeIcon, swatch, accentOf, partOf, follows, measure, plan, cotSize, spots, position, moveTo, shift, touched, arrange, duplicate, remove, layers, moveLayer, hosts, roles, snap, movable, homeX, halfFrame };
 })();

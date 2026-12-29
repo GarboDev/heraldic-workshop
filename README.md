@@ -10,8 +10,8 @@ The program starts in English. Danish can be selected at the top right.
 
 ### Design
 - **20 shapes:** shields, flags, banners and emblems
-- **543 charges:** searchable, from lions and eagles to crosses and geometric shapes
-- **20 field divisions, 18 ordinaries and 13 line styles**
+- **552 charges:** searchable, from lions and eagles to crosses and geometric shapes
+- **20 field divisions, 20 ordinaries and 13 line styles**
 - **Helm and crest** above the shield, with torse and mantling
 - **Classic tinctures and free colours**, with three palettes
 - **Colour individual parts** of many charges, such as claws, tongue or crown
@@ -23,7 +23,9 @@ The program starts in English. Danish can be selected at the top right.
 - **Move several at once:** Shift-click them, drag a box around them, double-click for all copies of a charge, or press Ctrl+A
 - **Cotises**, plain or potent, along both sides of a fess, pale, bend or chevron
 - **Compony, counter-compony and chequy ordinaries** in two tinctures, such as the chequy fess of the Stewarts
+- **Charges on the bordure**, such as the castles of Portugal, spread evenly along it and sized to fit its width
 - **Vairy and fretty fields**, and adjustable thickness for the bordure, orle and tressure
+- **Chains** along the edge of the shield, also with eight arms as in the arms of Navarre
 - **Change the layers** by dragging the ordinaries or charges in their lists; the first one is on top
 - **Remove what is selected** with the Delete key
 
@@ -36,7 +38,7 @@ The program starts in English. Danish can be selected at the top right.
 ### Inspiration
 - **Random generator** with themes, complexity levels, locked parts and repeatable seeds
 - **Family series:** create variations of your arms for sons, daughters and distant branches, following the customs of the region
-- **121 historical examples** to open and build on
+- **136 historical examples** to open and build on
 - **About heraldry:** illustrated articles on heraldry in general and the customs of each region, with sources
 
 ### Save and export

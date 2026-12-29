@@ -519,7 +519,15 @@ H.credits = [
   { id: "armring", name: "Arm Vested Fesswise Maintaining a Gemmed Ring", page: "https://heraldicart.org/arm/#arm-vested-fesswise-maintaining-a-gemmed-ring", source: "Beyeren Armorial", artist: "Claes Heinenzoon", license: "CC BY-SA 4.0" },
   { id: "armblessing", name: "Arm Vested Fesswise With A Hand Of Benediction", page: "https://heraldicart.org/arm/#arm-vested-fesswise-with-a-hand-of-benediction", source: "Opus Insignium Armorumque", artist: "Johann Weikhard von Valvasor", license: "CC BY-SA 4.0" },
   { id: "armsring", name: "Pair of Arms Vested Maintaining an Annulet", page: "https://heraldicart.org/arm/#pair-of-arms-vested-maintaining-an-annulet", source: "Insignia Anglica", artist: "Ukendt, bearbejdet af Forveleth Dunde", license: "CC BY-SA 4.0" },
-  { id: "ravenbanner", name: "Raven from raven banner", page: "https://commons.wikimedia.org/wiki/File:Raven_from_raven_banner.svg", source: "Wikimedia Commons", artist: "Skydrake", license: "CC BY-SA 3.0" }
+  { id: "ravenbanner", name: "Raven from raven banner", page: "https://commons.wikimedia.org/wiki/File:Raven_from_raven_banner.svg", source: "Wikimedia Commons", artist: "Skydrake", license: "CC BY-SA 3.0" },
+  { id: "cowbell", name: "Meuble héraldique Vache queue pendante", page: "https://commons.wikimedia.org/wiki/File:Meuble_h%C3%A9raldique_Vache_queue_pendante.svg", source: "Wikimedia Commons", artist: "Etxeko & Syryatsu", license: "CC BY-SA 4.0" },
+  { id: "crosschrist", name: "Cruz da Ordem de Cristo", page: "https://commons.wikimedia.org/wiki/File:Cruz_da_Ordem_de_Cristo.svg", source: "Wikimedia Commons", artist: "Gaèlic & Nuno Tavares", license: "CC BY-SA 3.0" },
+  { id: "moorcrowned", name: "Cross of Alcoraz Arms", page: "https://commons.wikimedia.org/wiki/File:Cross_of_Alcoraz_Arms.svg", source: "Wikimedia Commons", artist: "Echando una mano", license: "CC BY-SA 3.0" },
+  { id: "granadamotto", name: "Nasrid Coat of Arms", page: "https://commons.wikimedia.org/wiki/File:Nasrid_Coat_of_Arms.svg", source: "Wikimedia Commons", artist: "MDChaara", license: "CC BY-SA 4.0" },
+  { id: "keychain", name: "Coat of Arms of Gibraltar (1713-1836)", page: "https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Gibraltar_(1713-1836).svg", source: "Wikimedia Commons", artist: "Heralder", license: "CC BY-SA 4.0" },
+  { id: "castilla", name: "Castillo heráldico 02", page: "https://commons.wikimedia.org/wiki/File:Castillo_her%C3%A1ldico_02.svg", source: "Wikimedia Commons", artist: "Xavigivax", license: "CC BY-SA 4.0" },
+  { id: "eaglesicily", name: "Arms of the Aragonese Kings of Sicily (Shape Variant)", page: "https://commons.wikimedia.org/wiki/File:Arms_of_the_Aragonese_Kings_of_Sicily_(Shape_Variant).svg", source: "Wikimedia Commons", artist: "Heralder", license: "Public domain" },
+  { id: "eaglescroll", name: "Coa Illustration Elements Animal Eagle", page: "https://commons.wikimedia.org/wiki/File:Coa_Illustration_Elements_Animal_Eagle.svg", source: "Wikimedia Commons", artist: "Madboy74", license: "CC BY-SA 4.0" }
 ];
 H.licenseUrl = 'https://creativecommons.org/licenses/by-sa/4.0/';
 // Link to a CC licence from its name, e.g. CC BY 4.0

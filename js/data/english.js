@@ -169,6 +169,9 @@ bjælder|bells
 man|mane
 fæste|hilt
 vinduer|windows
+indre kors|inner cross
+kæde|chain
+port og vinduer|port and windows
 sejl og skjolde|sail and shields
 ædelsten|gems
 beslag|fittings
@@ -197,6 +200,8 @@ bånd|band
 I feltet|On the field
 På heroldsbilledet|On the ordinary
 På skjoldhovedet|On the chief
+På borten|On the bordure
+Med toppen udad|Tops outwards
 Over det hele|Over everything
 Lille mærke øverst|Small mark at the top
 Automatisk|Automatic
@@ -635,6 +640,15 @@ mullet8||Seen especially in Southern Europe.
 pentagram||Sir Gawain's shield device in the English poem about the Green Knight from the late 14th century.
 hexagram||Two triangles laid over each other. An old decorative and protective sign, used on seals, among other things.
 quina|Portuguese shield with roundels|The small shields of Portugal, quinas, arranged in a cross. Drawn for this program.
+quina10|Portuguese shield with ten roundels|The small shields of Portugal, quinas. The number of roundels varied in the oldest arms before it was fixed at five. Drawn for this program.
+cowbell|cow with collar and bell|Cows with bells are known from the arms of Béarn and, through them, of Andorra. Modern drawing.
+crosschrist||The sign of the Order of Christ. The order was founded in Portugal in 1319 and took over the property of the Templars there.
+moorcrowned|Moor's head with a crown and headband|After the Cross of Alcoraz, a cross with four Moors' heads, which belongs to Aragon and is also known from Sardinia. Here the heads are crowned.
+keychain|key on a chain (Gibraltar)|After the arms of Gibraltar of 1502, where the key hangs from the gate of the castle.
+castilla|castle with three towers, masonry and windows|Modern drawing of the castle of Castile, where the port and windows can have their own colour, often blue.
+granadamotto|motto of Granada in Arabic|The motto of the Nasrids, "There is no victor but God". The Nasrids ruled Granada until 1492. The motto stands on a bend in their arms.
+eaglesicily|eagle displayed, Aragonese-Sicilian style|After the arms of the Aragonese kings of Sicily. They combined the black eagle of the Hohenstaufen with the pales of Aragon. Modern drawing.
+eaglescroll|eagle with foliage in the tail|Modern drawing. Does not belong to any particular arms.
 axeolav|Saint Olaf's axe|Saint Olaf's axe, held by the Norwegian lion since 1280. Drawn for this program.
 ass||Mostly in canting arms. Drawn after Guillim's English treatise from the 17th century.
 camel||Rare. Drawn after Guillim's English treatise from the 17th century.
@@ -1072,11 +1086,26 @@ Mark|Mark|The county in Westphalia. The chequy fess recurs in the arms of many t
 Mainz|Mainz|The wheel of the archbishopric.
 Bern|Bern|The canting arms of the city. The bear walks up the bend.
 Zürich|Zurich|The city's shield divided per bend, known from the 14th century.
-Kastilien og León|Castile and León|One of the earliest quartered coats of arms, from the union of the kingdoms in 1230. The castle is drawn after a Spanish armorial; its gate and windows are actually blue.
+Kastilien og León|Castile and León|One of the earliest quartered coats of arms, from the union of the kingdoms in 1230. The castle for Castile and the lion for León are both canting.
 Aragonien|Aragon|Four red pallets on gold.
-Navarra|Navarre|The iron fittings of the shield became a golden star and later chains, which also run along the edge; here the edge is shown as an orle. The green gem in the middle is an emerald.
-Portugal, ældre|Portugal, ancient|Five small shields in a cross, before the red bordure with castles was added in the middle of the 13th century. The number of roundels varied. The two shields at the sides then pointed in towards the middle; here they stand upright.
+Navarra|Navarre|The iron fittings of the shield became a golden star and later chains, which also run along the edge. The green gem in the middle is an emerald.
+Portugal, ældre|Portugal, ancient|Five small shields in a cross, before the red bordure with castles was added in the middle of the 13th century. The number of roundels varied. The two shields at the sides then pointed in towards the middle.
 Santiagoordenen|Order of Santiago|The order of knighthood founded in 1170 to protect pilgrims and fight the Moors.
+Kastilien|Castile|The castle is canting, for castillo means castle. Alfonso VIII adopted it in the late 12th century.
+León|León|The lion is canting for the kingdom and the city. Alfonso VII is linked with the lion as early as the 12th century. The crown came later.
+Galicien|Galicia|The cup appears in armorials from the late 13th century and is often explained as a play on the name. The crosses came later, and today there are seven.
+Portugal|Portugal|The five blue shields, quinas, and the red bordure with castles. The bordure was added under Afonso III in the middle of the 13th century, and the shields at the sides were set upright in 1485. The number of castles long varied before it became seven.
+Granada|Granada|The Nasrids, the last Muslim royal dynasty of the peninsula. The bend carries the motto of the dynasty: "There is no victor but God". The kingdom fell in 1492.
+Alcoraz-korset|Cross of Alcoraz|The cross of Saint George with four Moors' heads was used by the kings of Aragon from the late 13th century. The name comes from a legend about the Battle of Alcoraz in 1096. The heads most often wear only a headband. The same sign later became that of Sardinia.
+Barcelona|Barcelona|The arms of the city with the cross of Saint George and the pales of the counts, known since the 14th century. The number of pales has changed over time.
+Béarn|Béarn|The viscounty north of the Pyrenees. The two cows with bells are also in the arms of Andorra, because Béarn was united with Foix in 1290.
+Andorra|Andorra|The country has had two princes jointly since 1278: the Bishop of Urgell, shown by a mitre and crozier, and the Count of Foix, shown by three pales. Below are the four pales of Catalonia and the cows of Béarn.
+Gibraltar|Gibraltar|Granted by Isabella and Ferdinand in 1502. The castle and the key show the town as the key to Spain.
+Spanien|Spain|Castile, León, Aragon and Navarre with the pomegranate of Granada in the point at the base. The combination dates from 1868. The present arms of 1981 also have the fleurs-de-lis of the royal house in the middle. The stalk and leaves of the pomegranate are actually green.
+Calatravaordenen|Order of Calatrava|The oldest order of knighthood in Castile, founded in 1158. The cross was first black and later became red.
+Kristusordenen|Order of Christ|The Portuguese successor to the Templars, founded in 1319. The cross stood on the sails when the Portuguese found the sea route to India.
+Haro|Haro|The lords of Biscay. The black wolves are canting, for lobo means wolf and Lope was the traditional first name of the family. The wolves often carry a lamb in their jaws; it is left out here.
+Alba (Álvarez de Toledo)|Alba (Álvarez de Toledo)|The family of the dukes of Alba. The third duke led the army of Spain in the Netherlands from 1567. The shield actually has fifteen checks; the number here follows the pattern of the program.
 Medici|Medici|The banking family of Florence. The blue ball with the fleurs-de-lis of France is said to have been granted by Louis XI in 1465. Before that, the number of balls varied.
 Barberini|Barberini|The family of Pope Urban VIII. The bees are seen all over Rome from the 17th century.
 Polen|Poland|The white eagle, the royal arms since 1295. Drawn in an older style for the Kingdom of Poland 1916-1918.

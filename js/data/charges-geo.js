@@ -37,9 +37,10 @@ H.ownArt = (function () {
     const g = fit(ngon(n, 1, d / Math.cos(Math.PI / n)), ngon(n, e / Math.cos(Math.PI / n), 0, Math.PI / n).reverse(), ...tips); put(id, g.w, g.h, g.L.map(poly).join('')); };
   open('pentagram', 5, Math.cos(Math.PI * 2 / 5), 0.13); open('hexagram', 6, 0.5, 0.13);
   put('shieldplain', 834, 1000, 'M4 4l826 0 0 290c0 330-166 556-413 702-247-146-413-372-413-702z');
-  // The small shield of Portugal with five roundels, and St Olaf's axe. {A} is the detail colour.
+  // The small shields of Portugal with five and with ten roundels, and St Olaf's axe. {A} is the detail colour.
   const own = (id, w, h, ...L) => { ids.push(id); H.chargeArt[id] = { w, h, s: L.map(([c, d]) => `<g fill="{${c}}" stroke="{L}" stroke-width="{W7}"><path d="${d}"/></g>`).join('') }; };
   own('quina', 834, 1000, ['F', 'M4 4l826 0 0 290c0 330-166 556-413 702-247-146-413-372-413-702z'], ['A', [[225, 215], [609, 215], [417, 410], [265, 605], [569, 605]].map(p => oval(p[0], p[1], 88, 88)).join('')]);
+  own('quina10', 834, 1000, ['F', 'M4 4l826 0 0 290c0 330-166 556-413 702-247-146-413-372-413-702z'], ['A', [[205, 160], [417, 160], [629, 160], [205, 360], [417, 360], [629, 360], [205, 560], [417, 560], [629, 560], [417, 760]].map(p => oval(p[0], p[1], 82, 82)).join('')]);
   own('axeolav', 372, 1000, ['A', 'M304 60l50 0 0 936-50 0z'], ['F', 'M364 130l0 170-74-10c-80 10-160 60-230 150-70-140-70-290 0-420 70 80 150 120 230 120z']);
   return ids;
 })();

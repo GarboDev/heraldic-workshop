@@ -75,6 +75,9 @@ H.ordinaries = {
   orle:    { da: ['en', 'indre bort', 'indre borter'], en: ['orle', 'orles'], max: 1, from: 1180, weight: 0.8 },
   tressure:{ da: ['en', 'dobbelt smal inderbort', 'inderborter'], en: ['double tressure', 'tressures'], max: 1, from: 1230, regions: ['eng', 'sco'], weight: 0.3 },
   tressureflory: { da: ['en', 'dobbelt smal inderbort med liljer', 'inderborter med liljer'], en: ['double tressure flory-counter-flory', 'tressures flory-counter-flory'], max: 1, from: 1230, regions: ['eng', 'sco'], weight: 0 },
+  // Chains, best known from Navarre. weight 0: never drawn by the generator, so old seeds still give the same arms. The years are estimates
+  chain:   { da: ['en', 'kædebort', 'kædeborte'], en: ['orle of chain', 'orles of chain'], max: 1, from: 1200, weight: 0 },
+  chains:  { da: ['en', 'kædebort med otte arme', 'kædeborte med otte arme'], en: ['cross, saltire and orle of chains', 'crosses, saltires and orles of chains'], max: 1, from: 1200, weight: 0 },
   canton:  { lax: true, da: ['en', 'kanton', 'kantoner'], en: ['canton', 'cantons'], max: 1, from: 1200, weight: 0.8 },
   escutcheon: { da: ['et', 'hjerteskjold', 'hjerteskjolde'], en: ['inescutcheon', 'inescutcheons'], max: 1, from: 1200, weight: 0.8 },
   label:   { lax: true, da: ['en', 'turnerkrave', 'turnerkraver'], en: ['label of three points', 'labels'], max: 1, from: 1200, weight: 0.4 }

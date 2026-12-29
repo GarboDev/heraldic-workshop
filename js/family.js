@@ -7,7 +7,7 @@ H.family = (function () {
   const T = H.T, tr = H.tr, num = n => T(['', 'en', 'to', 'tre', 'fire', 'fem', 'seks'], ['', 'one', 'two', 'three', 'four', 'five', 'six'])[n], cap = s => s[0].toUpperCase() + s.slice(1), an = w => (/^(?!uni|ewe)[aeiou]|^hour/i.test(w) ? 'An ' : 'A ') + w;
   const SMALL = ['mullet', 'crescent', 'annulet', 'roundel', 'lozenge', 'billet', 'martlet_s', 'escallop_s', 'lily_s', 'rose_s', 'cinquefoil_s', 'crosscrosslet', 'estoile', 'clover'];
   const STREWN = ['billet', 'crosscrosslet', 'lily_s', 'mullet', 'roundel', 'goutte', 'heart', 'lozenge'];
-  const RINGS = ['bordure', 'orle', 'tressure', 'tressureflory'];
+  const RINGS = H.render.RIMS;
 
   // Weights: how often each move is used for close relatives, collateral lines and distant branches. They are multiplied by `kin` for the region in periods.js
   const NEAR = { bordure: 3, compony: 2, chief: 3, mark: 2.5, canton: 1.5, base: 0.7, orle: 1, onOrd: 3, line: 2, strewn: 1.5, figureColour: 1.5, fieldColour: 1.5, crest: 1 };

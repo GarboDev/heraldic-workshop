@@ -136,7 +136,7 @@ H.ck3 = (function () {
       if (fr.point) {
         const name = H.T('Felt i skjoldfoden', 'Field in the base'), { x, slope } = fr.point; if (nested) { missing.add(name); return; }
         if (e.kind === 'field') { rough.add(name); return wedge(e.field.t[0], X(x), Y(0), slope, 'down'); }
-        if (e.kind === 'ord') { missing.add(H.tr(cap(H.ordinaries[e.ord.id].da[1]))); return; }
+        if (e.kind === 'ord') { missing.add(cap(H.noun(H.ordinaries[e.ord.id], 1))); return; }
         if (e.charge.arr === 'semy' && Y(e.y - e.h / 2) < Y(0) + slope * (Math.abs(X(e.x) - X(x)) + L(e.w / 2))) return;
       }
       if (e.kind === 'field') return field(e.field);
@@ -204,7 +204,7 @@ H.ck3 = (function () {
       }
 
       function ord(o) {
-        const D = H.ordinaries[o.id], t = o.t, cx = X(e.cx), cy = Y(e.cy), th = L(e.t), u = L(fr.u), dy = L(e.dy), line = D.lines ? o.line : 'straight', plain = line === 'straight', say = () => rough.add(H.tr(cap(D.da[1])));
+        const D = H.ordinaries[o.id], t = o.t, cx = X(e.cx), cy = Y(e.cy), th = L(e.t), u = L(fr.u), dy = L(e.dy), line = D.lines ? o.line : 'straight', plain = line === 'straight', say = () => rough.add(cap(H.noun(D, 1)));
         const fur = isFur(t) && (isVair(t) ? 'vair' : 'ermine'), cols = fur ? fur === 'vair' ? ['azure', 'argent'] : [H.tin(t).spot, t] : [t], moved = !!(e.dx || e.dy), wide = (o.w || 1) !== 1;
         if (H.model.cot(o)) cotises();
         // The colour under it, if nothing but a plain field lies there
@@ -221,7 +221,8 @@ H.ck3 = (function () {
         const bands = Array.from({ length: o.n }, (_, i) => (i - (o.n - 1) / 2) * th * 1.9);
         if (o.id === 'label') { if (nested) return say(); if (o.pts && o.pts !== 3) say(); // the game only has three points
           const a = X(fr.area[0] + fr.area[2] * 0.06) + L(e.dx), y = Y(fr.labelY) + dy; return fill('label_03', [t], [a, y, a + L(fr.area[2] * 0.88), y + u * 0.15]); }
-        if (['bordure', 'orle', 'tressure', 'tressureflory'].includes(o.id)) return border();
+        if (o.id === 'chain' || o.id === 'chains') return chain();
+        if (H.render.RIMS.includes(o.id)) return border();
         if (exact(as('straight'), plain ? Infinity : -1)) return;
         if (!plain && (SQUARE.includes(line) || line === 'raguly') && exact(as(near || line), MOST)) { if (near) say(); return; }
         if (!plain && !nested && lined()) { if (near) say(); return; }
@@ -279,6 +280,14 @@ H.ck3 = (function () {
             all(more, [t], d < 0); return true;
           }
           return false;
+        }
+        // The game has the arms of Navarre as one emblem, and a piece of chain with two round links that does not reach the edge of its texture, so it can be repeated along the edge of the field
+        function chain() {
+          say(); const w = o.w || 1; // the links have another shape
+          if (o.id === 'chains') { const r = H.render.outline(e)[0].r[0], x = r.map(p => X(p[0])), y = r.map(p => Y(p[1])); const b = visible('chains'), HUB = 0.4515, my = Y(fr.cy), mx = X(fr.cx); // HUB: the height of the middle in the texture, which is laid on ours
+            const sx = 0.97 * 2 * Math.min(mx - Math.min(...x), Math.max(...x) - mx) / (b[2] - b[0]), sy = 0.97 * Math.min((my - Math.min(...y)) / (HUB - b[1]), (Math.max(...y) - my) / (b[3] - HUB)); return put('chains', [t], mx, my - (HUB - 0.5) * sy, sx, sy); } // slightly smaller, so the lower links stay clear of the frame
+          const { nodes } = H.render.chainOf(fr, w, false), GAP = 0.545; // GAP: from one round link to the next in the texture
+          nodes.forEach((a, i) => { const b = nodes[(i + 1) % nodes.length], dx = X(b[0]) - X(a[0]), dy = Y(b[1]) - Y(a[1]), z = Math.hypot(dx, dy) / GAP; put('chain', [t], (X(a[0]) + X(b[0])) / 2, (Y(a[1]) + Y(b[1])) / 2, z, z, Math.atan2(dy, dx) / rad - 90); });
         }
         // The lines along the edge of the field
         function border() {

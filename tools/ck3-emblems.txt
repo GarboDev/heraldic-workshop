@@ -258,6 +258,8 @@ border_shield_compony: -
 fess_checky: -
 bend_checky: -
 orle: -
+chain: -
+chains: -
 label_03: -
 checkers_diagonal_6x6: -
 checkers_diagonal_6x3: -

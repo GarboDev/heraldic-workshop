@@ -25,6 +25,8 @@ H.rules = (function () {
     const main = M.centralOrd(coat), chief = coat.ords.find(o => o.id === 'chief');
     if (ch.place === 'ord' && main) return { t: [main.t].concat(main.t2 || []), name: T('', 'the ') + ordName(main) };
     if (ch.place === 'chief' && chief) return { t: [chief.t].concat(chief.t2 || []), name: T('skjoldhovedet', 'the chief') };
+    const edge = M.bordureOf(ch, coat); if (edge) return { t: [edge.t].concat(edge.t2 || []), name: T('', 'the ') + ordName(edge) };
+    const chains = ch.place === 'over' && ch.n === 1 && coat.ords.find(o => o.id === 'chains'); if (chains) return { t: [chains.t], name: T('kæderne', 'the chains') }; // like the emerald of Navarre, in the middle where the arms meet
     return { t: fieldT(coat), name: FIELD() };
   }
 
@@ -115,7 +117,7 @@ H.rules = (function () {
         const mount = x.t === 'vert' && ['trimount', 'sixmount'].includes(x.id); // a green mount is the ground, and is judged as mildly as a base
         verdict('charge', x.place === 'mark' && k !== 'same' ? null : k, x.t, u.t, chName(x), u.name, x.place === 'mark' || mount, (n, t) => { n.charges[i].t = t; });
         if (x.place === 'ord' && main && main.n > 1) add('ord-room', 2, name + T('Ingen plads til figurerne', 'No room for the charges'), T(`Figurer kan kun stå på en enkelt ${ordName(main)}, ikke på flere smalle.`, `Charges can only be placed on a single ${ordName(main)}, not on several narrow ones.`), () => [{ label: T('Brug kun én', 'Use only one'), design: change(d, n => { M.centralOrd(M.at(n, key)).n = 1; }) }], T('Kun plads på en enkelt, bred', 'Only fits on a single, wide one'));
-        if (x.n > 9 && x.arr !== 'semy') add('many', 1, name + T('Mange små figurer', 'Many small charges'), x.n + T(' figurer bliver små og svære at tælle på afstand.', ' charges become small and hard to count from a distance.'), () => [{ label: T('Strø dem over feltet', 'Strew them over the field'), design: change(d, n => { M.at(n, key).charges[i].arr = 'semy'; }) }], T('Svære at se på afstand', 'Hard to see from a distance'));
+        if (x.n > 9 && x.arr !== 'semy' && !M.bordureOf(x, c)) add('many', 1, name + T('Mange små figurer', 'Many small charges'), x.n + T(' figurer bliver små og svære at tælle på afstand.', ' charges become small and hard to count from a distance.'), () => [{ label: T('Strø dem over feltet', 'Strew them over the field'), design: change(d, n => { M.at(n, key).charges[i].arr = 'semy'; }) }], T('Svære at se på afstand', 'Hard to see from a distance'));
       });
 
       const free = [...new Set([...fieldT(c), ...c.ords.flatMap(ordTints), ...c.charges.flatMap(x => [x.t, x.accent, ...Object.values(x.parts || {})])])].filter(H.isFree);
@@ -123,7 +125,7 @@ H.rules = (function () {
       const tin = new Set([...ft, ...c.ords.flatMap(ordTints), ...c.charges.filter((x, i) => !role[i]).map(x => x.t)]);
       if (tin.size > 4) add('tinctures', 2, name + T('Mange tinkturer', 'Many tinctures'), T(`Våbnet bruger ${tin.size} tinkturer. To eller tre er det typiske og det tydeligste.`, `The arms use ${tin.size} tinctures. Two or three are typical and the clearest.`), null, T('Bedst med 2-3 farver', 'Best with 2-3 colours'));
       if (c.ords.filter(o => H.ordinaries[o.id].central).length > 1) add('central', 1, name + T('Flere heroldsbilleder i midten', 'Several ordinaries in the middle'), T('De ligger oven på hinanden og gør våbnet tungt at læse.', 'They lie on top of each other and make the arms hard to read.'), () => [{ label: T('Behold kun det første', 'Keep only the first'), design: change(d, n => { const f = M.centralOrd(M.at(n, key)); M.at(n, key).ords = M.at(n, key).ords.filter(o => !H.ordinaries[o.id].central || o === f); }) }], T('Ligger oven på hinanden', 'They overlap'));
-      const kinds = c.charges.filter((x, i) => x.place !== 'mark' && !role[i]).length, max = P.maxCharges || 2;
+      const kinds = new Set(c.charges.map((x, i) => x.place === 'mark' || role[i] ? '' : x.id === 'custom' ? x.id + i : x.id).filter(Boolean)).size, max = P.maxCharges || 2;
       if (kinds > max) add('kinds', kinds > max + 1 ? 2 : 1, name + T('Mange slags figurer', 'Many kinds of charges'), T(`${kinds} slags figurer er meget for ${P.short}. Dengang var ${max} ${max === 1 ? 'slags' : 'forskellige'} mere typisk.`, `${kinds} kinds of charges is a lot for ${P.short}. In that period ${max} ${max === 1 ? 'kind was' : 'different kinds were'} more typical.`), null, T(`Typisk for perioden: ${max}`, `Typical for the period: ${max}`));
     });
 

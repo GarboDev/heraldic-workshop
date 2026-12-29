@@ -91,10 +91,10 @@ H.blazon = (function () {
     if (striped) parts.push(striped);
     if (F.div === 'fretty') parts.push(da ? 'gitterværk ' + af(F.t[1], l) : 'fretty ' + tin(F.t[1], l));
     const at = p => rest.filter(x => x.place === p), T = xs => list(together(xs).map(x => chargeText(x, l, c)), l);
-    let field = at('field'), onOrd = at('ord'), onChief = at('chief'), over = at('over');
+    let field = at('field'), onOrd = at('ord'), onChief = at('chief'), over = at('over'); const onEdge = at('bordure').filter(x => M.bordureOf(x, c)); field = field.concat(at('bordure').filter(x => !onEdge.includes(x)));
     if (!main) { field = field.concat(onOrd); onOrd = []; }
     if (!chief) { field = field.concat(onChief); onChief = []; }
-    if (!main && !field.length) { field = over; over = []; }
+    if (!main && !field.length && !c.ords.some(o => o.id === 'chains')) { field = over; over = []; }
     if (main) {
       const solo = field.length === 1 && field[0].n === 1; let s = da ? ordOnly(main, l) : ordText(main, l);
       if (da) {
@@ -105,8 +105,8 @@ H.blazon = (function () {
         if (onOrd.length) s = 'on ' + s + (field.length ? ', ' : ' ') + T(onOrd);
       }
       parts.push(s);
-    } else field.forEach(x => parts.push(chargeText(x, l, c)));
-    c.ords.filter(o => o !== main && o !== chief && o.id !== 'label' && !(o.over && M.spread(whole) && !key.includes('/'))).forEach(o => parts.push(ordText(o, l, `${key}/${c.ords.indexOf(o)}/`)));
+    } else together(field).forEach(x => parts.push(chargeText(x, l, c)));
+    c.ords.filter(o => o !== main && o !== chief && o.id !== 'label' && !(o.over && M.spread(whole) && !key.includes('/'))).forEach(o => { const s = ordText(o, l, `${key}/${c.ords.indexOf(o)}/`), on = o.id === 'bordure' && !o.inner && onEdge.length ? T(onEdge.map(x => Object.assign({}, x, { arr: 'auto' }))) : ''; parts.push(!on ? s : da ? s + ' belagt med ' + on : 'on ' + s + ' ' + on); });
     if (chief) parts.push(onChief.length ? (da ? `${ordText(chief, l)} belagt med ${T(onChief)}` : `on ${ordText(chief, l)} ${T(onChief)}`) : ordText(chief, l));
     c.ords.filter(o => o.id === 'label').forEach(o => parts.push(ordText(o, l)));
     over.forEach(x => parts.push((da ? 'over det hele ' : 'over all ') + chargeText(x, l, c)));
