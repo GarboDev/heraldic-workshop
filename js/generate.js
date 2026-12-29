@@ -16,30 +16,46 @@ H.generate = (function () {
 
   // o: {seed, period, region, theme, complexity 1-3, kind, locks: {shape, field, colours, ords, charges}, base}
   function one(o) {
-    const rnd = rngFrom([o.seed, o.period, o.region, o.theme, o.complexity, o.kind].join('|'));
-    let best = null;
+    const rnd = rngFrom([o.seed, o.period, o.region, o.theme, o.complexity, o.kind].join('|')), d = best(rnd, o);
+    if (o.base && o.locks && o.locks.field) keepLayout(rnd, o, d);
+    // With locked parts the result also depends on the base design and cannot be recreated from the seed alone.
+    if (o.base && Object.values(o.locks || {}).some(Boolean)) return d;
+    d.gen = { seed: o.seed, period: o.period, region: o.region, theme: o.theme, complexity: o.complexity, kind: o.kind };
+    return d;
+  }
+  // The attempt with the fewest breaches. extra: further penalty points for a design
+  function best(rnd, o, extra) {
+    let top = null;
     for (let i = 0; i < 80; i++) {
-      const d = attempt(rnd, o), s = H.rules.check(d, { quick: true }).reduce((n, r) => n + (r.sev === 3 ? 100 : r.sev === 2 ? 10 : 0), 0);
-      if (!best || s < best.s) best = { s, d };
+      const d = attempt(rnd, o), s = H.rules.check(d, { quick: true }).reduce((n, r) => n + (r.sev === 3 ? 100 : r.sev === 2 ? 10 : 0), extra ? extra(d) : 0);
+      if (!top || s < top.s) top = { s, d };
       if (s === 0) break;
     }
-    // With locked parts the result also depends on the base design and cannot be recreated from the seed alone.
-    if (o.base && Object.values(o.locks || {}).some(Boolean)) return best.d;
-    best.d.gen = { seed: o.seed, period: o.period, region: o.region, theme: o.theme, complexity: o.complexity, kind: o.kind };
-    return best.d;
+    return top.d;
+  }
+  // A locked division also keeps the division into several arms: every field of the base design gets new arms, with its own division and other locked parts.
+  // Each field is chosen on its own, so a breach in one does not discard the others.
+  function keepLayout(rnd, o, d) {
+    const base = o.base, keys = M.fields(base), L = o.locks, done = [d.coat]; if (keys.length < 2) return;
+    if (base.quarter && base.join) d.join = base.join;
+    ['quarter', 'third', 'fourth', 'point'].filter(k => keys.includes(k)).forEach(k => {
+      const from = M.design({ shape: d.shape, palette: base.palette, coat: base[k] }), repeats = x => L.colours ? 0 : done.some(c => c.field.t[0] === x.coat.field.t[0]) ? 1 : 0; // preferably not the same field colour twice
+      d[k] = best(rnd, Object.assign({}, o, { complexity: 1, locks: Object.assign({}, L, { shape: true }), base: from }), repeats).coat; done.push(d[k]);
+    });
+    if (L.charges) keys.forEach(k => { if (base[k].tight) d[k].tight = true; }); // see keepTight in model.js
   }
 
   const beast = id => ['dyr', 'fabel'].includes(H.charges[id].cat);
   function attempt(rnd, o) {
     const P = H.periods[o.period], reg = H.regions[o.region], L = o.locks || {}, base = o.base, lvl = o.complexity, chance = p => rnd() < p;
     const fit = table => Object.keys(table).filter(k => H.rules.fits(table[k], o.period) && (!table[k].regions || table[k].regions.includes(o.region)));
-    const metal = () => pick(rnd, ['or', 'argent'], t => reg.t[t]), colour = not => pick(rnd, ['gules', 'azure', 'sable', 'vert', 'purpure'].filter(t => t !== not && (!P.pre || t !== 'purpure')), t => reg.t[t] || 0);
+    const metal = () => pick(rnd, ['or', 'argent'], t => reg.t[t]), colours = ['gules', 'azure', 'sable', 'vert', 'purpure'].filter(t => !P.pre || t !== 'purpure'), colour = not => pick(rnd, colours.filter(t => t !== not), t => reg.t[t] || 0);
     const d = M.design({ period: o.period, region: o.region, palette: base ? base.palette : 'klar', pole: base ? base.pole : true, shade: base ? base.shade : false });
     d.shape = L.shape && base ? base.shape : pick(rnd, fit(H.shapes).filter(k => k !== 'badge' && (o.kind === 'any' || H.shapes[k].cat === o.kind)), k => H.shapes[k].regions ? 1.6 : 1);
 
-    let m = metal(), c = colour();
+    let m = metal(), c = colour(), used = [];
     if (L.colours && base) { // reuse the first two contrasting tinctures
-      const used = [...H.rules.fieldT(base.coat), ...base.coat.ords.map(x => x.t), ...base.coat.charges.map(x => x.t)];
+      used = [...H.rules.fieldT(base.coat), ...base.coat.ords.map(x => x.t), ...base.coat.charges.map(x => x.t)];
       m = used.find(t => kind(t) === 'metal') || m; c = used.find(t => kind(t) === 'colour') || c;
     }
     let onMetal = chance(reg.metal === undefined ? 0.42 : reg.metal), F = onMetal ? m : c, G = onMetal ? c : m; // F = field, G = whatever lies on it
@@ -52,7 +68,19 @@ H.generate = (function () {
     const usual = kind => k => H.usage(kind, k, o.region), furs = Object.keys(reg.furs || {}).filter(t => t !== 'chance' && H.rules.fits(H.tinctures[t], o.period));
 
     // Field
-    if (L.field && base) { coat.field = M.clone(base.coat.field); if (!L.colours) coat.field.t = [F, G]; }
+    if (L.field && base) {
+      const D = H.divisions[base.coat.field.div]; coat.field = M.clone(base.coat.field);
+      if (!L.colours) { // two colours or a colour and a metal, and in three parts sometimes the first tincture again
+        coat.field.t = [F, G]; if (D.three) coat.field.t.push(coat.field.div !== 'tierpall' && chance(0.5) ? F : third());
+        else if (!onMetal && plan !== 'div' && /^(per|quarterly)/.test(coat.field.div) && chance(0.5)) coat.field.t[1] = colour(F);
+      }
+      // What lies on a divided field needs a tincture that is not in the field, otherwise part of it disappears
+      const ft = H.rules.fieldT(coat), left = ts => ts.filter(t => !ft.includes(t));
+      if (ft.length > 1 && ft.includes(G)) {
+        const own = left(used).find(t => !H.rules.clash(t, ft)), ts = left(onMetal ? colours : ['or', 'argent']);
+        G = own || pick(rnd, ts.length ? ts : left(colours), t => reg.t[t] || 0);
+      }
+    }
     else if (plan === 'div' || chance(0.07 * (lvl - 1) * (reg.plan && reg.plan.div !== undefined ? reg.plan.div : 1))) {
       const id = pick(rnd, fit(H.divisions).filter(k => k !== 'plain' && (plan === 'div' || !H.divisions[k].three && k !== 'fretty')), usual('divs')), D = H.divisions[id];
       coat.field.div = id; if (D.n) coat.field.n = pick(rnd, [6, 8, 10], n => 11 - n);
