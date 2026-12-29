@@ -23,6 +23,7 @@ The program starts in English. Danish can be selected at the top right.
 - **Move several at once:** Shift-click them, drag a box around them, double-click for all copies of a charge, or press Ctrl+A
 - **Cotises**, plain or potent, along both sides of a fess, pale, bend or chevron
 - **Compony, counter-compony and chequy ordinaries** in two tinctures, such as the chequy fess of the Stewarts
+- **Vairy and fretty fields**, and adjustable thickness for the bordure, orle and tressure
 - **Change the layers** by dragging the ordinaries or charges in their lists; the first one is on top
 - **Remove what is selected** with the Delete key
 
@@ -40,6 +41,7 @@ The program starts in English. Danish can be selected at the top right.
 
 ### Save and export
 - **Export** as SVG, PDF (through the print dialog), PNG, JPEG, WebP or TGA (up to 4096 px) or JSON
+- **Crusader Kings III (test):** copy your arms as text for the game's coat of arms designer, with or without the mods Patrum Scuta and Cat's Coat of Arms. The game's own emblems are used, so the result is an approximation
 - **Copy the image** straight into another program
 - **Library** in your browser, with optional saving to a folder in Chrome and Edge
 - **Export sheets** with several designs in one image
