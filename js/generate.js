@@ -36,13 +36,13 @@ H.generate = (function () {
   // A locked division also keeps the division into several arms: every field of the base design gets new arms, with its own division and other locked parts.
   // Each field is chosen on its own, so a breach in one does not discard the others.
   function keepLayout(rnd, o, d) {
-    const base = o.base, keys = M.fields(base), L = o.locks, done = [d.coat]; if (keys.length < 2) return;
+    const L = o.locks, base = o.base, keys = M.fields(base), done = [d.coat]; if (keys.length < 2) return;
     if (base.quarter && base.join) d.join = base.join;
     ['quarter', 'third', 'fourth', 'point'].filter(k => keys.includes(k)).forEach(k => {
       const from = M.design({ shape: d.shape, palette: base.palette, coat: base[k] }), repeats = x => L.colours ? 0 : done.some(c => c.field.t[0] === x.coat.field.t[0]) ? 1 : 0; // preferably not the same field colour twice
       d[k] = best(rnd, Object.assign({}, o, { complexity: 1, locks: Object.assign({}, L, { shape: true }), base: from }), repeats).coat; done.push(d[k]);
     });
-    if (L.charges) keys.forEach(k => { if (base[k].tight) d[k].tight = true; }); // see keepTight in model.js
+    if (L.charges) { keys.forEach(k => { if (base[k].tight) d[k].tight = true; }); keys.forEach(k => H.render.refit(base, k, d, k)); } // tight: see keepTight in model.js
   }
 
   const beast = id => ['dyr', 'fabel'].includes(H.charges[id].cat);
@@ -93,7 +93,8 @@ H.generate = (function () {
     // Ordinaries
     if (L.ords && base) coat.ords = M.clone(base.coat.ords).map(x => L.colours ? x : Object.assign(x, { t: G }, x.t2 && { t2: x.id === 'bordure' ? F : other() }, x.cot && { cot: { style: x.cot.style, t: G } }));
     else {
-      if (plan === 'ord' || plan === 'both') {
+      const placed = L.charges && base && base.coat.charges.some(c => c.dx || c.dy || c.pos.some(Boolean)); // a layout made by hand has no room for a new ordinary through the middle
+      if (!placed && (plan === 'ord' || plan === 'both')) {
         const id = pick(rnd, fit(H.ordinaries).filter(k => H.ordinaries[k].central && (d.shape !== 'crossflag' || ['cross', 'fess', 'saltire'].includes(k))), k => H.usage('ords', k, o.region) * (d.shape === 'crossflag' && k === 'cross' ? 6 : 1) * (o.theme === 'tro' && (k === 'cross' || k === 'saltire') ? 3 : 1)), O = H.ordinaries[id];
         const x = M.ord(id, G); if (O.max > 1 && plan === 'ord' && chance(0.3)) x.n = 2 + Math.floor(rnd() * (O.max - 1));
         if (O.lines && lvl > 1 && chance(0.16 * lvl)) x.line = pick(rnd, fit(H.lines), usual('lines'));
@@ -107,7 +108,12 @@ H.generate = (function () {
 
     // Charges
     const main = M.centralOrd(coat), avail = fit(H.charges).filter(k => k !== 'jerusalem'), wt = k => { const D = H.charges[k]; return D.weight * (D.reg[o.region] || 1) * (o.theme === 'any' ? 1 : D.th.includes(o.theme) ? 1 : 0.0001); };
-    if (L.charges && base) { coat.charges = M.clone(base.coat.charges); if (!L.colours) coat.charges.forEach(x => { x.t = x.place === 'ord' && main ? F : G; x.accent = 'auto'; x.parts = {}; }); }
+    if (L.charges && base) { coat.charges = M.clone(base.coat.charges); H.render.refit(base, 'coat', d, 'coat'); 
+      if (!L.colours) { // a charge that lies on another one must stand out from it
+        const on = H.render.hosts(d, 'coat'), role = H.render.roles(d, 'coat'), tint = i => on[i] >= 0 && !role[i] ? (tint(on[i]) === G ? F : G) : coat.charges[i].place === 'ord' && main ? F : G, ts = coat.charges.map((_, i) => tint(i));
+        coat.charges.forEach((x, i) => { x.t = ts[i]; x.accent = 'auto'; x.parts = {}; });
+      }
+    }
     else if (plan === 'charge' || plan === 'both' || (plan === 'div' && chance(0.2))) {
       const id = pick(rnd, avail, wt), D = H.charges[id], big = beast(id), x = M.charge(id, plan === 'div' ? third() : G);
       if (main) { x.n = main.id === 'cross' || main.id === 'saltire' ? 4 : ['pale', 'bend', 'bends', 'pile'].includes(main.id) ? 2 : 3; if (main.id !== 'fess' || !big) { if (main.n === 1 && chance(0.35)) { x.place = 'ord'; x.n = main.id === 'cross' || main.id === 'saltire' ? pick(rnd, [1, 5]) : 3; x.t = F; } } }

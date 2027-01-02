@@ -66,6 +66,9 @@
   const sec = (id, title, body) => `<details data-sec="${id}"${ui.open[id] ? ' open' : ''}><summary>${title}</summary><div>${body}</div></details>`;
   // "@" in a path is the arms being edited (the main arms, the second when quartered, or one in the inescutcheon)
   function setPath(d, path, v) { const k = path.split('.'), last = k.pop(), own = k[0] === '@' && k.shift() ? M.at(d, part()) : d; let o = own; k.forEach(x => { o = o[x]; });
+    if (path === 'shape') { // trying several shapes in a row always starts from the first one, so nothing shrinks along the way and the way back is exact
+      const from = ui.formed && ui.formed.to === JSON.stringify(Object.assign({}, d, { gen: null })) ? ui.formed.from : M.clone(d); Object.assign(d, v === from.shape ? M.clone(from) : R.reshape(from, v), { gen: null }); ui.formed = { from, to: JSON.stringify(d) }; return;
+    }
     if (last === 'arr') { R.arrange(d, part(), +k[1], v); return; }
     if (last === 'place' && v === 'bordure') { const x = own.charges[+k[1]]; R.arrange(d, part(), +k[1], x.arr === 'orleout' ? x.arr : 'auto'); x.place = v; x.scale = 1; if (x.n === 1 && M.bordureOf(x, own)) x.n = 8; return; } // follows the bordure, so earlier moves no longer apply
     if (last === 'pat') { // the second tincture is a metal against a colour and the other way round, and not that of the field
@@ -175,7 +178,8 @@
   function openArms(to) { ui.arms = to; $('asearch').value = ''; $('arms').showModal(); $('arms').scrollTop = 0; drawArms(); $('asearch').focus(); }
   function drawArms() {
     const q = $('asearch').value.trim().toLowerCase(), whole = ui.arms.i !== undefined;
-    const tiles = (title, xs) => { const hits = xs.filter(x => x.name.toLowerCase().includes(q)); return hits.length ? `<h3>${title}</h3><div class="tiles">${hits.map(x => `<button data-act="pickarms" data-src="${esc(x.id)}">${later(() => R.svg(Object.assign(shown(x.design), { shape: 'heater', pole: false }, whole ? {} : { quarter: null, point: null })))}${esc(x.name)}</button>`).join('')}</div>` : ''; };
+    const alone = src => { const d = Object.assign(M.clone(src), { shape: 'heater', pole: false, quarter: null, point: null }); R.refit(src, 'coat', d, 'coat'); return d; };
+    const tiles = (title, xs) => { const hits = xs.filter(x => x.name.toLowerCase().includes(q)); return hits.length ? `<h3>${title}</h3><div class="tiles">${hits.map(x => `<button data-act="pickarms" data-src="${esc(x.id)}">${later(() => R.svg(whole ? Object.assign(R.reshape(shown(x.design), 'heater'), { pole: false }) : alone(shown(x.design))))}${esc(x.name)}</button>`).join('')}</div>` : ''; };
     const lib = S.list().map(x => ({ id: 'l' + x.id, design: x.design, name: x.design.name || T('Uden navn', 'Untitled') })), ex = H.examples.map((e, i) => ({ id: 'e' + i, design: e.design, name: tr(e.design.name) })).filter(x => !H.shapes[x.design.shape].bare && (whole || !x.design.quarter));
     fill('alist', tiles(T('Dit bibliotek', 'Your library'), lib) + tiles(T('Eksempler', 'Examples'), ex) || `<p class="muted">${T('Ingen våben matcher søgningen.', 'No arms match the search.')}</p>`, $('arms'));
   }
@@ -379,6 +383,7 @@
       <p>${T('Teksterne under "Om heraldik" er skrevet ud fra kilderne herunder. Tallene kommer fra de samme kilder, og flere af Wikipedia-artiklerne mangler selv henvisninger, så brug dem som et overblik.', 'The texts under "About heraldry" are based on the sources below. Figures come from the same sources, and several of the Wikipedia articles lack references themselves, so treat them as an overview.')}</p>
       <ul class="src">${Object.values(H.guideSources).map(s => `<li>${link(s.url, s.name)}</li>`).join('')}</ul>
       <p>${T(`Programmet er gratis, og koden ligger på ${link('https://github.com/GarboDev/heraldic-workshop', 'GitHub')}. Der kan du også ${link('https://github.com/GarboDev/heraldic-workshop/issues', 'melde fejl og foreslå forbedringer')}.`, `The program is free, and the code is on ${link('https://github.com/GarboDev/heraldic-workshop', 'GitHub')}. You can also ${link('https://github.com/GarboDev/heraldic-workshop/issues', 'report errors and suggest improvements')} there.`)}</p>
+      <p><strong>${T('Privatliv:', 'Privacy:')}</strong> ${T(`Dine våben og valg gemmes kun på din egen enhed, i browseren og i den mappe, du eventuelt vælger. De sendes ikke til os. Programmet bruger ikke cookies eller sporing. Hjemmesiden ligger hos GitHub, som registrerer besøgendes IP-adresser af sikkerhedshensyn. Læs ${link('https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement', 'GitHubs privatlivspolitik')}.`, `Your arms and choices are stored only on your own device, in the browser and in the folder you may choose. They are not sent to us. The program uses no cookies or tracking. The website is hosted by GitHub, which logs visitors' IP addresses for security purposes. Read ${link('https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement', "GitHub's privacy statement")}.`)}</p>
       <div class="scroll"><table><thead><tr><th>${T('Figur', 'Charge')}</th><th>Original</th><th>${T('Tegner', 'Artist')}</th><th>${T('Kilde', 'Source')}</th><th>${T('Licens', 'Licence')}</th></tr></thead><tbody>${H.credits.map(c => `<tr><td>${esc(cap(tr(H.charges[c.id].lab)))}</td><td>${link(c.page, c.name)}</td><td>${esc(H.trCredit(c.artist))}</td><td>${esc(H.trCredit(c.source))}</td><td>${H.licenseLink(c.license) ? link(H.licenseLink(c.license), c.license) : esc(c.license)}</td></tr>`).join('')}</tbody></table></div>`;
   }
   const views = { editor: () => draw(!onRight), generator: drawGen, library: drawLib, examples: drawEx, guide: drawGuide, sources: drawSources };
@@ -470,9 +475,9 @@
     ownfield(b) { const k = b.dataset.key; change(k, (h, fill) => fill(k, () => M.clone(k === 'third' ? h.quarter : h.coat))); },
     repeat(b) { const k = b.dataset.key; change(k === 'third' ? 'quarter' : 'coat', h => { delete h[k]; }); },
     fetchfield() { openArms({ key: part() }); }, fetchinner(b) { openArms({ key: part(), i: +b.dataset.i }); }, closearms() { $('arms').close(); },
-    pickarms(b) { const src = source(b.dataset.src), { key, i } = ui.arms; $('arms').close(); if (!src) return;
+    pickarms(b) { const { key, i } = ui.arms; let src = source(b.dataset.src); $('arms').close(); if (!src) return; if (i !== undefined) src = R.reshape(src, 'heater'); // the shape of an inescutcheon
       edit(d => { if (i === undefined) { // an inescutcheon over all belongs to the whole shield and stays
-          const over = M.overs(d).filter(x => x.key === key).map(x => x.o), c = M.holder(d, key)[tail(key)] = key.includes('/') ? M.plain(src.coat) : M.clone(src.coat); c.ords = c.ords.filter(o => !o.over).slice(0, 4 - over.length).concat(over); return; }
+          const over = M.overs(d).filter(x => x.key === key).map(x => x.o), c = M.holder(d, key)[tail(key)] = key.includes('/') ? M.plain(src.coat) : M.clone(src.coat); c.ords = c.ords.filter(o => !o.over).slice(0, 4 - over.length).concat(over); R.refit(src, 'coat', d, key); return; }
         const n = M.at(d, key).ords[i].inner = { coat: M.plain(src.coat), quarter: src.quarter ? M.plain(src.quarter) : null, join: src.quarter && src.join !== 'pale' ? 'quarter' : 'pale' }; ['third', 'fourth', 'point'].forEach(k => { if (src[k]) n[k] = M.plain(src[k]); }); }); },
     newinner(b) { const i = +b.dataset.i, key = part(); edit((d, c) => { c.ords[i].inner = { coat: M.coat(c.ords[i].t), quarter: null, join: 'pale' }; }); openInner(i, key); draw(); toParts(); },
     editinner(b) { openInner(+b.dataset.i, part()); draw(); toParts(); },

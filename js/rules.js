@@ -148,7 +148,7 @@ H.rules = (function () {
     if (x.part === 'shape') {
       const cat = H.shapes[d.shape].cat, ok = k => fits(H.shapes[k], d.period) && k !== d.shape, ks = Object.keys(H.shapes).filter(k => ok(k) && H.shapes[k].cat === cat);
       const k = ks.find(k => (H.shapes[k].regions || []).includes(d.region)) || ks.find(k => !H.shapes[k].regions);
-      return k ? { label: T('Skift til ', 'Change to ') + tr(H.shapes[k].da).toLowerCase(), design: change(d, n => { n.shape = k; }) } : null;
+      return k ? { label: T('Skift til ', 'Change to ') + tr(H.shapes[k].da).toLowerCase(), design: H.render.reshape(d, k) } : null;
     }
     if (x.part === 'crest') return { label: T('Fjern hjelm og hjelmtegn', 'Remove the helm and crest'), design: change(d, n => { n.crest = null; }) };
     if (x.part === 'div') return { label: T('Brug ensfarvet felt', 'Use a plain field'), design: change(d, n => { M.at(n, x.key).field.div = 'plain'; }) };

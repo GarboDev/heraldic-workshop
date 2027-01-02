@@ -10,7 +10,7 @@ The program starts in English. Danish can be selected at the top right.
 
 ### Design
 - **20 shapes:** shields, flags, banners and emblems
-- **552 charges:** searchable, from lions and eagles to crosses and geometric shapes
+- **570 charges:** searchable, from lions and eagles to crosses and geometric shapes
 - **20 field divisions, 20 ordinaries and 13 line styles**
 - **Helm and crest** above the shield, with torse and mantling
 - **Classic tinctures and free colours**, with three palettes
@@ -38,7 +38,7 @@ The program starts in English. Danish can be selected at the top right.
 ### Inspiration
 - **Random generator** with themes, complexity levels, locked parts and repeatable seeds
 - **Family series:** create variations of your arms for sons, daughters and distant branches, following the customs of the region
-- **136 historical examples** to open and build on
+- **150 historical examples** to open and build on
 - **About heraldry:** illustrated articles on heraldry in general and the customs of each region, with sources
 
 ### Save and export

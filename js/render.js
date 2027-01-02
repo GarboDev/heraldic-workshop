@@ -936,7 +936,7 @@ H.render = (function () {
     const place = ch => G && inGroup(ch, coat) ? cells(ch, coat, up).map(c => Object.assign({}, c, { x: c.x * G.s + G.x, y: c.y * G.s + G.y, w: c.w * G.s, h: c.h * G.s })) : cells(ch, coat, fr);
     const put = ch => { const at = ch.at === undefined ? coat.charges.indexOf(ch) : ch.at, semy = ch.arr === 'semy' && ch.place !== 'mark', name = ch.id === 'custom' ? H.T('egen figur', 'custom charge') : H.noun(H.charges[ch.id], 1);
       const cs = place(ch), key = `${fr.key}.${at}`;
-      if (P.homes && !P.homes[key]) { P.homes[key] = semy ? [] : (() => { const D = ch.id === 'custom' ? { w: 100, h: 100 } : H.charges[ch.id]; return cs.map(c => { const k = Math.min(c.w / D.w, c.h / D.h) * 0.94 * (D.fit || 1) * ch.scale; const W = fr.w * (fr.k || 1) / 200, Q = fr.h * (fr.k || 1) / 200; return [(c.x - mid[0]) / W, (c.y - mid[1]) / Q, D.w * k / W, D.h * k / Q]; }); })(); P.homes[key].k = fr.k || 1; } // in the same units as the offsets, which are scaled down by fr.k
+      if (P.homes && !P.homes[key]) { P.homes[key] = semy ? [] : (() => { const D = ch.id === 'custom' ? { w: 100, h: 100 } : H.charges[ch.id]; return cs.map(c => { const k = Math.min(c.w / D.w, c.h / D.h) * 0.94 * (D.fit || 1) * ch.scale; const W = fr.w * (fr.k || 1) / 200, Q = fr.h * (fr.k || 1) / 200; return [(c.x - mid[0]) / W, (c.y - mid[1]) / Q, D.w * k / W, D.h * k / Q]; }); })(); Object.assign(P.homes[key], { k: fr.k || 1, fr, mid }); } // in the same units as the offsets, which are scaled down by fr.k
       if (P.homes) return '';
       if (P.log) { const D = ch.id === 'custom' ? { w: 100, h: 100 } : H.charges[ch.id], q = fr.k || 1; cs.forEach((c, i) => { const p = !semy && ch.pos && ch.pos[i] || [0, 0], k = Math.min(c.w / D.w, c.h / D.h) * 0.94 * (D.fit || 1) * ch.scale;
         P.log.push({ kind: 'charge', charge: ch, coat, at: P.at, fr, x: c.x + (ch.dx + p[0]) / 200 * fr.w * q, y: c.y + (ch.dy + p[1]) / 200 * fr.h * q, w: D.w * k, h: D.h * k, rot: (c.rot || 0) + (ch.rot || 0) }); }); return ''; }
@@ -951,7 +951,7 @@ o => !o.free || !movable(o) ? pickable(P, fr, 'ords.' + coat.ords.indexOf(o), dr
   }
 
   function body(design, P) {
-    const S = H.shapes[design.shape], fr = frame(S.w, S.h, S.area, S.d, S.crossX); fr.key = 'coat';
+    const S = design.on || H.shapes[design.shape], fr = frame(S.w, S.h, S.area, S.d, S.crossX); fr.key = 'coat';
     fr.bare = !!S.bare;
     if (S.bare) return drawCoat(Object.assign({}, design.coat, { ords: [], charges: design.coat.charges.map((c, at) => Object.assign({}, c, { place: 'over', at })).filter(c => c.arr !== 'semy') }), fr, P);
     return marshal(S, design, P, '', 1);
@@ -1126,7 +1126,7 @@ o => !o.free || !movable(o) ? pickable(P, fr, 'ords.' + coat.ords.indexOf(o), dr
   // 0,0 is the centre of the field, and 200 is the full width or height of the field. The design only stores the offset from the default position.
   // Returns the position of each copy of charge i. Empty when the charge is strewn over the field.
   // measure: the default positions of all charges in the design. Nothing is drawn, because this runs for every suggestion on every edit.
-  function measure(design) { const S = H.shapes[design.shape], P = painter(design, Math.min(S.w, S.h)); P.homes = {}; body(design, P); return P.homes; }
+  function measure(design) { const S = design.on || H.shapes[design.shape], P = painter(design, Math.min(S.w, S.h)); P.homes = {}; body(design, P); return P.homes; }
   // The design laid out in the shape S (which need not be in H.shapes) as a list from bottom to top instead of a drawing. For export to other programs' own formats, see ck3.js.
   // field: field, ord: ord and its centre cx, cy, thickness t and offset dx, dy, charge: one copy with centre x, y, size w, h and rotation.
   // Everything is measured in the frame fr, which lies at at.x, at.y in S, scaled by at.k
@@ -1202,6 +1202,33 @@ o => !o.free || !movable(o) ? pickable(P, fr, 'ords.' + coat.ords.indexOf(o), dr
       if (a.length > 1) a.forEach((p, m) => [0, 1].forEach(q => { if (far(p[q], position(design, key, j, m)[q])) moveTo(design, key, j, m, q, p[q]); })); });
     return JSON.stringify(H.model.at(design, key).charges) !== before;
   }
+  // Returns the design in another shape, with the layout of charges placed by hand, see refit().
+  // on: a shape that is not in H.shapes, for export. The result is then only for measuring and for plan(), not for saving
+  function reshape(design, shape, on) {
+    const d = H.model.clone(design); d.shape = shape; if (on) d.on = on; const old = measure(design), now = measure(d);
+    H.model.fields(d).forEach(key => refit(design, key, d, key, old, now)); return d;
+  }
+  // The arms at key in d have got the charges of the arms at the key from in design, but in another field or with other ordinaries. Moves are relative to the default positions,
+  // which then differ, so charges placed by hand would end up somewhere else. In arms with such charges the whole group keeps its layout instead: it is scaled as one drawing
+  // to the room in the new field, and further down if the outline would cut something off. old and now: from measure()
+  function refit(design, from, d, key, old, now) {
+    old = old || measure(design); now = now || measure(d);
+    const first = H.model.at(design, from), coat = H.model.at(d, key), was = new Map(), pts = []; if (!first.charges.some(c => c.dx || c.dy || c.pos.some(Boolean))) return;
+    // Charges on an ordinary or along the edge follow it
+    const loose = (c, x) => inGroup(c, x) && !(c.place === 'ord' && H.model.centralOrd(x)) && !(c.n > 1 && EDGE.includes(c.arr));
+    const group = coat.charges.map((c, i) => ({ c, i, a: old[`${from}.${i}`], b: now[`${key}.${i}`] })).filter(({ c, a, b }) => a && b && a.length && a.length === b.length && loose(c, first) && loose(c, coat)); if (!group.length) return;
+    const A = group[0].a, B = group[0].b, unit = h => [h.fr.w * h.k / 200, h.fr.h * h.k / 200], [ua, ub] = [A, B].map(unit), [ma, mb] = [A, B].map(h => middle(h.fr)), inField = (h, x) => { const E = hem(x, h.fr), P = polygon(E.d, h.fr.w, h.fr.h); return (x, y, gap) => clearOf(P, x, y - E.y, E.k + gap); }, ia = inField(A, first), ib = inField(B, coat);
+    // Everything is measured from the middle of the room for charges
+    const list = group.map(({ c, i }) => ({ c, at: spots(design, from, i, old).map(p => [A.mid[0] + p[0] * ua[0] - ma[0], A.mid[1] + p[1] * ua[1] - ma[1], p[2] * ua[0], p[3] * ua[1]]) }));
+    list.forEach(({ c, at }) => { const w = c.id === 'custom' ? 100 : H.charges[c.id].w, t = c.rot * Math.PI / 180; at.forEach(p => outlineOf(c.id).forEach(q => { const k = p[2] / w, X = q[0] * k * (c.flip ? -1 : 1), Y = q[1] * k, x = p[0] + X * Math.cos(t) - Y * Math.sin(t), y = p[1] + X * Math.sin(t) + Y * Math.cos(t); if (ia(ma[0] + x, ma[1] + y, 0)) pts.push([x, y]); })); }); // what was already cut off may still be
+    // A charge that grows in from the edge, such as a mount, must still do so, so the group is moved until the side it grows from is outside again, but never far
+    const grows = list.filter(x => !x.c.rot).flatMap(({ at }) => at.flatMap(p => [[0, 1], [-1, 0], [1, 0], [0, -1]].map(([x, y]) => ({ x, y, ends: [0, -0.4, 0.4].map(e => [p[0] + p[2] * (x / 2 + y * e), p[1] + p[3] * (y / 2 + x * e)]).filter((q, i, all) => !ia(ma[0] + q[0], ma[1] + q[1], 0) && !ia(ma[0] + all[0][0], ma[1] + all[0][1], 0)) })))).find(g => g.ends.length);
+    const full = Math.min(B.fr.area[2] / A.fr.area[2], B.fr.area[3] / A.fr.area[3]); let s = full, dx, dy;
+    const fits = () => { let t = 0; if (grows) while (t < B.fr.u * 0.15 && grows.ends.some(q => ib(mb[0] + q[0] * s + grows.x * t, mb[1] + q[1] * s + grows.y * t, 0))) t += B.fr.u * 0.01; dx = mb[0] + (grows ? grows.x * t : 0); dy = mb[1] + (grows ? grows.y * t : 0); return pts.every(p => ib(dx + p[0] * s, dy + p[1] * s, B.fr.u * 0.015)); };
+    while (!fits() && s > full * 0.4) s -= full * 0.02;
+    list.forEach(({ c, at }) => was.set(c, Object.assign(at.map(p => [(dx + p[0] * s - B.mid[0]) / ub[0], (dy + p[1] * s - B.mid[1]) / ub[1], p[2] * s / ub[0], p[3] * s / ub[1]]), { k: B.k })));
+    restore(d, key, was);
+  }
   // Removes the charges with the given numbers. Those placed or resized by hand stay as they are; the others are arranged again to fill the room.
   function remove(design, key, nos) {
     const coat = H.model.at(design, key), was = placesOf(design, key); coat.charges = coat.charges.filter((_, j) => !nos.includes(j));
@@ -1252,5 +1279,5 @@ o => !o.free || !movable(o) ? pickable(P, fr, 'ords.' + coat.ords.indexOf(o), dr
     return out;
   }
 
-  return { svg, outline, chainOf, RIMS, flat, chargeIcon, swatch, accentOf, partOf, follows, measure, plan, cotSize, spots, position, moveTo, shift, touched, arrange, duplicate, remove, layers, moveLayer, hosts, roles, snap, movable, homeX, halfFrame };
+  return { svg, outline, chainOf, RIMS, flat, chargeIcon, swatch, accentOf, partOf, follows, measure, plan, cotSize, spots, position, moveTo, shift, touched, reshape, refit, arrange, duplicate, remove, layers, moveLayer, hosts, roles, snap, movable, homeX, halfFrame };
 })();

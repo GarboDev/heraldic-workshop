@@ -72,7 +72,7 @@ H.ck3 = (function () {
     const fill = (tex, cols, r) => { const b = visible(tex), sx = (r[2] - r[0]) / (b[2] - b[0]), sy = (r[3] - r[1]) / (b[3] - b[1]); put(tex, cols, (r[0] + r[2]) / 2 - ((b[0] + b[2]) / 2 - 0.5) * sx, (r[1] + r[3]) / 2 - ((b[1] + b[3]) / 2 - 0.5) * sy, sx, sy); };
 
     const inside = {}; // the outlines of the inescutcheons, by their scale
-    const plan = H.render.plan(design, S);
+    const plan = H.render.plan(H.render.reshape(design, design.shape, S), S);
     plan.forEach((e, index) => {
       const { at, fr } = e, X = v => (at.x + v * at.k) / 200, Y = v => (at.y + v * at.k) / 200, L = v => v * at.k / 200;
       const B = [X(0), Y(0), X(fr.w), Y(fr.h)], bw = B[2] - B[0], bh = B[3] - B[1], mx = (B[0] + B[2]) / 2, my = (B[1] + B[3]) / 2, whole = bw > 0.999 && bh > 0.999, nested = at.k !== 1; // nested: inside an inescutcheon

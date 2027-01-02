@@ -170,6 +170,11 @@ man|mane
 fæste|hilt
 vinduer|windows
 indre kors|inner cross
+blade|leaves
+blomster|flowers
+bog|book
+sværd og bog|sword and book
+kroner|crowns
 kæde|chain
 port og vinduer|port and windows
 sejl og skjolde|sail and shields
@@ -268,6 +273,10 @@ jagt|hunting
 klogskab frem for styrke|wisdom over strength
 lederskab|leadership
 tapperhed|bravery
+mandighed|manliness
+evangelisten Markus|Mark the Evangelist
+gavmildhed|generosity
+pavens myndighed|the authority of the pope
 styrke|strength
 snilde|cunning
 troskab og hurtighed|loyalty and speed
@@ -649,6 +658,24 @@ castilla|castle with three towers, masonry and windows|Modern drawing of the cas
 granadamotto|motto of Granada in Arabic|The motto of the Nasrids, "There is no victor but God". The Nasrids ruled Granada until 1492. The motto stands on a bend in their arms.
 eaglesicily|eagle displayed, Aragonese-Sicilian style|After the arms of the Aragonese kings of Sicily. They combined the black eagle of the Hohenstaufen with the pales of Aragon. Modern drawing.
 eaglescroll|eagle with foliage in the tail|Modern drawing. Does not belong to any particular arms.
+knightmounted||The armoured horseman is known from the Biandrate family of Piedmont and from the arms of Lithuania. The armour is late medieval. After Guillim's English treatise.
+bullramp||A bull on its hind legs, as borne by the counts of Ardenghesca in Tuscany. The bull of Turin is also rampant. Modern drawing.
+carriageframe|carriage frame (Carrara)|The underside of a wagon with four wheels. Canting arms of the da Carrara family, lords of Padua, for carro means wagon. After the Stemmario Trivulziano from 15th-century Milan.
+testicles|pair of testicles (Colleoni)|Canting arms of the commander Bartolomeo Colleoni, whose name resembles the Italian word for testicles. Stylised after the arms on his equestrian statue in Venice of about 1496.
+fivemount||A mount with five tops, as in the arms of the town of Gubbio. After the equestrian armorial of the Golden Fleece from the 15th century.
+chainpale|chain of five links, palewise|A length of chain with five links. Theodor von Neuhoff, King of Corsica in 1736, bore a broken chain. Modern drawing.
+ombrellino|papal umbrella (ombrellino)|The umbrella is a sign of the Church and stands above the crossed keys while the papal throne is vacant. The Farnese bore it as standard-bearers of the Church. Modern drawing.
+quince||The Sforza family of Cotignola bore a lion holding a quince; the name of the town resembles cotogna, which means quince. Modern drawing.
+breadloaf||Canting arms of the Roman Frangipani family, whose name means those who break the bread. Modern drawing.
+thorntree|dry thorn tree with roots|The bare thorn, spino secco, was the sign of one branch of the Malaspina family. Drawn after the arms of the Spin family in the Stemmario Trivulziano from 15th-century Milan.
+spinofiorito|flowering thorn branch (Malaspina)|Spino fiorito, the sign of the branch of the Malaspina family that received the lands east of the river Magra at the division of 1221. Modern drawing.
+tiara|papal tiara|The crown of the pope with three crowns above each other; the third was added in the early 14th century. In the arms of the Vatican it stands above the crossed keys. Modern drawing.
+lionmark|lion of Saint Mark with halo and book (Venice)|The lion of Saint Mark the Evangelist, the sign of Venice. The book reads "Pax tibi Marce evangelista meus": Peace be with you, Mark, my evangelist. Seen from the front with its wings around it, it is called leone in moeca, the crab lion. Drawn after the arms of the city of Venice.
+lionmarkbook|lion of Saint Mark standing with halo and book|The lion of Saint Mark on all fours with its paw on the book. Modern drawing from a reconstruction of the fortress flag of Venice.
+lionmarksword|lion of Saint Mark standing with halo, sword and book|The lion of Saint Mark with a raised sword. Modern drawing after the arms of Venice in the Crusades rooms at Versailles.
+lionmarksej|lion of Saint Mark sejant without a book|The winged lion is the sign of Mark the Evangelist, also without halo and book. After A. C. Fox-Davies' English treatise of 1909.
+dragondemi|demi-dragon (Boncompagni)|The dragon of the Boncompagni family, without its lower half. It was borne by Pope Gregory XIII, who gave his name to the Gregorian calendar. Modern drawing.
+spearsergius|spear of Saint Sergius (Trieste)|Trieste bears the spear of the saint. According to legend it fell from the sky over the town when Sergius was martyred. Modern drawing.
 axeolav|Saint Olaf's axe|Saint Olaf's axe, held by the Norwegian lion since 1280. Drawn for this program.
 ass||Mostly in canting arms. Drawn after Guillim's English treatise from the 17th century.
 camel||Rare. Drawn after Guillim's English treatise from the 17th century.
@@ -1108,13 +1135,13 @@ Haro|Haro|The lords of Biscay. The black wolves are canting, for lobo means wolf
 Alba (Álvarez de Toledo)|Alba (Álvarez de Toledo)|The family of the dukes of Alba. The third duke led the army of Spain in the Netherlands from 1567. The shield actually has fifteen checks; the number here follows the pattern of the program.
 Medici|Medici|The banking family of Florence. The blue ball with the fleurs-de-lis of France is said to have been granted by Louis XI in 1465. Before that, the number of balls varied.
 Barberini|Barberini|The family of Pope Urban VIII. The bees are seen all over Rome from the 17th century.
+Venedig|Venice|The winged lion of Saint Mark the Evangelist, the sign of the republic since the Middle Ages. The book wishes Mark peace. The lion is also seen from the front with its wings around it, and with a sword, and the field is blue or red.
 Polen|Poland|The white eagle, the royal arms since 1295. Drawn in an older style for the Kingdom of Poland 1916-1918.
 Strzemię|Strzemię|A Polish coat of arms shared by many families.
 Ungarn (Árpád)|Hungary (Árpád)|The stripes of the Árpád kings, known from 1202.
 Jerusalem|Jerusalem|The classic example of arms that break the rule of tincture: gold on silver.
 Tempelherrerne|Knights Templar|The order's war banner, Beauséant, black over white. The proportion of black varies in the sources; here it is about a third.
 Den Tyske Orden|Teutonic Order|Black cross on white, later used by Prussia.
-Venedig|Venice|The winged lion of Mark the Evangelist, the sign of the republic since the Middle Ages. The drawing is a free version: Venice's own lion looks forward, has a halo and holds a book.
 Genova|Genoa|Saint George's red cross on white, the banner and arms of the city-state.
 Firenze|Florence|The city's fleur-de-lis with stamens. The colours are said to have been swapped in the middle of the 13th century, when the Guelphs took power; before that the lily was white on red.
 Siena|Siena|The city's Balzana, white over black, known from the 14th century. The explanations of the colours are legends.
@@ -1128,6 +1155,20 @@ Gonzaga, ældre|Gonzaga, ancient|The family's first arms, used from 1328, when i
 Colonna|Colonna|A Roman noble family with canting arms: colonna means column. The base and capital of the column are actually gold.
 Della Rovere|Della Rovere|The family of Popes Sixtus IV and Julius II. Rovere means oak. In their arms the branches are interlaced in a saltire; here the tree is drawn freely.
 Chigi|Chigi|A banking family from Siena, to which Pope Alexander VII belonged. The star has six or eight points in the sources.
+Milano (Visconti)|Milan (Visconti)|The serpent of the Visconti together with the eagle of the Empire, which was added when Gian Galeazzo Visconti became duke of Milan in 1395.
+Perugia|Perugia|The white griffin of the city. It also stands in 13th-century bronze on the town hall, the Palazzo dei Priori.
+Hauteville|Hauteville|The Norman family that conquered southern Italy and became kings of Sicily in 1130. The arms are attributed to the family in later sources.
+Orsini|Orsini|One of the most powerful families of Rome and rivals of the Colonna. The eel on the golden bar, anguilla in Italian, alludes to the county of Anguillara.
+Grimaldi|Grimaldi|The family from Genoa that took the castle of Monaco in 1297 and still reigns there as princes.
+Doria|Doria|One of the leading families of Genoa. Admiral Andrea Doria was the real ruler of the republic from 1528.
+Carrara|Carrara|Lords of Padua in the 14th century, until Venice took the city in 1405. The carriage frame is a canting charge: carro means wagon.
+Colleoni|Colleoni|The commander Bartolomeo Colleoni from Bergamo fought for Venice in the 15th century. The arms play on the name, which resembles the Italian word for testicles.
+Malaspina, Spino Secco|Malaspina, Spino Secco|The family of Lunigiana divided its lands in 1221. This branch kept the dry thorn; Malaspina means evil thorn.
+Malaspina, Spino Fiorito|Malaspina, Spino Fiorito|The other branch after the division of 1221. It put flowers on the thorn to be told apart from Spino Secco.
+Boncompagni|Boncompagni|The family of Pope Gregory XIII, who introduced the Gregorian calendar in 1582.
+Gubbio|Gubbio|The town in Umbria on the slope of Monte Ingino. The mount has five tops.
+Biandrate|Biandrate|Counts in Piedmont. Oberto of Biandrate governed the Kingdom of Thessalonica for a time after the Fourth Crusade.
+Pavestolen|The Papacy|The keys of Saint Peter, one of gold and one of silver, below the triple crown of the pope. The keys have been the sign of the popes since the Middle Ages. Vatican City bears the same arms today.
 Ungarn, dobbeltkorset|Hungary, the double cross|The double cross is seen on coins of Béla III around 1190 and in a shield on Béla IV's seal before 1241. The green mount below the cross was added later.
 Karl Robert af Anjou|Charles Robert of Anjou|King of Hungary 1308-1342. He combined the stripes of the Árpád kings with the French fleurs-de-lis of his own family, showing his descent from both.
 Ungarn, rigsvåbnet|Hungary, arms of the kingdom|The stripes and the double cross side by side, known from coins of Vladislaus I in the 1440s. The cross stands on a crown and a green mount with three tops.
